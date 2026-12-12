@@ -75,6 +75,8 @@ func _draw() -> void:
 		"box": _box(c, u)
 		"house": _house(c, u)
 		"pad": _pad(c, u)
+		"friends": _friends(c, u)
+		"host": _host(c, u)
 		"act_jump": _act_jump(c, u)
 		"act_grab": _act_grab(c, u)
 		"act_meow": _act_meow(c, u)
@@ -550,3 +552,17 @@ func _act_meow(c: Vector2, u: float) -> void:
 	_cat_head(c + Vector2(-12, 10) * u, u)
 	for k in 3:
 		draw_arc(c + Vector2(4, 8) * u, (10 + k * 8) * u, -0.9, 0.3, 8, Color(0.55, 0.4, 0.85), 3 * u, true)
+
+func _friends(c: Vector2, u: float) -> void:
+	# Two cats side by side.
+	_cat_head(c + Vector2(-14, 6) * u, u, Color(1.0, 0.65, 0.25))
+	_cat_head(c + Vector2(15, 8) * u, u, Color(0.6, 0.62, 0.68))
+	draw_circle(c + Vector2(0, -22) * u, 5 * u, Color(1.0, 0.5, 0.6))
+	draw_circle(c + Vector2(6, -22) * u, 5 * u, Color(1.0, 0.5, 0.6))
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-4.5, -20) * u, c + Vector2(10.5, -20) * u, c + Vector2(3, -12) * u]), Color(1.0, 0.5, 0.6))
+
+func _host(c: Vector2, u: float) -> void:
+	# A cat calling out: come and play.
+	_cat_head(c + Vector2(-12, 10) * u, u)
+	for k in 3:
+		draw_arc(c + Vector2(-12, 0) * u, (22 + k * 8) * u, -1.2, -0.2, 8, Color(0.4, 0.7, 0.5), 3 * u, true)

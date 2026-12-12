@@ -81,6 +81,18 @@ A cosy living room and kitchen with the roof left off, like a doll's house.
 | Mouse | Catch the wind-up mouse (pounce when it stops to wind down) |
 | Moon | After everything else: nap on the window seat |
 
+## Playing together (LAN)
+
+Two computers on the same home network can each have a cat in the same place.
+
+1. On the first computer, pick a cat, then on the "Where to?" page press the two-cats button and then the calling-cat button. That computer is the host.
+2. On the second computer, open the same page. The host's computer shows up as a button (with its name); press it.
+3. The host picks a place, and the friend follows automatically. Each sees the other's cat, and tasks done by either cat tick off for both.
+
+The first time you host on Windows, Windows asks whether to allow Whisker Ruckus on networks: allow it on **private networks**. The game uses UDP ports 24680 (game) and 24681 (finding each other). On Ubuntu, `ufw` is usually off; if it is on, `sudo ufw allow 24680:24681/udp`.
+
+For now, the pushable props and the grown-ups are simulated separately on each computer, so they can end up in slightly different spots.
+
 ## Controls
 
 | Action | Keyboard | Gamepad |
@@ -126,6 +138,9 @@ xvfb-run -a godot --path . --rendering-driver opengl3 -- --autotest
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=garden --autotest
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=market --autotest
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=house --autotest
+# LAN play: run a host and a client side by side (prints [nettest] lines)
+xvfb-run -a godot --path . --rendering-driver opengl3 -- --nettest=host &
+xvfb-run -a godot --path . --rendering-driver opengl3 -- --nettest=client
 # screenshots from several viewpoints
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --shots=/tmp/shots
 ```
@@ -140,6 +155,8 @@ xvfb-run -a godot --path . --rendering-driver opengl3 -- --shots=/tmp/shots
 - `scripts/wind.gd` breeze that sways trees, flowers, awnings and grass
 - `scripts/garden.gd` the garden area (layout, tasks, gardener, butterflies)
 - `scripts/market.gd` the market area
+- `scripts/net.gd` LAN play (autoload `Net`: ENet host/join, UDP discovery, puppet cats, shared tasks)
+- `scripts/controls.gd` button remapping
 - `scripts/house.gd` the house area (kitchen, living room, piano mat, wind-up mouse)
 - `scripts/photo.gd` photo mode; `scripts/daynight.gd` day and night cycle
 - `scripts/save.gd` save file (progress, stars, cat colour)

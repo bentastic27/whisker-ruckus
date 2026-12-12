@@ -86,18 +86,16 @@ Run the autotest (see README) before pushing; it must end with `won=true`.
 - **Button remapping**: a gamepad button on the settings page opens a Buttons page. Each action (jump, grab, meow, photo, notepad) has its picture, a keyboard chip and a gamepad chip. Click a chip and press the new key or button; Esc cancels and the restart button puts the defaults back. Choices are saved, and the help lines follow them.
 - **Mac builds**: every build now has an Apple Silicon macOS export (ad-hoc signed, not notarized).
 - **Soft restyle** (Ben's new art direction, replacing the cel-shaded chunky look): flat, gentle wrap shading with no ink outlines; every colour calmed into a muted pastel by `B.soften`; soft, lighter shadows; paler sky and day/night keys; a higher, gentler camera (narrower lens, further back). The cat and people now have true-to-life proportions: a long, slim cat with a small head, thin legs, a long tail and amber eyes, and people about 1.75 m tall with small heads, long legs, dot eyes and no blush. Pop-up words, gems, grab glow and market lights are all toned down. The toy blur now defaults to off. Original models throughout.
+- **LAN play, part 1**: "Play together" page (two-cats button on "Where to?"). Host with one button; other computers find hosts by UDP broadcast and join by tapping a picture. Friends follow the host's place, see each other's cats (puppets, about 15 updates a second), hear each other's meows, and share one task list. Tested with two copies of the game over localhost (`--nettest=host` / `--nettest=client`), including following the host into the garden. Firewall notes are in the README.
 
 ## Next
 Work roughly top to bottom; one item (or a coherent slice of a big one) per nightly run.
 
 1. **Laptop performance check** (needs Ben's Windows laptop): check frame rate and merge
    static decor into fewer meshes if slow (the fast graphics switch already exists).
-2. **LAN multiplayer** (Ben's request: one cat per computer, Ubuntu desktop + Windows
-    laptop on the same home network, not split-screen). Godot high-level multiplayer
-    (ENet): host/join from an icon menu, LAN auto-discovery via UDP broadcast so the kids
-    don't type IP addresses, each player picks a cat colour, shared task list, synced
-    NPCs/props (host authoritative). Needs a Windows firewall allow on first run;
-    document it in the README.
+2. **LAN play, part 2**: host-authoritative props and grown-ups (the host simulates pushable
+   props and NPCs and sends their positions; clients show them), a little name or colour tag
+   over friends' cats, and test on the real Ubuntu desktop + Windows laptop.
 - Ongoing: tune fish seller sight range/speed and camera from the kids' play.
 
 ## Ideas

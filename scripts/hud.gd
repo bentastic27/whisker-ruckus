@@ -354,10 +354,102 @@ func pick_cat(idx: int, quiet := false) -> void:
 	var bed := _icon_button("bed", 96)
 	bed.tooltip_text = "My treasures"
 	bed.pressed.connect(func(): _turn_page(area_panel, func(): _show_treasures(idx)))
-	var bc := CenterContainer.new()
-	bc.add_child(bed)
-	v.add_child(bc)
+	# Play together with another computer at home.
+	var friends := _icon_button("friends", 96)
+	friends.tooltip_text = "Play together"
+	friends.pressed.connect(func(): _turn_page(area_panel, func(): _show_friends(idx)))
+	if Net.active():
+		friends.get_child(0).highlight = true
+	var brow := HBoxContainer.new()
+	brow.add_theme_constant_override("separation", 40)
+	brow.alignment = BoxContainer.ALIGNMENT_CENTER
+	brow.add_child(bed)
+	brow.add_child(friends)
+	v.add_child(brow)
 	first_btn.call_deferred("grab_focus")
+
+## Play-together page: be the host (others join you), or pick a friend's computer from
+## the list of hosts found on the home network. Connected friends follow the host.
+func _show_friends(idx: int) -> void:
+	area_panel = _overlay()
+	var page := area_panel
+	var v := _center_box(area_panel)
+	_title(v, "Play together", 56)
+	var status := Label.new()
+	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	status.add_theme_font_size_override("font_size", 28)
+	status.add_theme_color_override("font_color", Color(0.35, 0.3, 0.45))
+	v.add_child(status)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 30)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_child(row)
+	# (Held in an array so the buttons inside can call it again.)
+	var r: Array = [null]
+	var refresh := func():
+		r[0].call()
+	r[0] = func():
+		if not is_instance_valid(page):
+			return
+		for c in row.get_children():
+			c.queue_free()
+		if Net.mode == "host":
+			status.text = "You are the host. Friends: %d" % Net.players.size()
+		elif Net.mode == "client":
+			status.text = "Joined! Waiting for the host to pick a place..."
+		else:
+			status.text = "Host a game, or pick a friend's computer"
+		if Net.mode == "":
+			var hb := _icon_button("host", 140)
+			hb.tooltip_text = "Host: friends join me"
+			hb.pressed.connect(func():
+				if Net.host():
+					Sfx.play("ding")
+				r[0].call())
+			row.add_child(hb)
+			for ip in Net.hosts:
+				var col := VBoxContainer.new()
+				var jb := _icon_button("friends", 140)
+				jb.tooltip_text = "Join " + Net.hosts[ip].name
+				var hip: String = ip
+				jb.pressed.connect(func():
+					if Net.join(hip):
+						Sfx.play("pop")
+					r[0].call())
+				col.add_child(jb)
+				var nl := Label.new()
+				nl.text = Net.hosts[ip].name
+				nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+				nl.add_theme_font_size_override("font_size", 22)
+				nl.add_theme_color_override("font_color", Color(0.35, 0.3, 0.45))
+				col.add_child(nl)
+				row.add_child(col)
+		else:
+			var lb := _icon_button("quit", 110)
+			lb.tooltip_text = "Stop playing together"
+			lb.pressed.connect(func():
+				Net.leave()
+				r[0].call())
+			row.add_child(lb)
+	Net.listen()
+	Net.hosts_changed.connect(refresh)
+	Net.joined.connect(refresh)
+	Net.left.connect(refresh)
+	multiplayer.peer_connected.connect(func(_id): refresh.call())
+	page.tree_exiting.connect(func():
+		Net.hosts_changed.disconnect(refresh)
+		Net.joined.disconnect(refresh)
+		Net.left.disconnect(refresh))
+	refresh.call()
+	var back := _icon_button("play", 90)
+	back.tooltip_text = "Back"
+	back.pressed.connect(func():
+		Net.stop_listening()
+		_turn_page(area_panel, func(): pick_cat(idx, true)))
+	var cc := CenterContainer.new()
+	cc.add_child(back)
+	v.add_child(cc)
+	back.call_deferred("grab_focus")
 
 ## Treasures page: a cat bed surrounded by a little trophy for every task ever done,
 ## one shelf per place. Not-yet-won trophies show as faint outlines to look forward to.

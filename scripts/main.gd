@@ -20,6 +20,8 @@ const PhotoScript := preload("res://scripts/photo.gd")
 const TOWN_TASKS := ["cans", "fish", "birds", "bell", "pot", "paint", "nap"]
 
 ## Set before reloading the scene to jump straight into an area (skips the title page).
+## Tasks the host had already done when we followed it to a new place.
+static var net_pending_done: Array = []
 static var next_area := ""
 var area := "town"
 var TASKS: Array = TOWN_TASKS
@@ -137,7 +139,13 @@ func _ready() -> void:
 	photo = PhotoScript.new()
 	add_child(photo)
 	photo.setup(self)
-	if direct != "":
+	if direct != "" and Net.is_client():
+		# Following the host: start fresh here and take the host's task list.
+		hud._begin(Save.get_color(), false, area)
+		resume(net_pending_done)
+		net_pending_done = []
+		Net.want_sync()
+	elif direct != "":
 		hud._begin(Save.get_color(), true, area)
 	else:
 		hud.show_start(CAT_COLORS)
@@ -263,6 +271,10 @@ func start_game(color_idx: int) -> void:
 	Save.set_color(color_idx)
 	Sfx.start_music()
 	Sfx.play("meow")
+	if Net.is_client():
+		Net.want_sync()
+	else:
+		Net.host_started(area)
 
 ## Start this area over (pause and win pages): fresh round, same place, same cat.
 func restart() -> void:
@@ -291,12 +303,14 @@ func chasers() -> Array:
 
 # ---------------------------------------------------------------- tasks
 
-func complete(id: String) -> void:
+func complete(id: String, from_net := false) -> void:
 	if done.has(id) or not playing:
 		return
 	if id == "nap" and done.size() < TASKS.size() - 1:
 		return
 	done[id] = true
+	if not from_net:
+		Net.task_done(area, id)
 	if markers.has(id) and is_instance_valid(markers[id]):
 		markers[id].queue_free()
 	Sfx.play("chime")
@@ -316,6 +330,63 @@ func complete(id: String) -> void:
 		Sfx.play("win")
 	elif done.size() == TASKS.size() - 1:
 		_reveal_nap_spot()
+
+# ---------------------------------------------------------------- friends (LAN play)
+
+var puppets := {}
+
+func puppet_state(id: int, pos: Vector3, yaw: float, spd: float, nap: bool) -> void:
+	if not playing:
+		return
+	var p: CharacterBody3D = puppets.get(id)
+	if p == null or not is_instance_valid(p):
+		p = CatScript.new()
+		p.puppet = true
+		p.main = self
+		world.add_child(p)
+		p.global_position = pos
+		puppets[id] = p
+		dress_puppet(id)
+	p.net_pos = pos
+	p.net_yaw = yaw
+	p.net_spd = spd
+	p.napping = nap
+
+func dress_puppet(id: int) -> void:
+	var p: CharacterBody3D = puppets.get(id)
+	if p == null or not is_instance_valid(p) or not Net.players.has(id):
+		return
+	var info: Dictionary = Net.players[id]
+	var c: Array = CAT_COLORS[clampi(info.color, 0, CAT_COLORS.size() - 1)]
+	p.outfit = info.outfit
+	p.set_colors(c[0], c[1])
+
+func remove_puppet(id: int) -> void:
+	if puppets.has(id) and is_instance_valid(puppets[id]):
+		puppets[id].queue_free()
+	puppets.erase(id)
+
+func clear_puppets() -> void:
+	for id in puppets.keys():
+		remove_puppet(id)
+
+func remote_meow(id: int, pos: Vector3) -> void:
+	var p: CharacterBody3D = puppets.get(id)
+	if p and is_instance_valid(p):
+		p.meow()
+	_hear(pos)
+
+## The host is playing somewhere: go there too (or just catch up on its tasks).
+func follow_host(a: String, host_done: Array) -> void:
+	if a == area:
+		if not playing:
+			hud._begin(Save.get_color(), false, area)
+		resume(host_done)
+		return
+	net_pending_done = host_done
+	next_area = a
+	get_tree().paused = false
+	get_tree().reload_current_scene()
 
 ## Picks up a saved round: ticks off finished tasks quietly (no chimes or pop-ups).
 func resume(ids: Array) -> void:
@@ -359,6 +430,10 @@ func _process(_delta: float) -> void:
 		_startle_near(pot.global_position, 9.0)
 
 func _on_meow(pos: Vector3) -> void:
+	Net.meowed(pos)
+	_hear(pos)
+
+func _hear(pos: Vector3) -> void:
 	if place:
 		place.hear_meow(pos)
 		return
@@ -845,6 +920,8 @@ func _nap_spot(p: Vector3) -> void:
 	beam.material_override = bm
 
 func _reveal_nap_spot() -> void:
+	if nap_spot.visible:
+		return
 	nap_spot.visible = true
 	nap_spot.scale = Vector3(0.01, 0.01, 0.01)
 	nap_spot.create_tween().tween_property(nap_spot, "scale", Vector3.ONE, 0.6).set_trans(Tween.TRANS_BACK)

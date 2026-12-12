@@ -15,6 +15,11 @@ var main: Node
 var cam: Node3D
 var carrying: RigidBody3D = null
 var controls_enabled := false
+## A friend's cat on another computer: moved by the network, not by this keyboard.
+var puppet := false
+var net_pos := Vector3.ZERO
+var net_yaw := 0.0
+var net_spd := 0.0
 var napping := false
 
 var fur := Color(0.95, 0.6, 0.25)
@@ -41,6 +46,11 @@ var _ear_cd := 2.0
 var _squash: Tween
 
 func _ready() -> void:
+	if puppet:
+		collision_layer = 0
+		collision_mask = 0
+		build_model()
+		return
 	add_to_group("cat")
 	collision_layer = 4
 	collision_mask = 7
@@ -149,6 +159,12 @@ func _dress_up() -> void:
 			B.sphere(head, 0.02, Color(0.95, 0.25, 0.35), Vector3(0, 0.2, -0.1))
 
 func _physics_process(delta: float) -> void:
+	if puppet:
+		# Glide toward the last position the network told us about.
+		global_position = global_position.lerp(net_pos, min(1.0, 12.0 * delta))
+		rotation.y = lerp_angle(rotation.y, net_yaw, min(1.0, 12.0 * delta))
+		_animate(delta, net_spd)
+		return
 	_meow_cd = max(0.0, _meow_cd - delta)
 	var input := Vector2.ZERO
 	if controls_enabled and not napping:

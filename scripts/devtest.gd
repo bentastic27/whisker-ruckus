@@ -10,6 +10,7 @@ const Controls := preload("res://scripts/controls.gd")
 var main: Node
 var shots_dir := ""
 var autotest := false
+var nettest := ""
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -18,7 +19,9 @@ func _ready() -> void:
 			shots_dir = a.substr(8)
 		elif a == "--autotest":
 			autotest = true
-	if shots_dir == "" and not autotest:
+		elif a.begins_with("--nettest="):
+			nettest = a.substr(10)
+	if shots_dir == "" and not autotest and nettest == "":
 		queue_free()
 		return
 	_run.call_deferred()
@@ -36,6 +39,13 @@ func _shot(name: String) -> void:
 	print("shot ", name)
 
 func _run() -> void:
+	if nettest != "":
+		Save.path = "user://dev_save_%s.cfg" % nettest
+		if not Net.active():
+			Save.wipe()
+		await _net_run()
+		get_tree().quit()
+		return
 	# Never touch the kids' real save file from dev runs.
 	Save.path = "user://dev_save.cfg"
 	Photo.dir_override = ProjectSettings.globalize_path("user://dev_photos")
@@ -65,6 +75,13 @@ func _run() -> void:
 		main.hud._turn_page(main.hud.area_panel, func(): main.hud._show_treasures(0))
 		await _wait(0.8)
 		await _shot("00c_treasures")
+		main.hud.area_panel.queue_free()
+		main.hud.pick_cat(0)
+		await _wait(0.4)
+		main.hud._turn_page(main.hud.area_panel, func(): main.hud._show_friends(0))
+		await _wait(0.8)
+		await _shot("00d_friends")
+		Net.stop_listening()
 		main.hud.area_panel.queue_free()
 	main.hud.pick_cat(0)
 	await _wait(0.4)
@@ -563,3 +580,50 @@ func _house_run() -> void:
 	print("[autotest] house done=", main.done.keys())
 	Save.wipe()
 	print("[autotest] house won=", main.won)
+
+# ---------------------------------------------------------------- LAN play (two instances)
+
+func _net_run() -> void:
+	var cat: CharacterBody3D = main.cat
+	if nettest == "host":
+		print("[nettest] host started=", Net.host())
+		await _wait(0.5)
+		main.hud._begin(0, false, main.area)
+		var t := 0.0
+		while Net.players.is_empty() and t < 25.0:
+			await _wait(0.25)
+			t += 0.25
+		print("[nettest] host sees players=", Net.players.size())
+		await _wait(2.0)
+		var p: Node3D = main.puppets.values()[0] if not main.puppets.is_empty() else null
+		var p0 := p.global_position if p else Vector3.ZERO
+		main.complete(main.TASKS[0])
+		await _wait(4.0)
+		print("[nettest] host puppets=", main.puppets.size(), " puppet_moved=", p != null and p.global_position.distance_to(p0) > 1.0)
+		print("[nettest] host done=", main.done.keys())
+		await _wait(2.0)
+	else:
+		if not Net.active():
+			Net.listen()
+			await _wait(3.0)
+			print("[nettest] client heard hosts=", Net.hosts.size())
+			Net.stop_listening()
+			print("[nettest] client join=", Net.join("127.0.0.1"))
+		var t := 0.0
+		while not main.playing and t < 20.0:
+			await _wait(0.25)
+			t += 0.25
+		if not main.playing:
+			# Moving to the host's place: this test carries on in the rebuilt world.
+			await get_tree().create_timer(60.0).timeout
+		print("[nettest] client playing=", main.playing, " area=", main.area)
+		await _wait(1.0)
+		cat = main.cat
+		cat.global_position = Vector3(-3, 0.1, 5)
+		await _wait(0.5)
+		cat.global_position = Vector3(3, 0.1, 5)
+		await _wait(1.0)
+		main.complete(main.TASKS[1])
+		await _wait(3.0)
+		print("[nettest] client puppets=", main.puppets.size(), " done=", main.done.keys())
+		await _wait(2.0)
