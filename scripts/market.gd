@@ -132,12 +132,12 @@ func _string_lights() -> void:
 			var t := float(i) / n
 			var p := a.lerp(b, t)
 			p.y -= sin(t * PI) * 0.9  # sagging wire
-			var bulb := B.sphere(world, 0.09, cols[(i + row) % cols.size()], p)
+			var bulb := B.sphere(world, 0.06, cols[(i + row) % cols.size()], p)
 			var m := StandardMaterial3D.new()
-			m.albedo_color = cols[(i + row) % cols.size()]
+			m.albedo_color = B.soften(cols[(i + row) % cols.size()])
 			m.emission_enabled = true
-			m.emission = cols[(i + row) % cols.size()]
-			m.emission_energy_multiplier = 1.2
+			m.emission = B.soften(cols[(i + row) % cols.size()])
+			m.emission_energy_multiplier = 0.35
 			bulb.material_override = m
 			bulb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 

@@ -4,34 +4,36 @@ extends RefCounted
 
 static var _mats := {}
 static var _outlines := {}
-static var outlines_on := true
+static var outlines_on := false
 const OUTLINE := preload("res://scripts/outline.gdshader")
 
-## Toon-shaded material with an ink outline pass. width 0 means no outline.
-static func mat(color: Color, width: float = 0.025) -> StandardMaterial3D:
-	var w := snappedf(width, 0.005)
-	var key := "%s_%.3f" % [color.to_html(), w]
+## Soft, flat material: gentle wrap-around shading, no shine, no outlines. Every colour
+## is calmed into a muted pastel here, so the whole game shares one quiet palette.
+## (width is kept for old callers and ignored.)
+static func mat(color: Color, width: float = 0.0) -> StandardMaterial3D:
+	var key := color.to_html()
 	if _mats.has(key):
 		return _mats[key]
 	var m := StandardMaterial3D.new()
-	m.albedo_color = color
-	m.roughness = 0.35
-	m.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+	m.albedo_color = soften(color)
+	m.roughness = 1.0
+	m.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
 	m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 	m.metallic_specular = 0.0
-	if w > 0.0:
-		m.set_meta("outline_w", w)
-		if outlines_on:
-			m.next_pass = _outline(w)
 	_mats[key] = m
 	return m
 
-## Turns the ink outlines on or off everywhere (the "fast" graphics setting).
+## Muted pastel version of a colour: less saturated, a little lighter, nudged toward a
+## warm paper white. Very dark colours (eyes, tyres) stay dark.
+static func soften(c: Color) -> Color:
+	var s := c.s * 0.6
+	var v := c.v * 0.92
+	var out := Color.from_hsv(c.h, s, v, c.a)
+	return out.lerp(Color(0.86, 0.84, 0.8, c.a), 0.12 if v > 0.25 else 0.0)
+
+## Outlines were part of the old cartoon look; kept as a no-op for callers.
 static func set_outlines(on: bool) -> void:
-	outlines_on = on
-	for m in _mats.values():
-		if m.has_meta("outline_w"):
-			m.next_pass = _outline(m.get_meta("outline_w")) if on else null
+	outlines_on = false
 
 static func _outline(w: float) -> ShaderMaterial:
 	if _outlines.has(w):
@@ -45,10 +47,7 @@ static func _outline(w: float) -> ShaderMaterial:
 static func _mi(parent: Node3D, mesh: Mesh, color: Color, pos: Vector3, rot_deg := Vector3.ZERO) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
-	# Thicker ink on bigger things; none on huge flat pieces like the ground.
-	var longest := mesh.get_aabb().get_longest_axis_size()
-	var w := 0.0 if longest > 20.0 else clampf(0.02 + longest * 0.012, 0.025, 0.07)
-	mi.material_override = mat(color, w)
+	mi.material_override = mat(color)
 	mi.position = pos
 	mi.rotation_degrees = rot_deg
 	parent.add_child(mi)

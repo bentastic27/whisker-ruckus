@@ -30,16 +30,17 @@ static func word(parent: Node3D, pos: Vector3, text: String, color := Color(1.0,
 		return
 	# Two stacked labels: a fat dark outline behind, the bright fill in front.
 	# (One Label3D's own outline pass can sort over its fill in the Compatibility renderer.)
-	var l := _label(text, Color(0.12, 0.04, 0.18), 30, 9, size)
-	var fill := _label(text, Color(color.r * 1.15, color.g * 1.15, color.b * 1.15), 0, 10, size)
+	# Soft style: a warm grey-brown edge and a pale pastel fill, slightly smaller.
+	var soft := B.soften(color).lerp(Color(1, 1, 1), 0.25)
+	var l := _label(text, Color(0.42, 0.36, 0.34), 22, 9, size * 0.8)
+	var fill := _label(text, soft, 0, 10, size * 0.8)
 	l.add_child(fill)
 	parent.add_child(l)
 	l.global_position = pos
-	l.rotation_degrees.z = randf_range(-12, 12)
-	l.scale = Vector3.ONE * 0.2
+	l.rotation_degrees.z = randf_range(-5, 5)
+	l.scale = Vector3.ONE * 0.6
 	var tw := l.create_tween()
-	tw.tween_property(l, "scale", Vector3.ONE * 1.25, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_property(l, "scale", Vector3.ONE, 0.12)
+	tw.tween_property(l, "scale", Vector3.ONE, 0.25).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tw.tween_interval(0.45)
 	# Then float up and fade, all at once.
 	tw.tween_property(l, "global_position:y", pos.y + 0.9, 0.6)

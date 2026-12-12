@@ -128,8 +128,8 @@ func _run() -> void:
 				cam.pitch = -0.7
 			await _wait(0.6)
 			await _shot(v[0])
-		cam.snap_zoom(5.0)
-		cam.pitch = -0.42
+		cam.snap_zoom(7.5)
+		cam.pitch = -0.68
 		# Day and night: golden afternoon and blue evening.
 		main.cat.global_position = Vector3(0, 0.1, 9)
 		cam.global_position = main.cat.global_position
@@ -163,8 +163,8 @@ func _run() -> void:
 			await _shot("05d_idle_" + pose)
 		main.cat._idle_pose = ""
 		main.cat._idle_t = 0.0
-		cam.snap_zoom(5.0)
-		cam.pitch = -0.42
+		cam.snap_zoom(7.5)
+		cam.pitch = -0.68
 		# Juice check: meow, a comic word and a confetti burst.
 		main.cat.global_position = Vector3(1, 0.1, 8)
 		cam.global_position = main.cat.global_position
@@ -206,8 +206,8 @@ func _run() -> void:
 			await _wait(0.4)
 			await _shot("06d_face_" + f)
 		fc.queue_free()
-		cam.snap_zoom(5.0)
-		cam.pitch = -0.42
+		cam.snap_zoom(7.5)
+		cam.pitch = -0.68
 	if autotest:
 		await _autotest()
 	if shots_dir != "":
@@ -343,8 +343,8 @@ func _garden_run() -> void:
 		cam.pitch = -0.75
 		await _wait(0.8)
 		await _shot("g06_overview")
-		cam.snap_zoom(5.0)
-		cam.pitch = -0.42
+		cam.snap_zoom(7.5)
+		cam.pitch = -0.68
 	if not autotest:
 		return
 	Save.wipe()
@@ -429,8 +429,8 @@ func _market_run() -> void:
 		cam.pitch = -0.75
 		await _wait(0.8)
 		await _shot("m06_overview")
-		cam.snap_zoom(5.0)
-		cam.pitch = -0.42
+		cam.snap_zoom(7.5)
+		cam.pitch = -0.68
 	if not autotest:
 		return
 	Save.wipe()
@@ -506,8 +506,8 @@ func _house_run() -> void:
 		cam.pitch = -0.8
 		await _wait(0.8)
 		await _shot("h06_overview")
-		cam.snap_zoom(5.0)
-		cam.pitch = -0.42
+		cam.snap_zoom(7.5)
+		cam.pitch = -0.68
 	if not autotest:
 		return
 	Save.wipe()

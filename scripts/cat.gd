@@ -67,57 +67,57 @@ func set_colors(a: Color, b: Color) -> void:
 	build_model()
 
 func build_model() -> void:
-	# A chunky toy cat: round body, big head, stubby legs, fat tail.
+	# A true-to-life cat shape kept simple: long slim body, small head, thin legs.
 	model = Node3D.new()
 	add_child(model)
-	var body := B.capsule(model, 0.27, 0.8, fur, Vector3(0, 0.36, 0.04), Vector3(90, 0, 0))
-	body.scale = Vector3(1.05, 1.0, 0.9)
-	B.sphere(model, 0.2, fur2, Vector3(0, 0.3, -0.2), Vector3(1, 0.85, 1.0))  # tummy
+	var body := B.capsule(model, 0.15, 0.78, fur, Vector3(0, 0.4, 0.02), Vector3(90, 0, 0))
+	body.scale = Vector3(1.0, 1.0, 1.08)
+	B.sphere(model, 0.13, fur2, Vector3(0, 0.33, -0.12), Vector3(0.9, 0.7, 1.6))  # chest and tummy
+	B.sphere(model, 0.12, fur, Vector3(0, 0.48, -0.33), Vector3(0.9, 1.0, 1.0))  # neck and shoulders
 	head = Node3D.new()
-	head.position = Vector3(0, 0.64, -0.36)
-	head.scale = Vector3.ONE * 1.5
+	head.position = Vector3(0, 0.58, -0.43)
+	head.scale = Vector3.ONE * 0.62
 	model.add_child(head)
-	B.sphere(head, 0.2, fur, Vector3.ZERO, Vector3(1.15, 0.95, 1.0))
-	B.sphere(head, 0.1, fur2, Vector3(0, -0.06, -0.14), Vector3(1.3, 0.8, 0.8))  # muzzle
-	B.sphere(head, 0.03, Color(1.0, 0.45, 0.6), Vector3(0, -0.01, -0.215))  # nose
+	B.sphere(head, 0.2, fur, Vector3.ZERO, Vector3(1.1, 0.92, 1.05))
+	B.sphere(head, 0.1, fur2, Vector3(0, -0.07, -0.15), Vector3(1.1, 0.75, 0.8))  # muzzle
+	B.sphere(head, 0.025, Color(0.85, 0.55, 0.55), Vector3(0, -0.02, -0.22))  # nose
 	ears.clear()
 	for s in [-1, 1]:
 		# Ears sit on a pivot at their base so they can twitch.
 		var ear := Node3D.new()
-		ear.position = Vector3(0.12 * s, 0.13, 0.0)
-		ear.rotation_degrees = Vector3(0, 0, -14 * s)
+		ear.position = Vector3(0.12 * s, 0.13, 0.02)
+		ear.rotation_degrees = Vector3(0, 0, -12 * s)
 		head.add_child(ear)
-		B.prism(ear, Vector3(0.16, 0.18, 0.07), fur, Vector3(0, 0.07, 0))
-		B.prism(ear, Vector3(0.09, 0.1, 0.02), Color(1.0, 0.65, 0.75), Vector3(0, 0.06, -0.036))
+		B.prism(ear, Vector3(0.15, 0.2, 0.05), fur, Vector3(0, 0.08, 0))
+		B.prism(ear, Vector3(0.08, 0.12, 0.02), Color(0.9, 0.7, 0.7), Vector3(0, 0.07, -0.026))
 		ear.set_meta("base", ear.rotation)
 		ears.append(ear)
-		B.sphere(head, 0.055, Color.WHITE, Vector3(0.085 * s, 0.04, -0.155), Vector3(0.9, 1.15, 0.6))
-		B.sphere(head, 0.035, Color(0.1, 0.1, 0.12), Vector3(0.085 * s, 0.035, -0.18), Vector3(0.9, 1.2, 0.6))
-		B.sphere(head, 0.012, Color.WHITE, Vector3(0.075 * s, 0.055, -0.2))
-		B.sphere(head, 0.03, Color(1.0, 0.55, 0.6), Vector3(0.14 * s, -0.05, -0.13), Vector3(1, 0.6, 0.4))  # cheeks
+		# Amber eyes with tall dark pupils.
+		B.sphere(head, 0.042, Color(0.85, 0.7, 0.3), Vector3(0.08 * s, 0.04, -0.17), Vector3(1.0, 0.85, 0.6))
+		B.sphere(head, 0.03, Color(0.1, 0.1, 0.12), Vector3(0.08 * s, 0.04, -0.19), Vector3(0.35, 1.0, 0.5))
 		for w in 2:
-			B.box(head, Vector3(0.14, 0.006, 0.006), Color(0.2, 0.2, 0.2), Vector3(0.15 * s, -0.05 - w * 0.03, -0.14), Vector3(0, 15 * s, (8 - w * 14) * s))
+			B.box(head, Vector3(0.16, 0.005, 0.005), Color(0.9, 0.9, 0.88), Vector3(0.15 * s, -0.06 - w * 0.025, -0.15), Vector3(0, 15 * s, (6 - w * 12) * s))
 	mouth = Node3D.new()
 	mouth.position = Vector3(0, -0.12, -0.26)
 	head.add_child(mouth)
-	for p in [Vector3(-0.14, 0, -0.26), Vector3(0.14, 0, -0.26), Vector3(-0.14, 0, 0.3), Vector3(0.14, 0, 0.3)]:
+	for p in [Vector3(-0.08, 0, -0.27), Vector3(0.08, 0, -0.27), Vector3(-0.08, 0, 0.3), Vector3(0.08, 0, 0.3)]:
 		var leg := Node3D.new()
-		leg.position = p + Vector3(0, 0.24, 0)
+		leg.position = p + Vector3(0, 0.33, 0)
 		model.add_child(leg)
-		B.capsule(leg, 0.085, 0.26, fur, Vector3(0, -0.1, 0))
-		B.sphere(leg, 0.095, fur2, Vector3(0, -0.21, -0.02), Vector3(1, 0.7, 1.2))
+		B.capsule(leg, 0.045, 0.34, fur, Vector3(0, -0.15, 0))
+		B.sphere(leg, 0.05, fur2, Vector3(0, -0.3, -0.015), Vector3(1, 0.6, 1.3))
 		legs.append(leg)
 	_dress_up()
 	tail = Node3D.new()
-	tail.position = Vector3(0, 0.45, 0.42)
+	tail.position = Vector3(0, 0.46, 0.4)
 	model.add_child(tail)
 	var seg := tail
-	for i in 4:
+	for i in 6:
 		var piece := Node3D.new()
-		piece.position = Vector3.ZERO if i == 0 else Vector3(0, 0.13, 0)
-		piece.rotation_degrees.x = 30.0 if i == 0 else 12.0
+		piece.position = Vector3.ZERO if i == 0 else Vector3(0, 0.12, 0)
+		piece.rotation_degrees.x = 55.0 if i == 0 else 10.0
 		seg.add_child(piece)
-		B.capsule(piece, 0.08 - i * 0.008, 0.2, fur if i < 3 else fur2, Vector3(0, 0.07, 0))
+		B.capsule(piece, 0.038 - i * 0.003, 0.15, fur if i < 5 else fur2, Vector3(0, 0.06, 0))
 		seg = piece
 
 func _dress_up() -> void:

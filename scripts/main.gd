@@ -252,7 +252,7 @@ func set_fast_graphics(fast: bool) -> void:
 	if sun:
 		sun.shadow_enabled = not fast
 	get_viewport().msaa_3d = Viewport.MSAA_DISABLED if fast else Viewport.MSAA_2X
-	set_tilt_shift(not fast and Save.get_setting("tilt", true))
+	set_tilt_shift(not fast and Save.get_setting("tilt", false))
 
 func start_game(color_idx: int) -> void:
 	var c: Array = CAT_COLORS[color_idx]
@@ -397,16 +397,16 @@ func _on_cat_dropped(_item: Node3D) -> void:
 func _marker(parent: Node3D, offset: Vector3) -> Node3D:
 	var m := MeshInstance3D.new()
 	var sm := SphereMesh.new()
-	sm.radius = 0.16
-	sm.height = 0.42
+	sm.radius = 0.12
+	sm.height = 0.32
 	sm.radial_segments = 4
 	sm.rings = 2
 	m.mesh = sm
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(1.0, 0.85, 0.2)
+	mat.albedo_color = Color(1.0, 0.9, 0.6)
 	mat.emission_enabled = true
-	mat.emission = Color(1.0, 0.75, 0.1)
-	mat.emission_energy_multiplier = 1.5
+	mat.emission = Color(1.0, 0.85, 0.5)
+	mat.emission_energy_multiplier = 0.45
 	m.material_override = mat
 	m.position = offset
 	parent.add_child(m)
@@ -432,10 +432,11 @@ func _environment() -> void:
 	env = Environment.new()
 	var sky := Sky.new()
 	var sm := ProceduralSkyMaterial.new()
-	sm.sky_top_color = Color(0.2, 0.5, 1.0)
-	sm.sky_horizon_color = Color(0.6, 0.85, 1.0)
-	sm.ground_horizon_color = Color(0.75, 0.88, 1.0)
-	sm.ground_bottom_color = Color(0.5, 0.6, 0.5)
+	sm.sky_top_color = Color(0.62, 0.78, 0.88)
+	sm.sky_horizon_color = Color(0.9, 0.93, 0.9)
+	sm.ground_horizon_color = Color(0.9, 0.93, 0.9)
+	sm.ground_bottom_color = Color(0.75, 0.8, 0.72)
+	sm.sun_angle_max = 0.0
 	sky.sky_material = sm
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
@@ -444,7 +445,8 @@ func _environment() -> void:
 	env.ambient_light_energy = 0.42
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure = 0.85
+	env.tonemap_exposure = 0.82
+
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
@@ -453,11 +455,13 @@ func _environment() -> void:
 	sun.light_energy = 0.7
 	sun.light_color = Color(1.0, 0.96, 0.88)
 	sun.shadow_enabled = true
+	sun.shadow_blur = 2.5
+	sun.shadow_opacity = 0.55
 	sun.directional_shadow_max_distance = 45.0
 	add_child(sun)
 
 func _ground_and_walls() -> void:
-	B.solid_box(world, Vector3(60, 1, 60), Color(0.8, 0.6, 0.46), Vector3(0, -0.5, 0))
+	B.solid_box(world, Vector3(60, 1, 60), Color(0.78, 0.74, 0.66), Vector3(0, -0.5, 0))
 	# Cobble pattern: a few slightly different tiles for texture.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
@@ -466,7 +470,7 @@ func _ground_and_walls() -> void:
 		if p.length() < 2.6:
 			continue
 		var shade := rng.randf_range(-0.06, 0.04)
-		B.box(world, Vector3(rng.randf_range(0.5, 1.0), 0.01, rng.randf_range(0.5, 1.0)), Color(0.8 + shade, 0.6 + shade, 0.46 + shade), p, Vector3(0, rng.randf_range(0, 90), 0))
+		B.box(world, Vector3(rng.randf_range(0.5, 1.0), 0.01, rng.randf_range(0.5, 1.0)), Color(0.78 + shade, 0.74 + shade, 0.66 + shade), p, Vector3(0, rng.randf_range(0, 90), 0))
 	# Grass outside the square.
 	B.box(world, Vector3(60, 0.02, 12), Color(0.3, 0.8, 0.22), Vector3(0, 0.01, 21))
 	# Invisible boundary walls.

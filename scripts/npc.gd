@@ -59,7 +59,7 @@ func setup() -> void:
 	home_pos = global_position
 	home_yaw = rotation.y
 	_build()
-	bubble = B.label3d(self, "", Vector3(0, 2.9, 0), 160, Color(1, 0.85, 0.2))
+	bubble = B.label3d(self, "", Vector3(0, 2.25, 0), 160, Color(1, 0.85, 0.2))
 
 func _limb(parent: Node3D, pos: Vector3, r: float, h: float, col: Color, end_col: Color) -> Node3D:
 	var pivot := Node3D.new()
@@ -70,29 +70,30 @@ func _limb(parent: Node3D, pos: Vector3, r: float, h: float, col: Color, end_col
 	return pivot
 
 func _build() -> void:
-	# Chunky toy proportions: big head, barrel body, stubby legs.
+	# True-to-life proportions (about 1.75 m): long legs, slim torso, small head.
 	model = Node3D.new()
 	add_child(model)
-	leg_l = _limb(model, Vector3(-0.17, 0.6, 0), 0.15, 0.6, pants, Color(0.25, 0.18, 0.12))
-	leg_r = _limb(model, Vector3(0.17, 0.6, 0), 0.15, 0.6, pants, Color(0.25, 0.18, 0.12))
-	var torso := B.capsule(model, 0.4, 0.95, shirt, Vector3(0, 0.98, 0))
-	torso.scale = Vector3(1.05, 1.0, 0.85)
+	var shoe := Color(0.3, 0.24, 0.2)
+	leg_l = _limb(model, Vector3(-0.1, 0.9, 0), 0.075, 0.88, pants, shoe)
+	leg_r = _limb(model, Vector3(0.1, 0.9, 0), 0.075, 0.88, pants, shoe)
+	B.capsule(model, 0.13, 0.36, pants, Vector3(0, 0.92, 0), Vector3(0, 0, 90))  # hips
+	var torso := B.capsule(model, 0.2, 0.66, shirt, Vector3(0, 1.2, 0))
+	torso.scale = Vector3(1.1, 1.0, 0.7)
 	if apron.a > 0.0:
-		B.box(model, Vector3(0.56, 0.6, 0.06), apron, Vector3(0, 0.9, -0.32))
-	arm_l = _limb(model, Vector3(-0.47, 1.22, 0), 0.11, 0.55, shirt, skin)
-	arm_r = _limb(model, Vector3(0.47, 1.22, 0), 0.11, 0.55, shirt, skin)
+		B.box(model, Vector3(0.36, 0.55, 0.03), apron, Vector3(0, 1.05, -0.15))
+	arm_l = _limb(model, Vector3(-0.27, 1.44, 0), 0.052, 0.66, shirt, skin)
+	arm_r = _limb(model, Vector3(0.27, 1.44, 0), 0.052, 0.66, shirt, skin)
 	hands = Node3D.new()
-	hands.position = Vector3(0, 0.95, -0.55)
+	hands.position = Vector3(0, 1.0, -0.4)
 	model.add_child(hands)
+	B.cyl(model, 0.05, 0.055, 0.12, skin, Vector3(0, 1.55, 0))  # neck
 	head = Node3D.new()
-	head.position = Vector3(0, 1.78, 0)
-	head.scale = Vector3.ONE * 1.7
+	head.position = Vector3(0, 1.67, 0)
+	head.scale = Vector3.ONE * 0.5
 	model.add_child(head)
 	B.sphere(head, 0.25, skin, Vector3.ZERO)
 	B.sphere(head, 0.255, hair, Vector3(0, 0.06, 0.04), Vector3(1.0, 0.8, 1.0))
 	B.sphere(head, 0.055, skin.darkened(0.12), Vector3(0, -0.03, -0.25))  # nose
-	for s in [-1, 1]:
-		B.sphere(head, 0.035, Color(1.0, 0.55, 0.55), Vector3(0.15 * s, -0.06, -0.19), Vector3(1, 0.6, 0.4))  # rosy cheeks
 	_build_faces()
 	match hat:
 		"cap":
@@ -118,14 +119,14 @@ func _build_faces() -> void:
 	head.add_child(f)
 	faces["normal"] = f
 	for s in [-1, 1]:
-		B.sphere(f, 0.05, Color.WHITE, Vector3(0.09 * s, 0.04, -0.21), Vector3(1, 1.2, 0.6))
+		B.sphere(f, 0.05, skin, Vector3(0.09 * s, 0.04, -0.21), Vector3(1, 1.2, 0.6))
 		B.sphere(f, 0.028, ink, Vector3(0.09 * s, 0.035, -0.245))
 	B.box(f, Vector3(0.12, 0.025, 0.02), lip, Vector3(0, -0.12, -0.225))
 	f = Node3D.new()
 	head.add_child(f)
 	faces["surprised"] = f
 	for s in [-1, 1]:
-		B.sphere(f, 0.068, Color.WHITE, Vector3(0.095 * s, 0.05, -0.2), Vector3(1, 1.3, 0.6))
+		B.sphere(f, 0.068, skin, Vector3(0.095 * s, 0.05, -0.2), Vector3(1, 1.3, 0.6))
 		B.sphere(f, 0.02, ink, Vector3(0.095 * s, 0.05, -0.245))
 		B.box(f, Vector3(0.08, 0.018, 0.02), hair.darkened(0.3), Vector3(0.095 * s, 0.17, -0.2), Vector3(0, 0, 12 * s))
 	B.sphere(f, 0.045, Color(0.35, 0.08, 0.12), Vector3(0, -0.12, -0.215), Vector3(0.8, 1.1, 0.4))
@@ -133,7 +134,7 @@ func _build_faces() -> void:
 	head.add_child(f)
 	faces["grumpy"] = f
 	for s in [-1, 1]:
-		B.sphere(f, 0.045, Color.WHITE, Vector3(0.09 * s, 0.03, -0.21), Vector3(1, 0.8, 0.6))
+		B.sphere(f, 0.045, skin, Vector3(0.09 * s, 0.03, -0.21), Vector3(1, 0.8, 0.6))
 		B.sphere(f, 0.026, ink, Vector3(0.085 * s, 0.025, -0.245))
 		B.box(f, Vector3(0.1, 0.025, 0.025), hair.darkened(0.3), Vector3(0.085 * s, 0.1, -0.22), Vector3(0, 0, 25 * s))
 		B.box(f, Vector3(0.07, 0.022, 0.02), lip, Vector3(0.03 * s, -0.125, -0.225), Vector3(0, 0, -22 * s))
@@ -275,7 +276,7 @@ func _update_face(delta: float) -> void:
 		_steam_cd -= delta
 		if _steam_cd <= 0.0:
 			_steam_cd = 0.7
-			Fx.steam(main.get_node("World"), head.global_position + Vector3(0, 0.35, 0))
+			Fx.steam(main.get_node("World"), head.global_position + Vector3(0, 0.2, 0))
 
 func _flash_face(kind: String, t: float) -> void:
 	set_face(kind)

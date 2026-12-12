@@ -22,7 +22,7 @@ crown, party hat, crown). They unlock as you collect trophies by finishing tasks
 
 **Settings:** pause, then press the gear. Slide the music note and the speaker to change
 volume; the sparkles button is pretty graphics, the lightning bolt is fast graphics for
-slower laptops (no outlines or shadows).
+slower laptops (no shadows or smoothing).
 
 **Saving:** progress saves by itself after every task. After picking a cat, the "Where to?"
 screen shows the town square with a dot per task (green = done) and a gold star for every
@@ -32,7 +32,7 @@ user folder (`~/.local/share/godot/app_userdata/Whisker Ruckus/save.cfg` on Linu
 `%APPDATA%\Godot\app_userdata\Whisker Ruckus\save.cfg` on Windows); delete it to reset.
 
 Stuck? After a minute without finishing a task, glowing orange paw prints show the way.
-Anything with a pulsing pink outline can be grabbed or poked. Yellow gems float over anything still to do. Chickens potter about by the east houses just for fun.
+Anything with a soft glowing edge can be grabbed or poked. Pale gold gems float over anything still to do. Chickens potter about by the east houses just for fun.
 
 **Notepad:** press Tab (or N, or Back on a gamepad), or click the notepad icon at the top
 left, to open a handwritten list of the tasks. Finished ones are crossed off. The speaker
@@ -144,7 +144,7 @@ xvfb-run -a godot --path . --rendering-driver opengl3 -- --shots=/tmp/shots
 - `scripts/photo.gd` photo mode; `scripts/daynight.gd` day and night cycle
 - `scripts/save.gd` save file (progress, stars, cat colour)
 - `scripts/sfx.gd` synthesized sounds and music loop
-- `scripts/build.gd` low-poly mesh helpers with toon materials; `scripts/outline.gdshader` ink outlines; `scripts/devtest.gd` autotest/screenshots
+- `scripts/build.gd` low-poly mesh helpers with soft pastel materials (every colour goes through `B.soften`); `scripts/outline.gdshader` is the old ink outline, now unused; `scripts/devtest.gd` autotest/screenshots
 
 ## Credits
 

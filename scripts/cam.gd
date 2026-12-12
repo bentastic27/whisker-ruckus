@@ -7,17 +7,17 @@ var target: Node3D:
 		if arm and v is CollisionObject3D:
 			arm.add_excluded_object(v.get_rid())
 var yaw := 0.0
-var pitch := -0.42
+var pitch := -0.68
 var arm: SpringArm3D
 var camera: Camera3D
 var intro := false
 ## Player's chosen distance (mouse wheel); the smart camera adds to it when needed.
-var zoom := 5.0
+var zoom := 7.5
 var _manual_t := 10.0
 
 func _ready() -> void:
 	arm = SpringArm3D.new()
-	arm.spring_length = 5.0
+	arm.spring_length = 7.5
 	arm.margin = 0.2
 	arm.collision_mask = 1
 	var s := SphereShape3D.new()
@@ -25,7 +25,7 @@ func _ready() -> void:
 	arm.shape = s
 	add_child(arm)
 	camera = Camera3D.new()
-	camera.fov = 62.0
+	camera.fov = 48.0
 	camera.current = true
 	arm.add_child(camera)
 
@@ -36,9 +36,9 @@ func _unhandled_input(e: InputEvent) -> void:
 		pitch = clamp(pitch - e.relative.y * 0.004, -1.1, -0.1)
 	elif e is InputEventMouseButton and e.pressed:
 		if e.button_index == MOUSE_BUTTON_WHEEL_UP:
-			zoom = max(3.0, zoom - 0.4)
+			zoom = max(4.0, zoom - 0.5)
 		elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			zoom = min(9.0, zoom + 0.4)
+			zoom = min(13.0, zoom + 0.5)
 
 func _process(delta: float) -> void:
 	if target == null:

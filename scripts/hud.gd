@@ -712,13 +712,13 @@ func _build_settings() -> void:
 	var tilt := _icon_button("tilt", 110)
 	tilt.tooltip_text = "Toy blur"
 	var tilt_mark := func():
-		var on: bool = Save.get_setting("tilt", true)
+		var on: bool = Save.get_setting("tilt", false)
 		tilt.get_child(0).highlight = on
 		tilt.get_child(0).done = false
 		tilt.modulate.a = 1.0 if on else 0.5
 		tilt.get_child(0).queue_redraw()
 	tilt.pressed.connect(func():
-		Save.set_setting("tilt", not Save.get_setting("tilt", true))
+		Save.set_setting("tilt", not Save.get_setting("tilt", false))
 		main.apply_settings()
 		tilt_mark.call())
 	qrow.add_child(tilt)
