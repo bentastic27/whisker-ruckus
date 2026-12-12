@@ -8,6 +8,7 @@ const PigeonScript := preload("res://scripts/pigeons.gd")
 const HudScript := preload("res://scripts/hud.gd")
 const ChickenScript := preload("res://scripts/chickens.gd")
 const Save := preload("res://scripts/save.gd")
+const PawsScript := preload("res://scripts/paws.gd")
 const AREA := "town"
 
 ## Task ids in display order. "nap" unlocks once the rest are done.
@@ -35,6 +36,9 @@ var pot: RigidBody3D
 var canvas_node: Node3D
 var nap_spot: Node3D
 var playing := false
+var paws: Node3D
+var pot_hint_spot := Vector3.ZERO
+var basket_spot := Vector3.ZERO
 var won := false
 
 func _ready() -> void:
@@ -78,6 +82,13 @@ func _ready() -> void:
 	chickens.cat = cat
 	for n in [fish_seller, painter]:
 		n.cat = cat
+
+	paws = PawsScript.new()
+	paws.main = self
+	paws.cat = cat
+	world.add_child(paws)
+	_paint_splats(Vector3(-9, 0, 3))
+	paws.add_splat(Vector3.ZERO, 2.1, Color(0.35, 0.6, 0.95))  # wet paws from the fountain
 
 	cam = CamScript.new()
 	cam.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -175,6 +186,7 @@ func complete(id: String) -> void:
 	Sfx.play("chime")
 	Sfx.play("cheer", 1.0, -4.0)
 	Fx.confetti(world, cat.global_position + Vector3(0, 0.8, 0))
+	paws.task_done()
 	hud.mark_done(id)
 	if id == "nap":
 		Save.add_win(AREA)
@@ -514,6 +526,7 @@ func _ledge_and_pot(wall: Vector3) -> void:
 		for lz in [-0.38, 0.38]:
 			B.box(ledge, Vector3(0.1, ledge_y, 0.1), Color(0.5, 0.33, 0.25), Vector3(lx, -ledge_y / 2.0, lz))
 	var crate_col := Color(0.72, 0.55, 0.32)
+	pot_hint_spot = Vector3(wall.x + 2.3, 0, wall.z + 2.2)
 	var c1 := B.solid_box(world, Vector3(0.9, 0.55, 0.9), crate_col, Vector3(wall.x + 2.3, 0.275, wall.z + 1.4))
 	var c2 := B.solid_box(world, Vector3(0.9, 1.05, 0.9), crate_col, Vector3(wall.x + 1.9, 0.525, wall.z + 0.5))
 	for c in [c1, c2]:
@@ -600,7 +613,33 @@ func _painter_spot(p: Vector3) -> void:
 	B.add_box_shape(easel, Vector3(0.9, 1.7, 0.5), Vector3(0, 0.85, 0.1))
 	markers["paint"] = _marker(painter, Vector3(0, 2.9, 0))
 
+## Bright paint drips beside the easel. Walking through them gives the cat painty paws.
+func _paint_splats(p: Vector3) -> void:
+	var cols := [Color(0.95, 0.25, 0.35), Color(0.25, 0.5, 1.0), Color(1.0, 0.8, 0.15)]
+	var spots := [Vector3(1.5, 0, 0.9), Vector3(0.4, 0, 1.4), Vector3(1.9, 0, -0.6)]
+	for i in 3:
+		var c: Vector3 = p + spots[i]
+		var col: Color = cols[i]
+		var splat := MeshInstance3D.new()
+		var m := CylinderMesh.new()
+		m.top_radius = 0.42
+		m.bottom_radius = 0.42
+		m.height = 0.012
+		m.radial_segments = 14
+		m.rings = 1
+		splat.mesh = m
+		splat.material_override = B.mat(col, 0.0)
+		splat.scale = Vector3(1.0, 1.0, 0.7)
+		world.add_child(splat)
+		splat.position = c + Vector3(0, 0.012, 0)
+		splat.rotation.y = i * 1.1
+		for k in 3:
+			var a := i * 2.0 + k * 2.1
+			B.sphere(world, 0.08, col, c + Vector3(cos(a) * 0.5, 0.0, sin(a) * 0.45), Vector3(1, 0.12, 1))
+		paws.add_splat(c, 0.45, col)
+
 func _basket(p: Vector3) -> void:
+	basket_spot = p
 	var sb := StaticBody3D.new()
 	sb.position = p
 	world.add_child(sb)

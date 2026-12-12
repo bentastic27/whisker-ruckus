@@ -47,6 +47,8 @@ func _run() -> void:
 	await _shot("00b_areas")
 	main.hud._begin(0, autotest)
 	if autotest:
+		var hinted: bool = main.paws.show_hint()
+		print("[autotest] hint trail shown=", hinted, " prints=", main.paws.get_child_count())
 		print("[autotest] resumed done=", main.done.keys(), " birds_marker_gone=", not is_instance_valid(main.markers.get("birds")) or main.markers["birds"].is_queued_for_deletion())
 	await _wait(1.0)
 	await _shot("01_play")
@@ -83,6 +85,20 @@ func _run() -> void:
 		Fx.dust(main.world, main.cat.global_position, 14)
 		await _wait(0.2)
 		await _shot("06b_fx")
+		# Hint trail and painty paws by the easel.
+		main.cat.global_position = Vector3(-4, 0.1, 6)
+		cam.global_position = main.cat.global_position
+		cam.yaw = -0.9
+		await _wait(0.3)
+		main.paws.show_hint()
+		main.cat.global_position = Vector3(-7.5, 0.1, 3.9)
+		await _wait(0.2)
+		Input.action_press("move_back")
+		await _wait(0.9)
+		Input.action_release("move_back")
+		main.cat.global_position = Vector3(-4, 0.1, 6)
+		await _wait(1.2)
+		await _shot("06c_paws")
 	if autotest:
 		await _autotest()
 	if shots_dir != "":

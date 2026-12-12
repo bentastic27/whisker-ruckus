@@ -24,6 +24,7 @@ that place over. Locked cards are places still being built. The save file lives 
 user folder (`~/.local/share/godot/app_userdata/Whisker Ruckus/save.cfg` on Linux,
 `%APPDATA%\Godot\app_userdata\Whisker Ruckus\save.cfg` on Windows); delete it to reset.
 
+Stuck? After a minute without finishing a task, glowing orange paw prints show the way.
 Anything with a pulsing pink outline can be grabbed or poked. Yellow gems float over anything still to do. Chickens potter about by the east houses just for fun.
 
 **Notepad:** press Tab (or N, or Back on a gamepad), or click the notepad icon at the top
@@ -83,6 +84,7 @@ xvfb-run -a godot --path . --rendering-driver opengl3 -- --shots=/tmp/shots
 - `scripts/cat.gd` player cat; `scripts/npc.gd` townspeople; `scripts/pigeons.gd` the flock
 - `scripts/hud.gd` + `scripts/icon.gd` picture-only UI drawn in code
 - `scripts/fx.gd` comic pop-up words, dust puffs, confetti
+- `scripts/paws.gd` hint paw-print trails and painty footprints
 - `scripts/save.gd` save file (progress, stars, cat colour)
 - `scripts/sfx.gd` synthesized sounds and music loop
 - `scripts/build.gd` low-poly mesh helpers with toon materials; `scripts/outline.gdshader` ink outlines; `scripts/devtest.gd` autotest/screenshots

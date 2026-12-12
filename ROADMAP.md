@@ -27,46 +27,48 @@ Run the autotest (see README) before pushing; it must end with `won=true`.
 - Grab glow (2026-12-12): everything the cat can grab or poke (fish, flower pot, bike
   bell) gets one shared pulsing magenta outline instead of black ink
   (`scripts/grab_glow.gdshader`, `Fx.accent`). New grabbables should call `Fx.accent`.
+- Hints + paw prints (2026-12-12): after 60 s with no task finished, a trail of glowing
+  orange paw prints walks from the cat toward the nearest unfinished task (to the crates
+  for the flower pot, to the basket while carrying a fish), repeating every 25 s. Paint
+  splats by the easel and the fountain give painty/wet paws that leave fading prints
+  (`scripts/paws.gd`).
 
 ## Next
 Work roughly top to bottom; one item (or a coherent slice of a big one) per nightly run.
 
-1. **Gentle hints + paw-print trails**: if no task is finished for ~60 s, a glowing
-   paw-print trail leads toward the nearest unfinished task. Also lingering paw prints
-   when the cat walks through mud, flour or paint (decals that fade over time).
-2. **Expressive faces**: townsfolk swap to big surprised eyes / open mouth when
+1. **Expressive faces**: townsfolk swap to big surprised eyes / open mouth when
    startled, shaking fists and puffs of steam when grumpy (non-violent, comic).
-3. **Wind and wobble**: swaying grass, flowers and awnings; jiggly squash when props
+2. **Wind and wobble**: swaying grass, flowers and awnings; jiggly squash when props
    are bumped, so the world feels alive.
-4. **Storybook menus**: hand-drawn style title screen, page-turn transitions that match
+3. **Storybook menus**: hand-drawn style title screen, page-turn transitions that match
    the notepad, storybook pause and win screens.
-5. **Settings menu** (icon based): music/sfx volume sliders, controller remapping,
+4. **Settings menu** (icon based): music/sfx volume sliders, controller remapping,
    graphics quality toggle for the laptop (outlines/shadows/tilt-shift off, lower MSAA).
    Also check performance on the Windows laptop; merge static decor into fewer meshes if slow.
-6. **Adaptive music**: sneaky tiptoe layer while carrying something or near a watching
+5. **Adaptive music**: sneaky tiptoe layer while carrying something or near a watching
    NPC, bouncy fanfare sting after a prank lands, calm loop otherwise (all synthesized).
-7. **Tilt-shift toy look**: soft depth-of-field blur at top/bottom of the screen so the
+6. **Tilt-shift toy look**: soft depth-of-field blur at top/bottom of the screen so the
     town reads like a little diorama (toggle in settings; check compat renderer support).
-8. **More areas**, each with its own picture task list and its own colour palette
+7. **More areas**, each with its own picture task list and its own colour palette
     (e.g. warm oranges for the market, cool greens for the garden, cosy indoor tones for
     the house interior), reached through the archway / doors.
-9. **Cozy home base**: a cat bed corner that fills up with little trophies from
+8. **Cozy home base**: a cat bed corner that fills up with little trophies from
     finished pranks (a can, a fish bone, a feather...), persists via the save file.
-10. **LAN multiplayer** (Ben's request: one cat per computer, Ubuntu desktop + Windows
+9. **LAN multiplayer** (Ben's request: one cat per computer, Ubuntu desktop + Windows
     laptop on the same home network, not split-screen). Godot high-level multiplayer
     (ENet): host/join from an icon menu, LAN auto-discovery via UDP broadcast so the kids
     don't type IP addresses, each player picks a cat colour, shared task list, synced
     NPCs/props (host authoritative). Needs a Windows firewall allow on first run;
     document it in the README.
-11. **Character animation**: tail swish, ear twitch, stretch and loaf idle poses;
+10. **Character animation**: tail swish, ear twitch, stretch and loaf idle poses;
     grumpy/huffy townsfolk reactions (non-violent).
-12. **Collectibles and dress-up**: hats, bows and collars unlocked by finishing tasks,
+11. **Collectibles and dress-up**: hats, bows and collars unlocked by finishing tasks,
     shown on the cat (and synced in multiplayer).
-13. **Smart camera**: avoid walls/trees, frame what the cat is doing (e.g. pull back
+12. **Smart camera**: avoid walls/trees, frame what the cat is doing (e.g. pull back
     when carrying, look toward the target).
-14. **Day and night cycle** with ambient sounds (birds by day, crickets at night) and
+13. **Day and night cycle** with ambient sounds (birds by day, crickets at night) and
     seasonal decorations.
-15. **Photo mode**: freeze, free camera, snap and save PNGs to the user's Pictures folder.
+14. **Photo mode**: freeze, free camera, snap and save PNGs to the user's Pictures folder.
 - Ongoing: tune fish seller sight range/speed and camera from the kids' play.
 
 ## Ideas
