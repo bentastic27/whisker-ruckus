@@ -29,6 +29,11 @@ var _meow_cd := 0.0
 var _was_on_floor := true
 var _knock := 0.0
 var _fall_speed := 0.0
+var ears: Array[Node3D] = []
+var _idle_t := 0.0
+var _idle_pose := ""   # "", "loaf", "stretch", "groom"
+var _pose_t := 0.0
+var _ear_cd := 2.0
 var _squash: Tween
 
 func _ready() -> void:
@@ -67,9 +72,17 @@ func build_model() -> void:
 	B.sphere(head, 0.2, fur, Vector3.ZERO, Vector3(1.15, 0.95, 1.0))
 	B.sphere(head, 0.1, fur2, Vector3(0, -0.06, -0.14), Vector3(1.3, 0.8, 0.8))  # muzzle
 	B.sphere(head, 0.03, Color(1.0, 0.45, 0.6), Vector3(0, -0.01, -0.215))  # nose
+	ears.clear()
 	for s in [-1, 1]:
-		B.prism(head, Vector3(0.16, 0.18, 0.07), fur, Vector3(0.12 * s, 0.2, 0.0), Vector3(0, 0, -14 * s))
-		B.prism(head, Vector3(0.09, 0.1, 0.02), Color(1.0, 0.65, 0.75), Vector3(0.12 * s, 0.19, -0.036), Vector3(0, 0, -14 * s))
+		# Ears sit on a pivot at their base so they can twitch.
+		var ear := Node3D.new()
+		ear.position = Vector3(0.12 * s, 0.13, 0.0)
+		ear.rotation_degrees = Vector3(0, 0, -14 * s)
+		head.add_child(ear)
+		B.prism(ear, Vector3(0.16, 0.18, 0.07), fur, Vector3(0, 0.07, 0))
+		B.prism(ear, Vector3(0.09, 0.1, 0.02), Color(1.0, 0.65, 0.75), Vector3(0, 0.06, -0.036))
+		ear.set_meta("base", ear.rotation)
+		ears.append(ear)
 		B.sphere(head, 0.055, Color.WHITE, Vector3(0.085 * s, 0.04, -0.155), Vector3(0.9, 1.15, 0.6))
 		B.sphere(head, 0.035, Color(0.1, 0.1, 0.12), Vector3(0.085 * s, 0.035, -0.18), Vector3(0.9, 1.2, 0.6))
 		B.sphere(head, 0.012, Color.WHITE, Vector3(0.075 * s, 0.055, -0.2))
@@ -175,6 +188,21 @@ func _animate(delta: float, spd: float) -> void:
 		head.rotation.x = lerp(head.rotation.x, 0.4, 3.0 * delta)
 		tail.rotation.y = sin(Time.get_ticks_msec() * 0.001) * 0.3
 		return
+	_ear_twitch(delta)
+	# Idle poses after standing still for a while: loaf, big stretch or a quick groom.
+	if spd < 0.2 and is_on_floor() and carrying == null:
+		_idle_t += delta
+	else:
+		_idle_t = 0.0
+		_idle_pose = ""
+	if _idle_t > 5.0 and _idle_pose == "":
+		_idle_pose = ["loaf", "stretch", "groom"][randi() % 3]
+		_pose_t = 0.0
+	if _idle_pose != "":
+		_pose_t += delta
+		_animate_idle(delta)
+		return
+	model.rotation.x = lerp(model.rotation.x, 0.0, 10.0 * delta)
 	_walk_t += delta * (2.0 + spd * 2.4)
 	var amt: float = clamp(spd / SPEED, 0.0, 1.0)
 	for i in legs.size():
@@ -186,7 +214,9 @@ func _animate(delta: float, spd: float) -> void:
 	model.position.y = abs(sin(_walk_t)) * 0.04 * amt
 	tail.rotation.z = sin(Time.get_ticks_msec() * 0.004) * 0.35
 	tail.rotation.x = -0.2 + 0.3 * amt
+	tail.rotation.y = lerp(tail.rotation.y, 0.0, 6.0 * delta)
 	head.rotation.x = lerp(head.rotation.x, 0.0, 5.0 * delta)
+	head.rotation.y = lerp(head.rotation.y, 0.0, 6.0 * delta)
 
 ## Squash-and-stretch the whole model, then spring back.
 func _squish(to: Vector3, dur: float) -> void:
@@ -197,6 +227,50 @@ func _squish(to: Vector3, dur: float) -> void:
 	model.scale = to
 	_squash = model.create_tween()
 	_squash.tween_property(model, "scale", Vector3.ONE, dur).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+
+func _ear_twitch(delta: float) -> void:
+	_ear_cd -= delta
+	for e in ears:
+		e.rotation = e.rotation.lerp(e.get_meta("base"), 12.0 * delta)
+	if _ear_cd <= 0.0 and ears.size() == 2:
+		_ear_cd = randf_range(1.5, 4.5)
+		var e: Node3D = ears[randi() % 2]
+		e.rotation += Vector3(randf_range(-0.5, 0.2), randf_range(-0.6, 0.6), 0)
+
+func _animate_idle(delta: float) -> void:
+	var t := Time.get_ticks_msec() * 0.001
+	match _idle_pose:
+		"loaf":
+			# Tuck the paws in and settle down like a loaf of bread, tail curled round.
+			model.position.y = lerp(model.position.y, -0.12, 4.0 * delta)
+			for l in legs:
+				l.rotation.x = lerp(l.rotation.x, 1.3 if l.position.z < 0 else -1.3, 5.0 * delta)
+			head.rotation.x = lerp(head.rotation.x, 0.08 + sin(t * 0.8) * 0.03, 3.0 * delta)
+			tail.rotation.y = lerp(tail.rotation.y, 1.1, 2.0 * delta)
+			tail.rotation.x = lerp(tail.rotation.x, 0.9, 2.0 * delta)
+		"stretch":
+			# Front paws forward, bottom up, then back to standing.
+			var k: float = clamp(sin(clamp(_pose_t / 2.4, 0.0, 1.0) * PI) * 1.4, 0.0, 1.0)
+			model.rotation.x = lerp(model.rotation.x, -0.35 * k, 8.0 * delta)
+			model.position.y = lerp(model.position.y, -0.06 * k, 8.0 * delta)
+			for i in legs.size():
+				legs[i].rotation.x = lerp(legs[i].rotation.x, (-1.0 if i < 2 else 0.2) * k, 8.0 * delta)
+			head.rotation.x = lerp(head.rotation.x, -0.3 * k, 6.0 * delta)
+			tail.rotation.x = lerp(tail.rotation.x, -0.6 * k, 6.0 * delta)
+			if _pose_t > 2.6:
+				_idle_pose = ""
+				_idle_t = 1.0
+		"groom":
+			# Lick a front paw: lift it to the mouth and bob the head.
+			var lift := legs[0]
+			lift.rotation.x = lerp(lift.rotation.x, -1.6, 8.0 * delta)
+			head.rotation.x = lerp(head.rotation.x, 0.35 + sin(t * 10.0) * 0.12, 8.0 * delta)
+			head.rotation.y = lerp(head.rotation.y, 0.35, 6.0 * delta)
+			if _pose_t > 2.2:
+				head.rotation.y = 0.0
+				_idle_pose = ""
+				_idle_t = 2.0
+	tail.rotation.z = sin(t * 2.0) * 0.25
 
 func try_grab() -> void:
 	var best: RigidBody3D = null

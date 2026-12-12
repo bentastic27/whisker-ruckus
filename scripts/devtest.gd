@@ -102,6 +102,23 @@ func _run() -> void:
 			await _shot(v[0])
 		cam.arm.spring_length = 5.0
 		cam.pitch = -0.42
+		# Idle poses, seen from the side.
+		main.cat.global_position = Vector3(1, 0.1, 8)
+		main.cat.rotation.y = PI / 2.0
+		cam.global_position = main.cat.global_position
+		cam.yaw = 0.0
+		cam.arm.spring_length = 2.8
+		cam.pitch = -0.2
+		for pose in ["loaf", "stretch", "groom"]:
+			main.cat._idle_t = 6.0
+			main.cat._idle_pose = pose
+			main.cat._pose_t = 0.0
+			await _wait(1.1)
+			await _shot("05d_idle_" + pose)
+		main.cat._idle_pose = ""
+		main.cat._idle_t = 0.0
+		cam.arm.spring_length = 5.0
+		cam.pitch = -0.42
 		# Juice check: meow, a comic word and a confetti burst.
 		main.cat.global_position = Vector3(1, 0.1, 8)
 		cam.global_position = main.cat.global_position
