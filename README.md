@@ -19,6 +19,13 @@ generated in code, so there are no asset files and no text a young reader needs.
 
 Yellow gems float over anything still to do.
 
+**Notepad:** press Tab (or N, or Back on a gamepad), or click the notepad icon at the top
+left, to open a handwritten list of the tasks. Finished ones are crossed off. The speaker
+button reads the unfinished tasks out loud, and clicking any line (or any task icon in the
+top bar) reads just that one. Read-aloud uses the computer's own offline text-to-speech:
+built in on Windows; on Ubuntu it needs speech-dispatcher
+(`sudo apt install speech-dispatcher espeak-ng` if the speaker button is greyed out).
+
 ## Controls
 
 | Action | Keyboard | Gamepad |
@@ -28,6 +35,7 @@ Yellow gems float over anything still to do.
 | Grab / drop / bat at | E, Shift or Enter | X or B |
 | Meow | Q or M | Y |
 | Turn camera | Z / C, or hold right mouse and drag, wheel to zoom | Right stick |
+| Notepad (to-do list, read aloud) | Tab or N | Back / Select |
 | Pause (resume / restart / quit) | Esc or P | Start |
 | Fullscreen | F11 | |
 
@@ -68,4 +76,8 @@ xvfb-run -a godot --path . --rendering-driver opengl3 -- --shots=/tmp/shots
 - `scripts/cat.gd` player cat; `scripts/npc.gd` townspeople; `scripts/pigeons.gd` the flock
 - `scripts/hud.gd` + `scripts/icon.gd` picture-only UI drawn in code
 - `scripts/sfx.gd` synthesized sounds and music loop
-- `scripts/build.gd` low-poly mesh helpers; `scripts/devtest.gd` autotest/screenshots
+- `scripts/build.gd` low-poly mesh helpers with toon materials; `scripts/outline.gdshader` ink outlines; `scripts/devtest.gd` autotest/screenshots
+
+## Credits
+
+Handwriting font: Patrick Hand by Patrick Wagesreiter, SIL Open Font License 1.1 (`fonts/OFL.txt`).

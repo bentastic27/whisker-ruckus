@@ -10,6 +10,21 @@ var start_panel: Control
 var pause_panel: Control
 var win_panel: Control
 var help: Label
+var notepad_panel: Control
+var done_ids := {}
+var nap_unlocked := false
+var _voice := ""
+
+const LINES := {
+	"cans": "Knock over the tower of cans",
+	"fish": "Sneak a fish into your basket. Don't get seen!",
+	"birds": "Make the pigeons fly away",
+	"bell": "Ring the bicycle bell",
+	"pot": "Push the flower pot off the shelf",
+	"paint": "Give the painter a big surprise",
+	"nap": "Last of all, take a nap in the sunny spot",
+}
+var task_order: Array = []
 
 func build(tasks: Array) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -29,17 +44,31 @@ func build(tasks: Array) -> void:
 	bar = HBoxContainer.new()
 	bar.add_theme_constant_override("separation", 8)
 	panel.add_child(bar)
+	task_order = tasks
+	var pad_btn := Icon.new("notepad")
+	pad_btn.custom_minimum_size = Vector2(72, 72)
+	pad_btn.tooltip_text = "Notepad (Tab / N / Back)"
+	pad_btn.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			toggle_notepad())
+	bar.add_child(pad_btn)
+	var sep := VSeparator.new()
+	bar.add_child(sep)
 	for t in tasks:
 		var ic := Icon.new(t)
 		ic.custom_minimum_size = Vector2(72, 72)
 		if t == "nap":
 			ic.modulate = Color(1, 1, 1, 0.3)
+		var tid: String = t
+		ic.gui_input.connect(func(e):
+			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+				speak(LINES[tid]))
 		bar.add_child(ic)
 		icons[t] = ic
 	top.visible = false
 	top.name = "Top"
 	help = Label.new()
-	help.text = "Move: WASD / arrows / stick    Jump: Space / A    Grab: E / X    Meow: Q / Y    Camera: Z C / right stick / right-drag    Pause: Esc"
+	help.text = "Notepad: Tab / Back    Move: WASD / arrows / stick    Jump: Space / A    Grab: E / X    Meow: Q / Y    Camera: Z C / right stick / right-drag    Pause: Esc"
 	help.add_theme_font_size_override("font_size", 16)
 	help.add_theme_color_override("font_outline_color", Color(0.1, 0.05, 0.15))
 	help.add_theme_constant_override("outline_size", 6)
@@ -141,6 +170,7 @@ func _begin(idx: int) -> void:
 # ------------------------------------------------------------ tasks
 
 func mark_done(id: String) -> void:
+	done_ids[id] = true
 	var ic: Control = icons.get(id)
 	if ic == null:
 		return
@@ -166,6 +196,7 @@ func mark_done(id: String) -> void:
 	t2.tween_callback(big.queue_free)
 
 func unlock_nap() -> void:
+	nap_unlocked = true
 	var ic: Control = icons["nap"]
 	ic.modulate = Color.WHITE
 	ic.highlight = true
@@ -253,3 +284,150 @@ func _confetti(parent: Control) -> void:
 	g.add_point(0.66, Color(0.4, 0.85, 0.4))
 	p.color_initial_ramp = g
 	parent.add_child(p)
+
+# ------------------------------------------------------------ notepad + read aloud
+
+func _pick_voice() -> String:
+	if _voice != "":
+		return _voice
+	var voices := DisplayServer.tts_get_voices_for_language("en")
+	if voices.is_empty():
+		var all := DisplayServer.tts_get_voices()
+		if not all.is_empty():
+			voices = PackedStringArray([all[0]["id"]])
+	if not voices.is_empty():
+		_voice = voices[0]
+	return _voice
+
+func can_speak() -> bool:
+	return _pick_voice() != ""
+
+func speak(text: String) -> void:
+	var v := _pick_voice()
+	if v == "":
+		print("No text-to-speech voice found on this computer.")
+		return
+	DisplayServer.tts_stop()
+	DisplayServer.tts_speak(text, v, 90, 1.0, 0.9)
+
+func read_unfinished() -> void:
+	var todo: Array[String] = []
+	for t in task_order:
+		if done_ids.has(t):
+			continue
+		if t == "nap" and not nap_unlocked:
+			continue
+		todo.append(LINES[t])
+	if todo.is_empty() and not nap_unlocked:
+		speak("All done!")
+	elif todo.is_empty():
+		speak("All done! Great job, kitty!")
+	else:
+		speak("Still to do. " + ". ".join(todo) + ".")
+
+func toggle_notepad() -> void:
+	if notepad_panel:
+		notepad_panel.queue_free()
+		notepad_panel = null
+		DisplayServer.tts_stop()
+		get_tree().paused = false
+		Sfx.play("pop", 0.8)
+		return
+	get_tree().paused = true
+	Sfx.play("pop", 1.2)
+	notepad_panel = _overlay()
+	notepad_panel.color = Color(0.15, 0.1, 0.25, 0.4)
+	var cc := CenterContainer.new()
+	cc.set_anchors_preset(Control.PRESET_FULL_RECT)
+	notepad_panel.add_child(cc)
+	var paper := PanelContainer.new()
+	var ps := StyleBoxFlat.new()
+	ps.bg_color = Color(1.0, 0.98, 0.86)
+	ps.set_corner_radius_all(10)
+	ps.border_color = Color(0.55, 0.45, 0.35)
+	ps.set_border_width_all(3)
+	ps.shadow_color = Color(0, 0, 0, 0.35)
+	ps.shadow_size = 12
+	ps.shadow_offset = Vector2(6, 8)
+	ps.content_margin_left = 70
+	ps.content_margin_right = 40
+	ps.content_margin_top = 46
+	ps.content_margin_bottom = 26
+	paper.add_theme_stylebox_override("panel", ps)
+	paper.rotation_degrees = -1.5
+	cc.add_child(paper)
+	# Ruled lines, margin line and spiral rings drawn behind the text.
+	var deco := Control.new()
+	deco.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	deco.show_behind_parent = false
+	paper.add_child(deco)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	paper.add_child(v)
+	var line_h := 58.0
+	var rows: Array[Control] = []
+	for t in task_order:
+		var row := HBoxContainer.new()
+		row.custom_minimum_size = Vector2(620, line_h)
+		row.add_theme_constant_override("separation", 14)
+		var locked: bool = t == "nap" and not nap_unlocked
+		var ic := Icon.new(t)
+		ic.custom_minimum_size = Vector2(50, 50)
+		ic.done = done_ids.has(t)
+		if locked:
+			ic.modulate = Color(1, 1, 1, 0.35)
+		row.add_child(ic)
+		var l := Label.new()
+		l.text = LINES[t]
+		l.add_theme_font_size_override("font_size", 34)
+		var ink := Color(0.15, 0.2, 0.55)
+		if done_ids.has(t):
+			ink = Color(0.45, 0.45, 0.5)
+		elif locked:
+			ink = Color(0.6, 0.6, 0.7)
+		l.add_theme_color_override("font_color", ink)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		row.add_child(l)
+		if done_ids.has(t):
+			# Scribbled strike-through, like crossing it off with a pen.
+			l.draw.connect(func():
+				var w := l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
+				var y := l.size.y * 0.55
+				l.draw_polyline(PackedVector2Array([Vector2(-4, y + 2), Vector2(w * 0.3, y - 3), Vector2(w * 0.65, y + 3), Vector2(w + 6, y - 2)]), Color(0.85, 0.2, 0.25, 0.9), 4.0, true))
+		var tid: String = t
+		row.gui_input.connect(func(e):
+			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+				speak(LINES[tid]))
+		row.mouse_filter = Control.MOUSE_FILTER_STOP
+		v.add_child(row)
+		rows.append(row)
+		row.item_rect_changed.connect(func(): deco.queue_redraw())
+	deco.draw.connect(func():
+		var ox := -ps.content_margin_left
+		var oy := -ps.content_margin_top
+		var w := paper.size.x
+		var h := paper.size.y
+		for r in rows:
+			var y := r.position.y + r.size.y
+			deco.draw_line(Vector2(ox + 10, y), Vector2(ox + w - 10, y), Color(0.55, 0.7, 0.95, 0.7), 2)
+		deco.draw_line(Vector2(-14, oy + 4), Vector2(-14, oy + h - 4), Color(0.95, 0.45, 0.45, 0.8), 2)
+		for i in 9:
+			var x := ox + 40 + i * (w - 80) / 8.0
+			deco.draw_circle(Vector2(x, oy + 16), 9, Color(0.35, 0.3, 0.3))
+			deco.draw_circle(Vector2(x, oy + 16), 5, Color(0.75, 0.75, 0.8)))
+	v.resized.connect(deco.queue_redraw)
+	var buttons := HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override("separation", 40)
+	v.add_child(buttons)
+	var say := _icon_button("speaker", 96)
+	say.pressed.connect(read_unfinished)
+	if not can_speak():
+		say.modulate = Color(1, 1, 1, 0.35)
+		say.tooltip_text = "No text-to-speech voice found on this computer"
+	buttons.add_child(say)
+	var close := _icon_button("play", 96)
+	close.pressed.connect(toggle_notepad)
+	buttons.add_child(close)
+	say.call_deferred("grab_focus")

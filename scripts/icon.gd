@@ -40,6 +40,8 @@ func _draw() -> void:
 		"restart": _restart(c, u)
 		"quit": _quit(c, u)
 		"cat": _cat(c, u)
+		"speaker": _speaker(c, u)
+		"notepad": _notepad(c, u)
 	if done:
 		var pts := PackedVector2Array([c + Vector2(4, 22) * u, c + Vector2(16, 34) * u, c + Vector2(40, 8) * u])
 		draw_polyline(pts, Color(0.1, 0.55, 0.15), 9 * u, true)
@@ -130,3 +132,21 @@ func _cat(c: Vector2, u: float) -> void:
 	draw_circle(c + Vector2(-11, 0) * u, 4.5 * u, eye)
 	draw_circle(c + Vector2(11, 0) * u, 4.5 * u, eye)
 	draw_colored_polygon(PackedVector2Array([c + Vector2(-4, 8) * u, c + Vector2(4, 8) * u, c + Vector2(0, 13) * u]), Color(0.95, 0.5, 0.6))
+
+func _speaker(c: Vector2, u: float) -> void:
+	var col := Color(0.3, 0.3, 0.45)
+	draw_rect(Rect2(c + Vector2(-26, -10) * u, Vector2(12, 20) * u), col)
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-14, -10) * u, c + Vector2(2, -24) * u, c + Vector2(2, 24) * u, c + Vector2(-14, 10) * u]), col)
+	for i in 3:
+		draw_arc(c + Vector2(4, 0) * u, (10 + i * 8) * u, -0.8, 0.8, 10, Color(0.2, 0.55, 0.9), 4 * u, true)
+
+func _notepad(c: Vector2, u: float) -> void:
+	var r := Rect2(c + Vector2(-24, -28) * u, Vector2(48, 58) * u)
+	draw_rect(r, Color(1.0, 0.97, 0.82))
+	draw_rect(r, Color(0.45, 0.35, 0.3), false, 3 * u)
+	for i in 4:
+		var y := -12 + i * 11
+		draw_line(c + Vector2(-16, y) * u, c + Vector2(16, y) * u, Color(0.4, 0.55, 0.85), 3 * u)
+	draw_line(c + Vector2(-10, -26) * u, c + Vector2(-10, 28) * u, Color(0.9, 0.4, 0.4), 2 * u)
+	for i in 4:
+		draw_circle(c + Vector2(-15 + i * 10, -28) * u, 3.5 * u, Color(0.55, 0.55, 0.6))

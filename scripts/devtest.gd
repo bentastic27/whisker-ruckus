@@ -37,6 +37,10 @@ func _run() -> void:
 	main.hud._begin(0)
 	await _wait(1.0)
 	await _shot("01_play")
+	main.hud.toggle_notepad()
+	await _wait(0.3)
+	await _shot("01b_notepad")
+	main.hud.toggle_notepad()
 	if shots_dir != "":
 		var cam: Node3D = main.cam
 		var views := [["02_fish", Vector3(-6, 0, -1.5), PI * 0.1], ["03_cans", Vector3(5, 0, -2), -0.3], ["04_ledge", Vector3(9.5, 0, -10.5), 0.6], ["05_painter", Vector3(-6, 0, 5), -1.4], ["06_overview", Vector3(0, 0, 4), 0.0]]
@@ -118,6 +122,11 @@ func _autotest() -> void:
 	main.pot.apply_central_impulse(Vector3(0, 0.5, 3.0))
 	await _wait(2.0)
 	_report("pot")
+	main.hud.toggle_notepad()
+	await _wait(0.3)
+	await _shot("07c_notepad_progress")
+	main.hud.read_unfinished()
+	main.hud.toggle_notepad()
 	# 7. Nap.
 	await _wait(1.0)
 	cat.global_position = main.nap_spot.global_position + Vector3(0, 0.3, 0)

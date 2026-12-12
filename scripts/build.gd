@@ -3,22 +3,42 @@ extends RefCounted
 ## Helpers to assemble low-poly models from primitive meshes in code.
 
 static var _mats := {}
+static var _outlines := {}
+const OUTLINE := preload("res://scripts/outline.gdshader")
 
-static func mat(color: Color, rough: float = 0.85) -> StandardMaterial3D:
-	var key := "%s_%.2f" % [color.to_html(), rough]
+## Toon-shaded material with an ink outline pass. width 0 means no outline.
+static func mat(color: Color, width: float = 0.025) -> StandardMaterial3D:
+	var w := snappedf(width, 0.005)
+	var key := "%s_%.3f" % [color.to_html(), w]
 	if _mats.has(key):
 		return _mats[key]
 	var m := StandardMaterial3D.new()
 	m.albedo_color = color
-	m.roughness = rough
-	m.metallic_specular = 0.2
+	m.roughness = 0.35
+	m.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+	m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	m.metallic_specular = 0.0
+	if w > 0.0:
+		m.next_pass = _outline(w)
 	_mats[key] = m
 	return m
+
+static func _outline(w: float) -> ShaderMaterial:
+	if _outlines.has(w):
+		return _outlines[w]
+	var sm := ShaderMaterial.new()
+	sm.shader = OUTLINE
+	sm.set_shader_parameter("width", w)
+	_outlines[w] = sm
+	return sm
 
 static func _mi(parent: Node3D, mesh: Mesh, color: Color, pos: Vector3, rot_deg := Vector3.ZERO) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
-	mi.material_override = mat(color)
+	# Thicker ink on bigger things; none on huge flat pieces like the ground.
+	var longest := mesh.get_aabb().get_longest_axis_size()
+	var w := 0.0 if longest > 20.0 else clampf(0.02 + longest * 0.012, 0.025, 0.07)
+	mi.material_override = mat(color, w)
 	mi.position = pos
 	mi.rotation_degrees = rot_deg
 	parent.add_child(mi)

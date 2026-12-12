@@ -97,11 +97,11 @@ func _setup_input() -> void:
 		"move_fwd": [KEY_W, KEY_UP], "move_back": [KEY_S, KEY_DOWN],
 		"jump": [KEY_SPACE], "grab": [KEY_E, KEY_SHIFT, KEY_ENTER], "meow": [KEY_Q, KEY_M],
 		"cam_left": [KEY_Z], "cam_right": [KEY_C], "cam_up": [], "cam_down": [],
-		"pause": [KEY_ESCAPE, KEY_P], "fullscreen": [KEY_F11],
+		"pause": [KEY_ESCAPE, KEY_P], "fullscreen": [KEY_F11], "notepad": [KEY_TAB, KEY_N],
 	}
 	var buttons := {
 		"jump": [JOY_BUTTON_A], "grab": [JOY_BUTTON_X, JOY_BUTTON_B], "meow": [JOY_BUTTON_Y],
-		"pause": [JOY_BUTTON_START],
+		"pause": [JOY_BUTTON_START], "notepad": [JOY_BUTTON_BACK],
 		"move_left": [JOY_BUTTON_DPAD_LEFT], "move_right": [JOY_BUTTON_DPAD_RIGHT],
 		"move_fwd": [JOY_BUTTON_DPAD_UP], "move_back": [JOY_BUTTON_DPAD_DOWN],
 	}
@@ -134,7 +134,12 @@ func _unhandled_input(e: InputEvent) -> void:
 		var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
 	elif e.is_action_pressed("pause") and playing and not won:
-		hud.toggle_pause()
+		if hud.notepad_panel:
+			hud.toggle_notepad()
+		else:
+			hud.toggle_pause()
+	elif e.is_action_pressed("notepad") and playing and not won and hud.pause_panel == null:
+		hud.toggle_notepad()
 
 func start_game(color_idx: int) -> void:
 	var c: Array = CAT_COLORS[color_idx]
@@ -262,7 +267,7 @@ func _environment() -> void:
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.75, 0.8, 0.95)
-	env.ambient_light_energy = 0.4
+	env.ambient_light_energy = 0.3
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_exposure = 0.85
@@ -271,7 +276,7 @@ func _environment() -> void:
 	add_child(we)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-55, -35, 0)
-	sun.light_energy = 0.6
+	sun.light_energy = 0.75
 	sun.light_color = Color(1.0, 0.96, 0.88)
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 45.0
