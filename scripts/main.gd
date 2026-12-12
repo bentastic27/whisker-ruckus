@@ -11,6 +11,7 @@ const Save := preload("res://scripts/save.gd")
 const PawsScript := preload("res://scripts/paws.gd")
 const WindScript := preload("res://scripts/wind.gd")
 const GardenScript := preload("res://scripts/garden.gd")
+const MarketScript := preload("res://scripts/market.gd")
 
 ## Task ids in display order. "nap" unlocks once the rest are done.
 const TOWN_TASKS := ["cans", "fish", "birds", "bell", "pot", "paint", "nap"]
@@ -19,7 +20,7 @@ const TOWN_TASKS := ["cans", "fish", "birds", "bell", "pot", "paint", "nap"]
 static var next_area := ""
 var area := "town"
 var TASKS: Array = TOWN_TASKS
-var garden: Node3D
+var place: Node3D  # the garden or market builder when not in the town
 
 const CAT_COLORS := [
 	[Color(0.95, 0.6, 0.25), Color(1.0, 0.95, 0.88)],   # orange
@@ -69,20 +70,22 @@ func _ready() -> void:
 			Save.path = "user://dev_save.cfg"  # never touch the real save from dev runs
 	var direct := next_area
 	next_area = ""
-	if direct == "garden":
-		area = "garden"
-		TASKS = GardenScript.TASKS
-		garden = GardenScript.new()
-		garden.main = self
-		world.add_child(garden)
-		garden.build()
+	if direct == "garden" or direct == "market":
+		# Other places are built by their own script.
+		area = direct
+		var script: GDScript = GardenScript if direct == "garden" else MarketScript
+		TASKS = script.TASKS
+		place = script.new()
+		place.main = self
+		world.add_child(place)
+		place.build()
 	else:
 		_build_town()
 
 	cat = CatScript.new()
 	cat.main = self
 	world.add_child(cat)
-	cat.global_position = GardenScript.SPAWN if area == "garden" else Vector3(2, 0.2, 8)
+	cat.global_position = place.SPAWN if place else Vector3(2, 0.2, 8)
 	cat.meowed.connect(_on_meow)
 	cat.dropped.connect(_on_cat_dropped)
 
@@ -90,8 +93,8 @@ func _ready() -> void:
 	paws.main = self
 	paws.cat = cat
 	world.add_child(paws)
-	if area == "garden":
-		garden.after_cat(cat)
+	if place:
+		place.after_cat(cat)
 	else:
 		pigeons.cat = cat
 		chickens = ChickenScript.new()
@@ -263,7 +266,7 @@ func enter_area(a: String, color_idx: int) -> void:
 	get_tree().reload_current_scene()
 
 func chasers() -> Array:
-	return garden.chasers() if area == "garden" else [fish_seller]
+	return place.chasers() if place else [fish_seller]
 
 # ---------------------------------------------------------------- tasks
 
@@ -335,8 +338,8 @@ func _process(_delta: float) -> void:
 		_startle_near(pot.global_position, 9.0)
 
 func _on_meow(pos: Vector3) -> void:
-	if area == "garden":
-		garden.hear_meow(pos)
+	if place:
+		place.hear_meow(pos)
 		return
 	pigeons.hear_meow(pos)
 	chickens.hear_meow(pos)

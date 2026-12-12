@@ -32,10 +32,17 @@ const LINES := {
 	"pumpkin": "Roll the big pumpkin into the pond",
 	"leaves": "Jump into the pile of leaves",
 	"gnome": "Knock over the garden gnome",
+	"yarn": "Run off with a ball of yarn",
+	"balloons": "Let the balloons fly away",
+	"melon": "Roll a melon off the fruit table",
+	"hats": "Knock over the hat stand",
+	"drum": "Jump on the big drum",
+	"box": "Hop into the cardboard box",
 }
 const AREA_TASKS := {
 	"town": ["cans", "fish", "birds", "bell", "pot", "paint", "nap"],
 	"garden": ["sock", "hose", "butterflies", "pumpkin", "leaves", "gnome", "nap"],
+	"market": ["yarn", "balloons", "melon", "hats", "drum", "box", "nap"],
 }
 var task_order: Array = []
 

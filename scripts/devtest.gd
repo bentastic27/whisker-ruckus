@@ -36,6 +36,10 @@ func _shot(name: String) -> void:
 func _run() -> void:
 	# Never touch the kids' real save file from dev runs.
 	Save.path = "user://dev_save.cfg"
+	if main.area == "market":
+		await _market_run()
+		get_tree().quit()
+		return
 	if main.area == "garden":
 		await _garden_run()
 		get_tree().quit()
@@ -227,7 +231,7 @@ func _autotest() -> void:
 # ---------------------------------------------------------------- garden
 
 func _garden_run() -> void:
-	var g: Node = main.garden
+	var g: Node = main.place
 	var cam: Node3D = main.cam
 	var cat: CharacterBody3D = main.cat
 	await _wait(1.0)
@@ -309,3 +313,80 @@ func _garden_run() -> void:
 	print("[autotest] save garden wins=", Save.get_wins("garden"))
 	Save.wipe()
 	print("[autotest] garden won=", main.won)
+
+# ---------------------------------------------------------------- market
+
+func _market_run() -> void:
+	var m: Node = main.place
+	var cam: Node3D = main.cam
+	var cat: CharacterBody3D = main.cat
+	await _wait(1.0)
+	await _shot("m00_start")
+	if shots_dir != "":
+		var views := [["m01_knit", Vector3(-6, 0, -1.5), 0.2], ["m02_balloons", Vector3(4.5, 0, -2.5), -0.4], ["m03_fruit", Vector3(5, 0, 6.5), -0.5], ["m04_drum", Vector3(0, 0, -4.5), 0.0], ["m05_box", Vector3(-2, 0, 9.5), 0.3]]
+		for v in views:
+			cat.global_position = v[1]
+			cam.global_position = v[1]
+			cam.yaw = v[2]
+			await _wait(0.7)
+			await _shot(v[0])
+		cat.global_position = Vector3(0, 0.1, 8)
+		cam.global_position = cat.global_position
+		cam.yaw = 0.0
+		cam.arm.spring_length = 18.0
+		cam.pitch = -0.75
+		await _wait(0.8)
+		await _shot("m06_overview")
+		cam.arm.spring_length = 5.0
+		cam.pitch = -0.42
+	if not autotest:
+		return
+	Save.wipe()
+	# 1. Yarn: grab one and run.
+	var y: RigidBody3D = m.yarns[0]
+	cat.global_position = y.global_position + Vector3(0, -0.95, 0.75)
+	cat.rotation.y = 0.0
+	await _wait(0.3)
+	cat.try_grab()
+	print("[autotest] market yarn carrying=", cat.carrying == y)
+	cat.global_position += Vector3(0, 0, 4.0)
+	await _wait(0.3)
+	print("[autotest] market yarn done=", main.done.has("yarn"))
+	cat.drop()
+	# 2. Balloons: poke the cart.
+	cat.global_position = Vector3(6.5, 0.1, -4.9)
+	await _wait(0.3)
+	cat.try_grab()
+	await _wait(0.5)
+	print("[autotest] market balloons done=", main.done.has("balloons"))
+	# 3. Melon: knock one off.
+	var mel: RigidBody3D = m.melons[1]
+	mel.sleeping = false
+	mel.apply_central_impulse(Vector3(0, 0.3, 2.0) * mel.mass)
+	await _wait(2.0)
+	print("[autotest] market melon done=", main.done.has("melon"))
+	# 4. Hats: run into the stand.
+	cat.global_position = m.hat_stand.global_position + Vector3(0, -0.8, 2.0)
+	cam.yaw = 0.0
+	await _wait(0.2)
+	Input.action_press("move_fwd")
+	await _wait(0.8)
+	Input.action_release("move_fwd")
+	await _wait(2.0)
+	print("[autotest] market hats done=", main.done.has("hats"))
+	# 5. Drum: drop onto it.
+	cat.global_position = m._drum_top.global_position + Vector3(0, 1.6, 0)
+	await _wait(1.2)
+	print("[autotest] market drum done=", main.done.has("drum"))
+	# 6. Box.
+	cat.global_position = m._box_area.global_position + Vector3(0, 0.5, 0)
+	await _wait(1.0)
+	print("[autotest] market box done=", main.done.has("box"))
+	await _shot("m07_after_tasks")
+	# 7. Nap.
+	await _wait(0.5)
+	cat.global_position = main.nap_spot.global_position + Vector3(0, 0.3, 0)
+	await _wait(3.5)
+	print("[autotest] market done=", main.done.keys())
+	Save.wipe()
+	print("[autotest] market won=", main.won)

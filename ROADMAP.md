@@ -64,6 +64,11 @@ Run the autotest (see README) before pushing; it must end with `won=true`.
   treasures": the cat bed, a gold star per finished round (all places), and a shelf per
   place with a trophy icon for every task ever done (faint until won). Trophies persist
   in user://save.cfg [trophies].
+- Market area (2026-12-12): third playable area, a warm terracotta market hall with
+  string lights. Tasks: run off with a ball of yarn (the knitter wants it back), let the
+  balloons go at the balloon cart, roll a melon off the fruit table, knock over the hat
+  stand, jump on the big drum, hop into the cardboard box, then nap on the rugs.
+  `scripts/market.gd`; check `-- --area=market --autotest` ends `market won=true`.
 
 ## Next
 Work roughly top to bottom; one item (or a coherent slice of a big one) per nightly run.
@@ -71,8 +76,8 @@ Work roughly top to bottom; one item (or a coherent slice of a big one) per nigh
 1. **Controller remapping + laptop performance check**: icon-based button remapping on the
    settings page; check frame rate on the Windows laptop and merge static decor into fewer
    meshes if slow (the fast graphics switch already exists).
-2. **More areas**: the market (warm oranges) and the house interior (cosy indoor
-    tones), each with its own picture task list, built like `scripts/garden.gd`.
+2. **More areas**: the house interior (cosy indoor tones) with its own picture task
+    list, built like `scripts/garden.gd` / `scripts/market.gd`.
 3. **LAN multiplayer** (Ben's request: one cat per computer, Ubuntu desktop + Windows
     laptop on the same home network, not split-screen). Godot high-level multiplayer
     (ENet): host/join from an icon menu, LAN auto-discovery via UDP broadcast so the kids

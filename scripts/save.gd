@@ -4,7 +4,7 @@ extends RefCounted
 ## area picker.
 
 const AREAS := ["town", "garden", "market", "house"]
-const PLAYABLE := ["town", "garden"]
+const PLAYABLE := ["town", "garden", "market"]
 
 static var path := "user://save.cfg"
 

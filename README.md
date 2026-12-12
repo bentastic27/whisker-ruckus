@@ -52,6 +52,18 @@ Pick the garden on the "Where to?" page. Its picture list:
 | Gnome | Knock over the garden gnome |
 | Moon | After everything else: nap in the sunny spot by the hay barrow |
 
+## The market (third place)
+
+| Icon | Task |
+| --- | --- |
+| Yarn | Run off with a ball of yarn from the knitting stall (the knitter wants it back) |
+| Balloons | Poke the balloon cart to let the balloons fly away |
+| Melon | Roll a melon off the fruit table |
+| Hat stand | Knock over the hat stand |
+| Drum | Jump on the big drum (hop up the little step) |
+| Box | Hop into the cardboard box |
+| Moon | After everything else: nap on the rugs |
+
 ## Controls
 
 | Action | Keyboard | Gamepad |
@@ -94,6 +106,7 @@ godot --headless --path . --export-release "Windows" builds/windows/WhiskerRucku
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --autotest
 # same for the garden; should end with garden won=true
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=garden --autotest
+xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=market --autotest
 # screenshots from several viewpoints
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --shots=/tmp/shots
 ```
@@ -107,6 +120,7 @@ xvfb-run -a godot --path . --rendering-driver opengl3 -- --shots=/tmp/shots
 - `scripts/paws.gd` hint paw-print trails and painty footprints
 - `scripts/wind.gd` breeze that sways trees, flowers, awnings and grass
 - `scripts/garden.gd` the garden area (layout, tasks, gardener, butterflies)
+- `scripts/market.gd` the market area
 - `scripts/save.gd` save file (progress, stars, cat colour)
 - `scripts/sfx.gd` synthesized sounds and music loop
 - `scripts/build.gd` low-poly mesh helpers with toon materials; `scripts/outline.gdshader` ink outlines; `scripts/devtest.gd` autotest/screenshots
