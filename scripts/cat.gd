@@ -198,6 +198,13 @@ func _physics_process(delta: float) -> void:
 			o.sleeping = false
 			# Nudge it up to a walking-pace speed along the push (heavier things move less).
 			var want_speed := 3.2 / sqrt(max(o.mass, 0.2))
+			if Net.is_client() and o.has_meta("net_idx"):
+				# A friend's game owns this prop: ask the host to push it (sideways bumps
+				# only; standing on top of something shouldn't shove it).
+				if absf(c.get_normal().y) < 0.6:
+					var side := Vector3(push.x, 0.1, push.z).normalized()
+					Net.push_prop(o.get_meta("net_idx"), side * o.mass * want_speed * 0.5)
+				continue
 			var have: float = o.linear_velocity.dot(push.normalized())
 			if have < want_speed:
 				o.apply_central_impulse(push.normalized() * o.mass * (want_speed - have) * 0.5)
@@ -354,6 +361,8 @@ func try_grab() -> void:
 	best.position = best.get_meta("hold_offset", Vector3.ZERO)
 	best.rotation = best.get_meta("hold_rot", Vector3.ZERO)
 	Sfx.play("pop")
+	if Net.is_client() and best.has_meta("net_idx"):
+		Net.grab_prop(best.get_meta("net_idx"))
 	grabbed.emit(best)
 
 func drop(toss := true) -> void:
@@ -369,6 +378,9 @@ func drop(toss := true) -> void:
 	item.freeze = false
 	if toss:
 		item.linear_velocity = -global_transform.basis.z * 1.5 + Vector3(0, 1.0, 0)
+	if Net.is_client() and item.has_meta("net_idx") and main._net_following:
+		Net.drop_prop(item.get_meta("net_idx"), item.global_position, item.linear_velocity)
+		item.freeze = true  # the host's copy falls; ours follows it
 	Sfx.play("pop", 0.8)
 	dropped.emit(item)
 

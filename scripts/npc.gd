@@ -27,6 +27,11 @@ var hat := "cap"
 var hat_color := Color(0.9, 0.9, 0.9)
 
 var model: Node3D
+## On a friend's computer the host's copy of this person leads; this one just follows.
+var puppet := false
+var net_pos := Vector3.ZERO
+var net_yaw := 0.0
+var net_spd := 0.0
 var leg_l: Node3D
 var leg_r: Node3D
 var arm_l: Node3D
@@ -164,6 +169,12 @@ func _set_state(s: S) -> void:
 	state_t = 0.0
 
 func _physics_process(delta: float) -> void:
+	if puppet:
+		if net_pos != Vector3.ZERO:
+			global_position = global_position.lerp(net_pos, min(1.0, 12.0 * delta))
+			rotation.y = lerp_angle(rotation.y, net_yaw, min(1.0, 12.0 * delta))
+		_animate(delta, net_spd)
+		return
 	state_t += delta
 	_cooldown = max(0.0, _cooldown - delta)
 	_update_face(delta)

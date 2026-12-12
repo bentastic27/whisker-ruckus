@@ -91,6 +91,13 @@ func _ready() -> void:
 		place.build()
 	else:
 		_build_town()
+	# Same build code on every computer, so these lists line up for LAN play.
+	for n in world.find_children("*", "RigidBody3D", true, false):
+		n.set_meta("net_idx", net_props.size())
+		net_props.append(n)
+	for n in world.find_children("*", "CharacterBody3D", true, false):
+		if n.has_method("startle"):
+			net_npcs.append(n)
 
 	cat = CatScript.new()
 	cat.main = self
@@ -334,6 +341,90 @@ func complete(id: String, from_net := false) -> void:
 # ---------------------------------------------------------------- friends (LAN play)
 
 var puppets := {}
+var net_props: Array[RigidBody3D] = []
+var net_npcs: Array = []
+var _net_targets := {}  # prop index -> [position, rotation] from the host
+var _net_following := false
+
+## This computer is a friend (not the host): let the host's props and people lead.
+func net_take_over() -> void:
+	if _net_following:
+		return
+	_net_following = true
+	for p in net_props:
+		p.set_meta("net_was_frozen", p.freeze)
+		p.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+		p.freeze = true
+	for n in net_npcs:
+		n.puppet = true
+
+## Back to playing alone: everything simulates here again.
+func net_release() -> void:
+	if not _net_following:
+		return
+	_net_following = false
+	_net_targets.clear()
+	for p in net_props:
+		if is_instance_valid(p) and p.get_parent() == world:
+			p.freeze = p.get_meta("net_was_frozen", false)
+			p.freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
+	for n in net_npcs:
+		n.puppet = false
+
+func net_world(idx: PackedInt32Array, pos: PackedVector3Array, rot: PackedVector3Array, npos: PackedVector3Array, nyaw: PackedFloat32Array, nspd: PackedFloat32Array, nstate: PackedInt32Array, nface: PackedStringArray) -> void:
+	net_take_over()
+	for k in idx.size():
+		_net_targets[idx[k]] = [pos[k], rot[k]]
+	for k in mini(npos.size(), net_npcs.size()):
+		var n = net_npcs[k]
+		n.net_pos = npos[k]
+		n.net_yaw = nyaw[k]
+		n.net_spd = nspd[k]
+		n.state = nstate[k]
+		if n.face != nface[k]:
+			n.set_face(nface[k])
+
+func _physics_process(delta: float) -> void:
+	if not _net_following:
+		return
+	var k := minf(1.0, 15.0 * delta)
+	for i in _net_targets:
+		var p: RigidBody3D = net_props[i]
+		if not is_instance_valid(p) or p.get_parent() != world or p == cat.carrying:
+			continue
+		var t: Array = _net_targets[i]
+		p.global_position = p.global_position.lerp(t[0], k)
+		p.global_rotation = Vector3(lerp_angle(p.global_rotation.x, t[1].x, k), lerp_angle(p.global_rotation.y, t[1].y, k), lerp_angle(p.global_rotation.z, t[1].z, k))
+
+## Host side: a friend's cat picked something up, so carry it in that cat's mouth here.
+func net_friend_grab(id: int, i: int) -> void:
+	if i >= net_props.size():
+		return
+	var p: RigidBody3D = net_props[i]
+	var pup: CharacterBody3D = puppets.get(id)
+	if not is_instance_valid(p) or p == cat.carrying or pup == null or not is_instance_valid(pup):
+		return
+	p.freeze = true
+	p.collision_layer = 0
+	p.collision_mask = 0
+	p.reparent(pup.mouth, false)
+	p.position = p.get_meta("hold_offset", Vector3.ZERO)
+	p.rotation = p.get_meta("hold_rot", Vector3.ZERO)
+	p.set_meta("held_by", id)
+
+func net_friend_drop(i: int, pos: Vector3, vel: Vector3) -> void:
+	if i >= net_props.size():
+		return
+	var p: RigidBody3D = net_props[i]
+	if not is_instance_valid(p) or not p.has_meta("held_by"):
+		return
+	p.remove_meta("held_by")
+	p.reparent(world, true)
+	p.global_position = pos
+	p.collision_layer = 2
+	p.collision_mask = 7
+	p.freeze = false
+	p.linear_velocity = vel
 
 func puppet_state(id: int, pos: Vector3, yaw: float, spd: float, nap: bool) -> void:
 	if not playing:
@@ -363,6 +454,10 @@ func dress_puppet(id: int) -> void:
 
 func remove_puppet(id: int) -> void:
 	if puppets.has(id) and is_instance_valid(puppets[id]):
+		# Put down anything that friend was carrying before their cat goes.
+		for p in net_props:
+			if is_instance_valid(p) and p.get_meta("held_by", -1) == id:
+				net_friend_drop(p.get_meta("net_idx"), p.global_position, Vector3.ZERO)
 		puppets[id].queue_free()
 	puppets.erase(id)
 
@@ -382,6 +477,7 @@ func follow_host(a: String, host_done: Array) -> void:
 		if not playing:
 			hud._begin(Save.get_color(), false, area)
 		resume(host_done)
+		net_take_over()
 		return
 	net_pending_done = host_done
 	next_area = a

@@ -87,15 +87,16 @@ Run the autotest (see README) before pushing; it must end with `won=true`.
 - **Mac builds**: every build now has an Apple Silicon macOS export (ad-hoc signed, not notarized).
 - **Soft restyle** (Ben's new art direction, replacing the cel-shaded chunky look): flat, gentle wrap shading with no ink outlines; every colour calmed into a muted pastel by `B.soften`; soft, lighter shadows; paler sky and day/night keys; a higher, gentler camera (narrower lens, further back). The cat and people now have true-to-life proportions: a long, slim cat with a small head, thin legs, a long tail and amber eyes, and people about 1.75 m tall with small heads, long legs, dot eyes and no blush. Pop-up words, gems, grab glow and market lights are all toned down. The toy blur now defaults to off. Original models throughout.
 - **LAN play, part 1**: "Play together" page (two-cats button on "Where to?"). Host with one button; other computers find hosts by UDP broadcast and join by tapping a picture. Friends follow the host's place, see each other's cats (puppets, about 15 updates a second), hear each other's meows, and share one task list. Tested with two copies of the game over localhost (`--nettest=host` / `--nettest=client`), including following the host into the garden. Firewall notes are in the README.
+- **LAN play, part 2**: the host's physics is the real one. It sends moved props and every grown-up 10 times a second (with a full refresh every 2 s), and friends' computers show them (props frozen and eased toward the host's positions, grown-ups as puppets with matching faces). A friend's cat sends sideways bumps, grabs and drops to the host. The host carries friend-held items in that friend's cat's mouth, and drops them if the friend leaves. Standing on a prop no longer shoves it.
 
 ## Next
 Work roughly top to bottom; one item (or a coherent slice of a big one) per nightly run.
 
 1. **Laptop performance check** (needs Ben's Windows laptop): check frame rate and merge
    static decor into fewer meshes if slow (the fast graphics switch already exists).
-2. **LAN play, part 2**: host-authoritative props and grown-ups (the host simulates pushable
-   props and NPCs and sends their positions; clients show them), a little name or colour tag
-   over friends' cats, and test on the real Ubuntu desktop + Windows laptop.
+2. **LAN play, part 3**: try it on the real Ubuntu desktop + Windows laptop; let the
+   grown-ups chase and take things from friends' cats too; share the critters (pigeons,
+   chickens, butterflies) and one-off effects like the balloons flying away.
 - Ongoing: tune fish seller sight range/speed and camera from the kids' play.
 
 ## Ideas

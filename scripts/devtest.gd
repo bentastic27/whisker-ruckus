@@ -598,7 +598,18 @@ func _net_run() -> void:
 		var p: Node3D = main.puppets.values()[0] if not main.puppets.is_empty() else null
 		var p0 := p.global_position if p else Vector3.ZERO
 		main.complete(main.TASKS[0])
-		await _wait(4.0)
+		var p0n: RigidBody3D = main.net_props[0]
+		p0n.freeze = true
+		p0n.global_position = Vector3(0, 0.3, 6)
+		var pi := _nearest_prop(Vector3(3, 0.35, 5))
+		var home1: Vector3 = main.net_props[pi].global_position
+		var grabbed_ok := false
+		for k in 16:
+			await _wait(0.25)
+			if main.net_props[2].has_meta("held_by"):
+				grabbed_ok = true
+		await _wait(3.0)
+		print("[nettest] host friend_push_moved=", main.net_props[pi].global_position.distance_to(home1) > 0.2, " still_low=", main.net_props[pi].global_position.y < 2.0, " friend_grab_seen=", grabbed_ok, " dropped_back=", main.net_props[2].get_parent() == main.world)
 		print("[nettest] host puppets=", main.puppets.size(), " puppet_moved=", p != null and p.global_position.distance_to(p0) > 1.0)
 		print("[nettest] host done=", main.done.keys())
 		await _wait(2.0)
@@ -619,11 +630,26 @@ func _net_run() -> void:
 		print("[nettest] client playing=", main.playing, " area=", main.area)
 		await _wait(1.0)
 		cat = main.cat
-		cat.global_position = Vector3(-3, 0.1, 5)
+		cat.global_position = Vector3(-3, 0.1, 9)
 		await _wait(0.5)
-		cat.global_position = Vector3(3, 0.1, 5)
+		cat.global_position = Vector3(-6, 0.1, 10)
 		await _wait(1.0)
 		main.complete(main.TASKS[1])
+		await _wait(1.5)
+		print("[nettest] client following=", main._net_following, " prop_mirrored=", main.net_props[0].global_position.distance_to(Vector3(0, 0.3, 6)) < 0.15, " npcs_puppets=", main.net_npcs.all(func(n): return n.puppet))
+		var pi := _nearest_prop(Vector3(3, 0.35, 5))
+		Net.push_prop(pi, Vector3(0, 0.1, 3.0) * main.net_props[pi].mass)
+		Net.grab_prop(2)
+		cat.global_position = Vector3(0, 0.1, 12)
+		await _wait(1.5)
+		Net.drop_prop(2, Vector3(1, 0.8, 7), Vector3.ZERO)
 		await _wait(3.0)
 		print("[nettest] client puppets=", main.puppets.size(), " done=", main.done.keys())
 		await _wait(2.0)
+
+func _nearest_prop(at: Vector3) -> int:
+	var best := 0
+	for i in main.net_props.size():
+		if main.net_props[i].global_position.distance_to(at) < main.net_props[best].global_position.distance_to(at):
+			best = i
+	return best

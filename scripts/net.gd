@@ -26,6 +26,9 @@ var _beacon: PacketPeerUDP
 var _listener: PacketPeerUDP
 var _beacon_t := 0.0
 var _send_t := 0.0
+var _world_t := 0.0
+var _full_t := 0.0
+var _last_sent := {}  # prop index -> position last sent
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -82,6 +85,9 @@ func leave() -> void:
 	var m := main_node()
 	if m and m.has_method("clear_puppets"):
 		m.clear_puppets()
+	if m and m.has_method("net_release"):
+		m.net_release()
+	_last_sent.clear()
 	if was:
 		left.emit()
 
@@ -128,6 +134,14 @@ func _process(delta: float) -> void:
 		if _send_t <= 0.0:
 			_send_t = SEND_RATE
 			_send_cat()
+		if mode == "host":
+			_world_t -= delta
+			_full_t -= delta
+			if _world_t <= 0.0:
+				_world_t = 0.1
+				_send_world(_full_t <= 0.0)
+				if _full_t <= 0.0:
+					_full_t = 2.0
 
 static func _computer_name() -> String:
 	for k in ["COMPUTERNAME", "HOSTNAME"]:
@@ -231,3 +245,82 @@ func _apply_cat(id: int, area: String, pos: Vector3, yaw: float, spd: float, nap
 	if m == null or not ("area" in m) or m.area != area or not m.has_method("puppet_state"):
 		return
 	m.puppet_state(id, pos, yaw, spd, napping)
+
+# ---------------------------------------------------------------- shared props and people
+# The host's physics is the real one. It sends where every moved prop and every grown-up
+# is; the others show that, and send their cat's bumps, grabs and drops to the host.
+
+func _send_world(full: bool) -> void:
+	var m := main_node()
+	if m == null or not ("playing" in m) or not m.playing or multiplayer.get_peers().is_empty():
+		return
+	var idx := PackedInt32Array()
+	var pos := PackedVector3Array()
+	var rot := PackedVector3Array()
+	for i in m.net_props.size():
+		var p: RigidBody3D = m.net_props[i]
+		if not is_instance_valid(p) or not p.is_inside_tree():
+			continue
+		var gp := p.global_position
+		if full or not _last_sent.has(i) or _last_sent[i].distance_to(gp) > 0.01:
+			_last_sent[i] = gp
+			idx.append(i)
+			pos.append(gp)
+			rot.append(p.global_rotation)
+	var npos := PackedVector3Array()
+	var nyaw := PackedFloat32Array()
+	var nspd := PackedFloat32Array()
+	var nstate := PackedInt32Array()
+	var nface := PackedStringArray()
+	for n in m.net_npcs:
+		npos.append(n.global_position)
+		nyaw.append(n.rotation.y)
+		nspd.append(Vector3(n.velocity.x, 0, n.velocity.z).length())
+		nstate.append(n.state)
+		nface.append(n.face)
+	rpc("_world", m.area, idx, pos, rot, npos, nyaw, nspd, nstate, nface)
+
+@rpc("authority", "unreliable_ordered")
+func _world(area: String, idx: PackedInt32Array, pos: PackedVector3Array, rot: PackedVector3Array, npos: PackedVector3Array, nyaw: PackedFloat32Array, nspd: PackedFloat32Array, nstate: PackedInt32Array, nface: PackedStringArray) -> void:
+	var m := main_node()
+	if m == null or not ("area" in m) or m.area != area or not m.playing:
+		return
+	m.net_world(idx, pos, rot, npos, nyaw, nspd, nstate, nface)
+
+var _push_cd := {}
+
+## Our cat bumped a prop the host owns.
+func push_prop(i: int, impulse: Vector3) -> void:
+	var now := Time.get_ticks_msec()
+	if now < _push_cd.get(i, 0):
+		return
+	_push_cd[i] = now + 100
+	rpc_id(1, "_push", i, impulse)
+
+@rpc("any_peer", "reliable")
+func _push(i: int, impulse: Vector3) -> void:
+	var m := main_node()
+	if mode == "host" and m and i < m.net_props.size():
+		var p: RigidBody3D = m.net_props[i]
+		# Only nudge things that aren't already moving fast, and never shove upward.
+		if is_instance_valid(p) and not p.freeze and p.linear_velocity.length() < 2.5:
+			p.sleeping = false
+			p.apply_central_impulse(Vector3(impulse.x, clampf(impulse.y, 0.0, 0.3 * p.mass), impulse.z))
+
+func grab_prop(i: int) -> void:
+	rpc_id(1, "_grab", i)
+
+@rpc("any_peer", "reliable")
+func _grab(i: int) -> void:
+	var m := main_node()
+	if mode == "host" and m:
+		m.net_friend_grab(multiplayer.get_remote_sender_id(), i)
+
+func drop_prop(i: int, pos: Vector3, vel: Vector3) -> void:
+	rpc_id(1, "_drop", i, pos, vel)
+
+@rpc("any_peer", "reliable")
+func _drop(i: int, pos: Vector3, vel: Vector3) -> void:
+	var m := main_node()
+	if mode == "host" and m:
+		m.net_friend_drop(i, pos, vel)

@@ -91,7 +91,7 @@ Two computers on the same home network can each have a cat in the same place.
 
 The first time you host on Windows, Windows asks whether to allow Whisker Ruckus on networks: allow it on **private networks**. The game uses UDP ports 24680 (game) and 24681 (finding each other). On Ubuntu, `ufw` is usually off; if it is on, `sudo ufw allow 24680:24681/udp`.
 
-For now, the pushable props and the grown-ups are simulated separately on each computer, so they can end up in slightly different spots.
+The host's computer runs the pushable things and the grown-ups; the friend's computer shows them and sends its cat's bumps, grabs and drops to the host. The little critters (pigeons, chickens, butterflies) are still separate on each computer, and the grown-ups only chase the host's cat for now.
 
 ## Controls
 
