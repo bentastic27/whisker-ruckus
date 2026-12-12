@@ -55,7 +55,7 @@ func setup() -> void:
 	home_pos = global_position
 	home_yaw = rotation.y
 	_build()
-	bubble = B.label3d(self, "", Vector3(0, 2.4, 0), 160, Color(1, 0.85, 0.2))
+	bubble = B.label3d(self, "", Vector3(0, 2.9, 0), 160, Color(1, 0.85, 0.2))
 
 func _limb(parent: Node3D, pos: Vector3, r: float, h: float, col: Color, end_col: Color) -> Node3D:
 	var pivot := Node3D.new()
@@ -66,28 +66,32 @@ func _limb(parent: Node3D, pos: Vector3, r: float, h: float, col: Color, end_col
 	return pivot
 
 func _build() -> void:
+	# Chunky toy proportions: big head, barrel body, stubby legs.
 	model = Node3D.new()
 	add_child(model)
-	leg_l = _limb(model, Vector3(-0.14, 0.85, 0), 0.11, 0.85, pants, Color(0.2, 0.15, 0.1))
-	leg_r = _limb(model, Vector3(0.14, 0.85, 0), 0.11, 0.85, pants, Color(0.2, 0.15, 0.1))
-	var torso := B.capsule(model, 0.3, 0.9, shirt, Vector3(0, 1.2, 0))
-	torso.scale = Vector3(1.0, 1.0, 0.75)
+	leg_l = _limb(model, Vector3(-0.17, 0.6, 0), 0.15, 0.6, pants, Color(0.25, 0.18, 0.12))
+	leg_r = _limb(model, Vector3(0.17, 0.6, 0), 0.15, 0.6, pants, Color(0.25, 0.18, 0.12))
+	var torso := B.capsule(model, 0.4, 0.95, shirt, Vector3(0, 0.98, 0))
+	torso.scale = Vector3(1.05, 1.0, 0.85)
 	if apron.a > 0.0:
-		B.box(model, Vector3(0.48, 0.7, 0.05), apron, Vector3(0, 1.08, -0.22))
-	arm_l = _limb(model, Vector3(-0.38, 1.5, 0), 0.08, 0.65, shirt, skin)
-	arm_r = _limb(model, Vector3(0.38, 1.5, 0), 0.08, 0.65, shirt, skin)
+		B.box(model, Vector3(0.56, 0.6, 0.06), apron, Vector3(0, 0.9, -0.32))
+	arm_l = _limb(model, Vector3(-0.47, 1.22, 0), 0.11, 0.55, shirt, skin)
+	arm_r = _limb(model, Vector3(0.47, 1.22, 0), 0.11, 0.55, shirt, skin)
 	hands = Node3D.new()
-	hands.position = Vector3(0, 1.15, -0.45)
+	hands.position = Vector3(0, 0.95, -0.55)
 	model.add_child(hands)
 	head = Node3D.new()
-	head.position = Vector3(0, 1.85, 0)
+	head.position = Vector3(0, 1.78, 0)
+	head.scale = Vector3.ONE * 1.7
 	model.add_child(head)
 	B.sphere(head, 0.25, skin, Vector3.ZERO)
 	B.sphere(head, 0.255, hair, Vector3(0, 0.06, 0.04), Vector3(1.0, 0.8, 1.0))
-	B.sphere(head, 0.05, skin.darkened(0.1), Vector3(0, -0.02, -0.25))  # nose
+	B.sphere(head, 0.055, skin.darkened(0.12), Vector3(0, -0.03, -0.25))  # nose
 	for s in [-1, 1]:
-		B.sphere(head, 0.035, Color(0.1, 0.1, 0.12), Vector3(0.09 * s, 0.04, -0.22))
-	B.box(head, Vector3(0.12, 0.025, 0.02), Color(0.6, 0.25, 0.25), Vector3(0, -0.11, -0.22))
+		B.sphere(head, 0.05, Color.WHITE, Vector3(0.09 * s, 0.04, -0.21), Vector3(1, 1.2, 0.6))
+		B.sphere(head, 0.028, Color(0.1, 0.1, 0.12), Vector3(0.09 * s, 0.035, -0.245))
+		B.sphere(head, 0.035, Color(1.0, 0.55, 0.55), Vector3(0.15 * s, -0.06, -0.19), Vector3(1, 0.6, 0.4))  # rosy cheeks
+	B.box(head, Vector3(0.12, 0.025, 0.02), Color(0.6, 0.2, 0.25), Vector3(0, -0.12, -0.225))
 	match hat:
 		"cap":
 			B.cyl(head, 0.24, 0.26, 0.14, hat_color, Vector3(0, 0.2, 0))

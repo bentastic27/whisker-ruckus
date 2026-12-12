@@ -17,7 +17,7 @@ generated in code, so there are no asset files and no text a young reader needs.
 | Palette | Startle the painter (meow close by, or ring the bell) |
 | Moon | After everything else: nap on the sunny cushion |
 
-Yellow gems float over anything still to do.
+Yellow gems float over anything still to do. Chickens potter about by the east houses just for fun.
 
 **Notepad:** press Tab (or N, or Back on a gamepad), or click the notepad icon at the top
 left, to open a handwritten list of the tasks. Finished ones are crossed off. The speaker

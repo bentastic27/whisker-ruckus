@@ -21,6 +21,7 @@ func _ready() -> void:
 	_streams["jump"] = _make(_jump, 0.15)
 	_streams["win"] = _make(_win, 2.2)
 	_streams["purr"] = _make(_purr, 1.2)
+	_streams["cluck"] = _make(_cluck, 0.35)
 	for i in 8:
 		var p := AudioStreamPlayer.new()
 		add_child(p)
@@ -121,6 +122,15 @@ func _win(t: float, d: float) -> float:
 func _purr(t: float, d: float) -> float:
 	var am := 0.5 + 0.5 * sin(TAU * 25.0 * t)
 	return (randf_range(-1, 1) * 0.4 + sin(TAU * 60.0 * t)) * am * _env(t, d, 0.2) * 0.35
+
+func _cluck(t: float, d: float) -> float:
+	var v := 0.0
+	for k in 2:
+		var tt := t - k * 0.13
+		if tt > 0.0:
+			var f := 700.0 - tt * 1200.0
+			v += (sin(TAU * f * tt) + 0.5 * sign(sin(TAU * f * 0.5 * tt))) * exp(-tt * 30.0) * 0.4
+	return v
 
 ## A short, original, bouncy loop: plucked melody over a bass line.
 func _make_music() -> AudioStreamWAV:

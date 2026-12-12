@@ -43,12 +43,16 @@ func _run() -> void:
 	main.hud.toggle_notepad()
 	if shots_dir != "":
 		var cam: Node3D = main.cam
-		var views := [["02_fish", Vector3(-6, 0, -1.5), PI * 0.1], ["03_cans", Vector3(5, 0, -2), -0.3], ["04_ledge", Vector3(9.5, 0, -10.5), 0.6], ["05_painter", Vector3(-6, 0, 5), -1.4], ["06_overview", Vector3(0, 0, 4), 0.0]]
+		var views := [["02_fish", Vector3(-6, 0, -1.5), PI * 0.1], ["03_cans", Vector3(5, 0, -2), -0.3], ["04_ledge", Vector3(9.5, 0, -10.5), 0.6], ["05_painter", Vector3(-6, 0, 5), -1.4], ["05b_chickens", Vector3(8.5, 0, 5.5), -0.4], ["05c_portrait", Vector3(1, 0, 8), PI], ["06_overview", Vector3(0, 0, 4), 0.0]]
 		for v in views:
 			main.cat.global_position = v[1]
 			cam.global_position = v[1]
 			cam.yaw = v[2]
-			if v[0] == "06_overview":
+			if v[0] == "05c_portrait":
+				main.cat.rotation.y = 0.0
+				cam.arm.spring_length = 2.6
+				cam.pitch = -0.25
+			elif v[0] == "06_overview":
 				cam.arm.spring_length = 16.0
 				cam.pitch = -0.7
 			await _wait(0.6)

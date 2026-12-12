@@ -6,6 +6,7 @@ const NpcScript := preload("res://scripts/npc.gd")
 const CamScript := preload("res://scripts/cam.gd")
 const PigeonScript := preload("res://scripts/pigeons.gd")
 const HudScript := preload("res://scripts/hud.gd")
+const ChickenScript := preload("res://scripts/chickens.gd")
 
 ## Task ids in display order. "nap" unlocks once the rest are done.
 const TASKS := ["cans", "fish", "birds", "bell", "pot", "paint", "nap"]
@@ -24,6 +25,7 @@ var hud: CanvasLayer
 var fish_seller: CharacterBody3D
 var painter: CharacterBody3D
 var pigeons: Node3D
+var chickens: Node3D
 var done := {}
 var markers := {}
 var cans: Array[RigidBody3D] = []
@@ -68,6 +70,10 @@ func _ready() -> void:
 	cat.meowed.connect(_on_meow)
 	cat.dropped.connect(_on_cat_dropped)
 	pigeons.cat = cat
+	chickens = ChickenScript.new()
+	world.add_child(chickens)
+	chickens.setup(3, Vector3(10, 0, 2), 2.5)
+	chickens.cat = cat
 	for n in [fish_seller, painter]:
 		n.cat = cat
 
@@ -191,6 +197,7 @@ func _process(_delta: float) -> void:
 
 func _on_meow(pos: Vector3) -> void:
 	pigeons.hear_meow(pos)
+	chickens.hear_meow(pos)
 	for n in [fish_seller, painter]:
 		var d: float = n.global_position.distance_to(pos)
 		if n == painter and d < 2.6:
@@ -258,8 +265,8 @@ func _environment() -> void:
 	var env := Environment.new()
 	var sky := Sky.new()
 	var sm := ProceduralSkyMaterial.new()
-	sm.sky_top_color = Color(0.35, 0.6, 0.95)
-	sm.sky_horizon_color = Color(0.75, 0.88, 1.0)
+	sm.sky_top_color = Color(0.2, 0.5, 1.0)
+	sm.sky_horizon_color = Color(0.6, 0.85, 1.0)
 	sm.ground_horizon_color = Color(0.75, 0.88, 1.0)
 	sm.ground_bottom_color = Color(0.5, 0.6, 0.5)
 	sky.sky_material = sm
@@ -267,7 +274,7 @@ func _environment() -> void:
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.75, 0.8, 0.95)
-	env.ambient_light_energy = 0.3
+	env.ambient_light_energy = 0.42
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_exposure = 0.85
@@ -276,14 +283,14 @@ func _environment() -> void:
 	add_child(we)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-55, -35, 0)
-	sun.light_energy = 0.75
+	sun.light_energy = 0.7
 	sun.light_color = Color(1.0, 0.96, 0.88)
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 45.0
 	add_child(sun)
 
 func _ground_and_walls() -> void:
-	B.solid_box(world, Vector3(60, 1, 60), Color(0.66, 0.6, 0.53), Vector3(0, -0.5, 0))
+	B.solid_box(world, Vector3(60, 1, 60), Color(0.8, 0.6, 0.46), Vector3(0, -0.5, 0))
 	# Cobble pattern: a few slightly different tiles for texture.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
@@ -292,9 +299,9 @@ func _ground_and_walls() -> void:
 		if p.length() < 2.6:
 			continue
 		var shade := rng.randf_range(-0.06, 0.04)
-		B.box(world, Vector3(rng.randf_range(0.5, 1.0), 0.01, rng.randf_range(0.5, 1.0)), Color(0.66 + shade, 0.6 + shade, 0.53 + shade), p, Vector3(0, rng.randf_range(0, 90), 0))
+		B.box(world, Vector3(rng.randf_range(0.5, 1.0), 0.01, rng.randf_range(0.5, 1.0)), Color(0.8 + shade, 0.6 + shade, 0.46 + shade), p, Vector3(0, rng.randf_range(0, 90), 0))
 	# Grass outside the square.
-	B.box(world, Vector3(60, 0.02, 12), Color(0.45, 0.72, 0.35), Vector3(0, 0.01, 21))
+	B.box(world, Vector3(60, 0.02, 12), Color(0.3, 0.8, 0.22), Vector3(0, 0.01, 21))
 	# Invisible boundary walls.
 	for w in [[Vector3(30, 6, 1), Vector3(0, 3, 15.5)], [Vector3(30, 6, 1), Vector3(0, 3, -15)], [Vector3(1, 6, 32), Vector3(-14.5, 3, 0)], [Vector3(1, 6, 32), Vector3(14.5, 3, 0)]]:
 		var sb := StaticBody3D.new()
@@ -303,7 +310,7 @@ func _ground_and_walls() -> void:
 		B.add_box_shape(sb, w[0], w[1])
 	# Low hedge along the open south side.
 	for x in range(-13, 14, 2):
-		B.sphere(world, 0.75, Color(0.3, 0.6, 0.3), Vector3(x, 0.5, 15.0), Vector3(1.3, 0.9, 1.0))
+		B.sphere(world, 0.8, Color(0.2, 0.7, 0.25), Vector3(x, 0.5, 15.0), Vector3(1.3, 0.9, 1.0))
 
 func _house(pos: Vector3, size: Vector3, wall: Color, roof: Color, yaw: float) -> Node3D:
 	var sb := StaticBody3D.new()
@@ -326,8 +333,8 @@ func _house(pos: Vector3, size: Vector3, wall: Color, roof: Color, yaw: float) -
 	return sb
 
 func _buildings() -> void:
-	var walls := [Color(0.98, 0.85, 0.7), Color(0.75, 0.88, 0.95), Color(0.98, 0.78, 0.8), Color(0.85, 0.95, 0.78), Color(1.0, 0.93, 0.65)]
-	var roofs := [Color(0.8, 0.35, 0.3), Color(0.35, 0.45, 0.7), Color(0.55, 0.35, 0.55), Color(0.3, 0.55, 0.45)]
+	var walls := [Color(1.0, 0.7, 0.4), Color(0.45, 0.72, 1.0), Color(1.0, 0.55, 0.65), Color(0.55, 0.88, 0.4), Color(1.0, 0.88, 0.3)]
+	var roofs := [Color(0.95, 0.22, 0.18), Color(0.18, 0.38, 0.95), Color(0.6, 0.28, 0.88), Color(0.12, 0.68, 0.42)]
 	var i := 0
 	# North row (faces the square, i.e. +Z).
 	for x in [-10.5, -5.5, 3.5, 9.5]:
@@ -345,7 +352,7 @@ func _buildings() -> void:
 	B.box(world, Vector3(3.4, 0.5, 0.7), Color(0.85, 0.8, 0.75), Vector3(-0.8, 3.6, -14.2))
 
 func _fountain(c: Vector3) -> void:
-	var stone := Color(0.78, 0.78, 0.82)
+	var stone := Color(0.72, 0.78, 0.9)
 	var sb := StaticBody3D.new()
 	sb.position = c
 	world.add_child(sb)
@@ -422,13 +429,13 @@ func _fish_cart(p: Vector3) -> void:
 	fish_seller.global_position = p + Vector3(1.9, 0, -0.3)
 	fish_seller.rotation.y = PI - 0.5
 	fish_seller.setup()
-	var fish_cols := [Color(0.55, 0.7, 0.85), Color(0.95, 0.6, 0.45), Color(0.75, 0.75, 0.6)]
+	var fish_cols := [Color(0.3, 0.65, 1.0), Color(1.0, 0.5, 0.3), Color(0.95, 0.8, 0.25)]
 	for i in 3:
 		var f := _prop(p + Vector3(-0.8 + i * 0.8, 0.98, 0.1), 0.3)
 		f.add_to_group("grabbable")
 		f.add_to_group("fish")
 		var fc: Color = fish_cols[i]
-		B.capsule(f, 0.09, 0.45, fc, Vector3.ZERO, Vector3(0, 0, 90))
+		B.capsule(f, 0.12, 0.45, fc, Vector3.ZERO, Vector3(0, 0, 90))
 		B.prism(f, Vector3(0.18, 0.14, 0.05), fc.darkened(0.15), Vector3(0.28, 0, 0), Vector3(0, 0, 90))
 		B.sphere(f, 0.02, Color.BLACK, Vector3(-0.15, 0.03, 0.07))
 		B.sphere(f, 0.02, Color.BLACK, Vector3(-0.15, 0.03, -0.07))
@@ -453,8 +460,8 @@ func _grocer(p: Vector3) -> void:
 	# The tin can tower, stacked on the ground in front of the stall.
 	var base := p + Vector3(0, 0, 1.8)
 	var cols := [Color(0.85, 0.2, 0.2), Color(0.2, 0.5, 0.85), Color(0.95, 0.75, 0.15), Color(0.3, 0.7, 0.4)]
-	var r := 0.13
-	var h := 0.28
+	var r := 0.16
+	var h := 0.3
 	var k := 0
 	for row in 4:
 		var count := 4 - row
@@ -629,12 +636,12 @@ func _tree(p: Vector3, s := 1.0) -> void:
 	var sb := StaticBody3D.new()
 	sb.position = p
 	world.add_child(sb)
-	B.cyl(sb, 0.15 * s, 0.22 * s, 2.0 * s, Color(0.5, 0.35, 0.22), Vector3(0, 1.0 * s, 0))
-	B.add_cyl_shape(sb, 0.22 * s, 2.0 * s, Vector3(0, 1.0 * s, 0))
-	var g := Color(0.35, 0.65, 0.3)
-	B.sphere(sb, 1.0 * s, g, Vector3(0, 2.5 * s, 0))
-	B.sphere(sb, 0.75 * s, g.lightened(0.1), Vector3(0.55 * s, 2.2 * s, 0.2 * s))
-	B.sphere(sb, 0.7 * s, g.darkened(0.1), Vector3(-0.5 * s, 2.3 * s, -0.2 * s))
+	B.cyl(sb, 0.28 * s, 0.4 * s, 1.6 * s, Color(0.6, 0.38, 0.2), Vector3(0, 0.8 * s, 0))
+	B.add_cyl_shape(sb, 0.4 * s, 1.6 * s, Vector3(0, 0.8 * s, 0))
+	var g := Color(0.25, 0.78, 0.22)
+	B.sphere(sb, 1.3 * s, g, Vector3(0, 2.6 * s, 0))
+	B.sphere(sb, 0.85 * s, g.lightened(0.15), Vector3(0.7 * s, 2.2 * s, 0.3 * s))
+	B.sphere(sb, 0.8 * s, g.darkened(0.1), Vector3(-0.65 * s, 2.3 * s, -0.25 * s))
 
 func _bench(p: Vector3, yaw: float) -> void:
 	var sb := StaticBody3D.new()
@@ -652,8 +659,9 @@ func _lamp(p: Vector3) -> void:
 	var sb := StaticBody3D.new()
 	sb.position = p
 	world.add_child(sb)
-	B.cyl(sb, 0.06, 0.1, 3.0, Color(0.2, 0.25, 0.3), Vector3(0, 1.5, 0))
-	B.sphere(sb, 0.22, Color(1.0, 0.95, 0.75), Vector3(0, 3.1, 0))
+	B.cyl(sb, 0.1, 0.16, 2.6, Color(0.15, 0.3, 0.55), Vector3(0, 1.3, 0))
+	B.cyl(sb, 0.28, 0.3, 0.2, Color(0.15, 0.3, 0.55), Vector3(0, 0.1, 0))
+	B.sphere(sb, 0.36, Color(1.0, 0.92, 0.5), Vector3(0, 2.85, 0))
 	B.add_cyl_shape(sb, 0.1, 3.0, Vector3(0, 1.5, 0))
 
 func _flowerbed(p: Vector3, w: float) -> void:

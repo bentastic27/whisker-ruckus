@@ -11,6 +11,9 @@ Run the autotest (see README) before pushing; it must end with `won=true`.
 - v2 (2026-12-12): Ben's feedback: notepad with handwritten task lines and offline
   read-aloud (OS text-to-speech), cel-shaded toon look with ink outlines, handwriting UI font.
   Crate climb difficulty kept as is.
+- v3 (2026-12-12): chunky toy proportions and bright saturated palette (Ben: playful,
+  Besiege-like spirit, inspired by low-poly cartoon animal packs but all our own models),
+  new chunky cat, wandering chickens that flap away from the cat.
 
 ## Next
 - Check v2 performance on the Windows laptop (outlines double draw calls); if slow,
