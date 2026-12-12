@@ -72,6 +72,17 @@ func _run() -> void:
 			await _shot(v[0])
 		cam.arm.spring_length = 5.0
 		cam.pitch = -0.42
+		# Juice check: meow, a comic word and a confetti burst.
+		main.cat.global_position = Vector3(1, 0.1, 8)
+		cam.global_position = main.cat.global_position
+		cam.yaw = 0.0
+		await _wait(0.5)
+		main.cat.meow()
+		Fx.word(main.world, Vector3(-1.2, 1.4, 6.5), "CRASH!", Color(1.0, 0.45, 0.25))
+		Fx.confetti(main.world, Vector3(2.5, 0.5, 6))
+		Fx.dust(main.world, main.cat.global_position, 14)
+		await _wait(0.2)
+		await _shot("06b_fx")
 	if autotest:
 		await _autotest()
 	if shots_dir != "":

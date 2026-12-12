@@ -82,6 +82,7 @@ xvfb-run -a godot --path . --rendering-driver opengl3 -- --shots=/tmp/shots
 - `scripts/main.gd` builds the town square, props and tasks
 - `scripts/cat.gd` player cat; `scripts/npc.gd` townspeople; `scripts/pigeons.gd` the flock
 - `scripts/hud.gd` + `scripts/icon.gd` picture-only UI drawn in code
+- `scripts/fx.gd` comic pop-up words, dust puffs, confetti
 - `scripts/save.gd` save file (progress, stars, cat colour)
 - `scripts/sfx.gd` synthesized sounds and music loop
 - `scripts/build.gd` low-poly mesh helpers with toon materials; `scripts/outline.gdshader` ink outlines; `scripts/devtest.gd` autotest/screenshots

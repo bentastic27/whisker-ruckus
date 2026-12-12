@@ -22,6 +22,8 @@ func _ready() -> void:
 	_streams["win"] = _make(_win, 2.2)
 	_streams["purr"] = _make(_purr, 1.2)
 	_streams["cluck"] = _make(_cluck, 0.35)
+	_streams["cheer"] = _make(_cheer, 1.0)
+	_streams["boing"] = _make(_boing, 0.35)
 	for i in 8:
 		var p := AudioStreamPlayer.new()
 		add_child(p)
@@ -131,6 +133,25 @@ func _cluck(t: float, d: float) -> float:
 			var f := 700.0 - tt * 1200.0
 			v += (sin(TAU * f * tt) + 0.5 * sign(sin(TAU * f * 0.5 * tt))) * exp(-tt * 30.0) * 0.4
 	return v
+
+## Party horn toot plus a quick rising "ta-da" arpeggio, for a finished task.
+func _cheer(t: float, d: float) -> float:
+	var v := 0.0
+	var notes := [659.0, 880.0, 1109.0, 1319.0]
+	for k in notes.size():
+		var tt := t - k * 0.06
+		if tt > 0.0:
+			var f: float = notes[k]
+			v += (sin(TAU * f * tt) + 0.4 * sin(TAU * f * 1.5 * tt)) * exp(-tt * 4.0) * 0.2
+	var horn_f: float = 440.0 + 220.0 * min(t * 6.0, 1.0)
+	var saw := fmod(horn_f * t, 1.0) * 2.0 - 1.0
+	v += saw * 0.18 * exp(-t * 5.0) * min(t / 0.02, 1.0)
+	return v
+
+## Springy cartoon boing for landings from a big jump.
+func _boing(t: float, d: float) -> float:
+	var f := 180.0 + 120.0 * sin(TAU * 9.0 * t) * exp(-t * 6.0) + 200.0 * t
+	return sin(TAU * f * t) * _env(t, d, 0.004) * 0.5
 
 ## A short, original, bouncy loop: plucked melody over a bass line.
 func _make_music() -> AudioStreamWAV:

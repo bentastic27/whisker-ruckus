@@ -173,6 +173,8 @@ func complete(id: String) -> void:
 	if markers.has(id) and is_instance_valid(markers[id]):
 		markers[id].queue_free()
 	Sfx.play("chime")
+	Sfx.play("cheer", 1.0, -4.0)
+	Fx.confetti(world, cat.global_position + Vector3(0, 0.8, 0))
 	hud.mark_done(id)
 	if id == "nap":
 		Save.add_win(AREA)
@@ -208,10 +210,12 @@ func _process(_delta: float) -> void:
 				moved += 1
 		if moved >= 4:
 			Sfx.play("clatter")
+			Fx.word(world, cans[0].get_meta("home_pos") + Vector3(0, 1.6, 0), "CRASH!", Color(1.0, 0.45, 0.25))
 			complete("cans")
 			_startle_near(cans[0].global_position, 9.0)
 	if not done.has("pot") and pot and pot.global_position.y < 0.6:
 		Sfx.play("bonk", 0.7)
+		Fx.word(world, pot.global_position + Vector3(0, 1.0, 0), "BONK!", Color(1.0, 0.8, 0.2))
 		complete("pot")
 		_startle_near(pot.global_position, 9.0)
 
@@ -235,6 +239,7 @@ func _startle_near(pos: Vector3, radius: float) -> void:
 
 func _startle_painter(from: Vector3) -> void:
 	painter.startle(from)
+	Fx.word(world, painter.global_position + Vector3(0, 2.6, 0), "EEK!", Color(0.85, 0.55, 1.0))
 	# The brush slips: a fresh blob of paint lands on the canvas.
 	var cols := [Color(0.9, 0.2, 0.25), Color(0.2, 0.45, 0.95), Color(0.98, 0.8, 0.1), Color(0.2, 0.75, 0.35), Color(0.7, 0.3, 0.85)]
 	var blob := B.sphere(canvas_node, randf_range(0.06, 0.12), cols[randi() % cols.size()], Vector3(randf_range(-0.35, 0.35), randf_range(-0.25, 0.3), -0.03), Vector3(1, 1, 0.15))
@@ -418,7 +423,9 @@ func _fountain(c: Vector3) -> void:
 	area.position = c + Vector3(0, 0.3, 0)
 	world.add_child(area)
 	B.add_cyl_shape(area, 2.1, 0.4, Vector3.ZERO)
-	area.body_entered.connect(func(b): Sfx.play("splash", 1.0 if b is CharacterBody3D else 1.3))
+	area.body_entered.connect(func(b):
+		Sfx.play("splash", 1.0 if b is CharacterBody3D else 1.3)
+		Fx.word(world, b.global_position + Vector3(0, 1.2, 0), "SPLASH!", Color(0.4, 0.8, 1.0), 1.0 if b is CharacterBody3D else 0.7))
 
 func _awning(parent: Node3D, width: float, depth: float, h: float, c1: Color, c2: Color) -> void:
 	var stripes := 6
@@ -550,6 +557,7 @@ func _bike(p: Vector3) -> void:
 	sb.set_script(preload("res://scripts/pokeable.gd"))
 	sb.poked.connect(func():
 		Sfx.play("ding")
+		Fx.word(world, bell.global_position + Vector3(0, 0.7, 0), "DING!", Color(1.0, 0.9, 0.3))
 		var tw := bell.create_tween()
 		tw.tween_property(bell, "rotation:z", 0.6, 0.06)
 		tw.tween_property(bell, "rotation:z", -0.6, 0.08)

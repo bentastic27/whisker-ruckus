@@ -28,6 +28,8 @@ var _walk_t := 0.0
 var _meow_cd := 0.0
 var _was_on_floor := true
 var _knock := 0.0
+var _fall_speed := 0.0
+var _squash: Tween
 
 func _ready() -> void:
 	add_to_group("cat")
@@ -118,6 +120,7 @@ func _physics_process(delta: float) -> void:
 	elif controls_enabled and not napping and Input.is_action_just_pressed("jump"):
 		velocity.y = JUMP
 		Sfx.play("jump")
+		_squish(Vector3(0.8, 1.28, 0.8), 0.25)
 	move_and_slide()
 	# Gently shove physics props we bump into.
 	for i in get_slide_collision_count():
@@ -135,8 +138,17 @@ func _physics_process(delta: float) -> void:
 	if global_position.y < -5.0:
 		global_position = Vector3(0, 1, 6)
 		velocity = Vector3.ZERO
+	if not is_on_floor():
+		_fall_speed = max(_fall_speed, -velocity.y)
 	if is_on_floor() and not _was_on_floor:
 		Sfx.play("pop", 0.6, -12.0)
+		if _fall_speed > 4.0:
+			# Squash on landing, with a puff of dust; bigger drops give a boing.
+			_squish(Vector3(1.3, 0.7, 1.3), 0.3)
+			Fx.dust(main.get_node("World"), global_position, 8 if _fall_speed < 9.0 else 14)
+			if _fall_speed > 9.0:
+				Sfx.play("boing", 1.0, -6.0)
+		_fall_speed = 0.0
 	_was_on_floor = is_on_floor()
 	# Face movement direction.
 	var flat := Vector3(velocity.x, 0, velocity.z)
@@ -173,6 +185,16 @@ func _animate(delta: float, spd: float) -> void:
 	tail.rotation.z = sin(Time.get_ticks_msec() * 0.004) * 0.35
 	tail.rotation.x = -0.2 + 0.3 * amt
 	head.rotation.x = lerp(head.rotation.x, 0.0, 5.0 * delta)
+
+## Squash-and-stretch the whole model, then spring back.
+func _squish(to: Vector3, dur: float) -> void:
+	if model == null or napping:
+		return
+	if _squash and _squash.is_valid():
+		_squash.kill()
+	model.scale = to
+	_squash = model.create_tween()
+	_squash.tween_property(model, "scale", Vector3.ONE, dur).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
 func try_grab() -> void:
 	var best: RigidBody3D = null
@@ -225,6 +247,8 @@ func meow() -> void:
 	_meow_cd = 0.6
 	Sfx.play("meow", randf_range(0.9, 1.15))
 	head.rotation.x = -0.35
+	_squish(Vector3(1.12, 0.9, 1.12), 0.3)
+	Fx.word(main.get_node("World"), head.global_position + Vector3(0, 0.55, 0), "MEOW!", Color(1.0, 0.6, 0.85), 0.8)
 	# Expanding sound ring.
 	var ring := MeshInstance3D.new()
 	var t := TorusMesh.new()

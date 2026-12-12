@@ -104,3 +104,7 @@ func hear_meow(pos: Vector3) -> void:
 	if _cluck_cd <= 0.0:
 		Sfx.play("cluck")
 		_cluck_cd = 0.4
+		for h in hens:
+			if h.global_position.distance_to(pos) < 4.0:
+				Fx.word(get_parent(), h.global_position + Vector3(0, 1.0, 0), "BAWK!", Color(1.0, 0.95, 0.75), 0.7)
+				break
