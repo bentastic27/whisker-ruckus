@@ -5,6 +5,7 @@ extends Node
 
 const Save := preload("res://scripts/save.gd")
 const Photo := preload("res://scripts/photo.gd")
+const Controls := preload("res://scripts/controls.gd")
 
 var main: Node
 var shots_dir := ""
@@ -86,6 +87,11 @@ func _run() -> void:
 		main.hud.open_settings()
 		await _wait(0.7)
 		await _shot("01d_settings")
+		main.hud.open_controls()
+		await _wait(0.7)
+		await _shot("01d2_buttons")
+		main.hud.close_settings()
+		await _wait(0.7)
 		main.hud.close_settings()
 		await _wait(0.7)
 		main.hud.toggle_pause()
@@ -213,6 +219,14 @@ func _report(label: String) -> void:
 
 func _autotest() -> void:
 	var cat: CharacterBody3D = main.cat
+	# Button remapping: bind meow to K, check, then put the defaults back.
+	var k := InputEventKey.new()
+	k.physical_keycode = KEY_K
+	Controls.bind("meow", k)
+	var remapped := InputMap.action_has_event("meow", k) and Controls.key_label("meow") == "K"
+	var bound: int = Save.get_setting("bind_meow_key", -1)
+	Controls.reset()
+	print("[autotest] remap ok=", remapped, " saved=", bound == KEY_K, " reset=", Controls.key_label("meow"), " help=", Controls.help_text().contains("Meow: Q / Y"))
 	# Photo mode: freezes the game, saves a PNG, then hands the camera back.
 	main.photo.enter()
 	var frozen := get_tree().paused
@@ -232,6 +246,7 @@ func _autotest() -> void:
 	Input.action_release("move_fwd")
 	print("[autotest] cam yaw after running forward-right=", snappedf(main.cam.yaw, 0.01), " (expect below 0)")
 	main.cam.yaw = 0.0
+	main.cam._manual_t = 0.0  # stop the smart camera steering the next straight walk
 	await _wait(0.5)
 	# 1. Cans: walk into the tower.
 	cat.global_position = main.cans[0].get_meta("home_pos") + Vector3(0, 0, 2.0)

@@ -74,6 +74,10 @@ func _draw() -> void:
 		"drum": _drum(c, u)
 		"box": _box(c, u)
 		"house": _house(c, u)
+		"pad": _pad(c, u)
+		"act_jump": _act_jump(c, u)
+		"act_grab": _act_grab(c, u)
+		"act_meow": _act_meow(c, u)
 		"milk": _milk(c, u)
 		"vase": _vase(c, u)
 		"sofa": _sofa(c, u)
@@ -506,3 +510,43 @@ func _mouse(c: Vector2, u: float) -> void:
 	draw_polyline(PackedVector2Array([c + Vector2(26, 8) * u, c + Vector2(34, 0) * u, c + Vector2(38, 10) * u]), Color(1.0, 0.65, 0.75), 2.5 * u, true)
 	draw_line(c + Vector2(4, -8) * u, c + Vector2(4, -18) * u, Color(1.0, 0.8, 0.3), 3 * u)
 	draw_rect(Rect2(c + Vector2(-4, -24) * u, Vector2(16, 6) * u), Color(1.0, 0.8, 0.3))
+
+func _pad(c: Vector2, u: float) -> void:
+	# A chunky gamepad.
+	var col := Color(0.45, 0.5, 0.85)
+	draw_circle(c + Vector2(-20, 4) * u, 16 * u, col)
+	draw_circle(c + Vector2(20, 4) * u, 16 * u, col)
+	draw_rect(Rect2(c + Vector2(-22, -12) * u, Vector2(44, 26) * u), col)
+	draw_rect(Rect2(c + Vector2(-27, -1) * u, Vector2(14, 5) * u), Color(1, 1, 1))
+	draw_rect(Rect2(c + Vector2(-22.5, -6) * u, Vector2(5, 15) * u), Color(1, 1, 1))
+	var bc := [Color(0.4, 0.85, 0.4), Color(1.0, 0.35, 0.35), Color(0.35, 0.6, 1.0), Color(1.0, 0.85, 0.3)]
+	var bp := [Vector2(20, 8), Vector2(27, 1), Vector2(13, 1), Vector2(20, -6)]
+	for i in 4:
+		draw_circle(c + bp[i] * u, 3.8 * u, bc[i])
+
+func _cat_head(p: Vector2, u: float, col := Color(1.0, 0.65, 0.25)) -> void:
+	draw_colored_polygon(PackedVector2Array([p + Vector2(-14, -4) * u, p + Vector2(-12, -20) * u, p + Vector2(-3, -10) * u]), col)
+	draw_colored_polygon(PackedVector2Array([p + Vector2(14, -4) * u, p + Vector2(12, -20) * u, p + Vector2(3, -10) * u]), col)
+	draw_circle(p, 14 * u, col)
+	draw_circle(p + Vector2(-5, -2) * u, 2.2 * u, Color(0.1, 0.1, 0.15))
+	draw_circle(p + Vector2(5, -2) * u, 2.2 * u, Color(0.1, 0.1, 0.15))
+
+func _act_jump(c: Vector2, u: float) -> void:
+	_cat_head(c + Vector2(-8, 10) * u, u)
+	draw_line(c + Vector2(20, 26) * u, c + Vector2(20, -22) * u, Color(0.35, 0.7, 0.35), 6 * u)
+	draw_colored_polygon(PackedVector2Array([c + Vector2(10, -16) * u, c + Vector2(20, -32) * u, c + Vector2(30, -16) * u]), Color(0.35, 0.7, 0.35))
+
+func _act_grab(c: Vector2, u: float) -> void:
+	_cat_head(c + Vector2(-10, -2) * u, u)
+	# A fish held in the mouth.
+	var body := PackedVector2Array()
+	for i in 16:
+		var a := TAU * i / 16.0
+		body.append(c + Vector2(cos(a) * 14 + 14, sin(a) * 7 + 12) * u)
+	draw_colored_polygon(body, Color(0.45, 0.65, 0.85))
+	draw_colored_polygon(PackedVector2Array([c + Vector2(26, 12) * u, c + Vector2(36, 4) * u, c + Vector2(36, 20) * u]), Color(0.35, 0.55, 0.78))
+
+func _act_meow(c: Vector2, u: float) -> void:
+	_cat_head(c + Vector2(-12, 10) * u, u)
+	for k in 3:
+		draw_arc(c + Vector2(4, 8) * u, (10 + k * 8) * u, -0.9, 0.3, 8, Color(0.55, 0.4, 0.85), 3 * u, true)

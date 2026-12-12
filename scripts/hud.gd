@@ -3,6 +3,7 @@ extends CanvasLayer
 
 const Icon := preload("res://scripts/icon.gd")
 const Save := preload("res://scripts/save.gd")
+const Controls := preload("res://scripts/controls.gd")
 
 var main: Node
 var icons := {}
@@ -11,6 +12,10 @@ var start_panel: Control
 var area_panel: Control
 var pause_panel: Control
 var settings_panel: Control
+var _controls_open := false
+var _listen_action := ""
+var _listen_pad := false
+var _listen_chip: Button
 var win_panel: Control
 var help: Label
 var notepad_panel: Control
@@ -96,7 +101,7 @@ func build(tasks: Array) -> void:
 	top.visible = false
 	top.name = "Top"
 	help = Label.new()
-	help.text = "Notepad: Tab / Back    Move: WASD / arrows / stick    Jump: Space / A    Grab: E / X    Meow: Q / Y    Camera: Z C / right stick / right-drag    Photo: F    Pause: Esc"
+	help.text = Controls.help_text()
 	help.add_theme_font_size_override("font_size", 16)
 	help.add_theme_color_override("font_outline_color", Color(0.1, 0.05, 0.15))
 	help.add_theme_constant_override("outline_size", 6)
@@ -553,7 +558,108 @@ func open_settings() -> void:
 func close_settings() -> void:
 	var sp := settings_panel
 	settings_panel = null
+	if _controls_open:
+		_controls_open = false
+		_listen_action = ""
+		help.text = Controls.help_text()
+		_turn_page(sp, _build_settings)
+		return
 	_turn_page(sp, toggle_pause)
+
+func open_controls() -> void:
+	var sp := settings_panel
+	_turn_page(sp, _build_controls)
+
+## Buttons page: one row per action (picture, keyboard key, gamepad button). Click a chip,
+## then press the new key or button. The restart button puts everything back.
+func _build_controls() -> void:
+	_controls_open = true
+	settings_panel = _overlay()
+	var v := _center_box(settings_panel)
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 30)
+	grid.add_theme_constant_override("v_separation", 10)
+	var gc := CenterContainer.new()
+	gc.add_child(grid)
+	v.add_child(gc)
+	var icons_for := {"jump": "act_jump", "grab": "act_grab", "meow": "act_meow", "photo": "camera", "notepad": "notepad"}
+	var first: Button = null
+	for a in Controls.ACTIONS:
+		var ic := Icon.new(icons_for[a])
+		ic.custom_minimum_size = Vector2(70, 70)
+		grid.add_child(ic)
+		for pad in [false, true]:
+			var chip := _chip(Controls.pad_label(a) if pad else Controls.key_label(a), pad)
+			var act: String = a
+			var is_pad: bool = pad
+			chip.pressed.connect(func(): _start_listen(act, is_pad, chip))
+			grid.add_child(chip)
+			if first == null:
+				first = chip
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 40)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_child(row)
+	var reset := _icon_button("restart", 90)
+	reset.tooltip_text = "Put the buttons back how they were"
+	reset.pressed.connect(func():
+		Controls.reset()
+		Sfx.play("pop", 0.8)
+		var sp := settings_panel
+		settings_panel = null
+		sp.queue_free()
+		_build_controls())
+	row.add_child(reset)
+	var back := _icon_button("play", 90)
+	back.tooltip_text = "Back"
+	back.pressed.connect(close_settings)
+	row.add_child(back)
+	first.call_deferred("grab_focus")
+
+func _chip(text: String, pad: bool) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(220, 62)
+	b.add_theme_font_size_override("font_size", 26)
+	for st in ["normal", "hover", "pressed", "focus"]:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.85, 0.92, 1.0) if pad else Color(1.0, 0.9, 0.75)
+		if st == "hover" or st == "focus":
+			sb.bg_color = sb.bg_color.lightened(0.3)
+		sb.set_corner_radius_all(18)
+		sb.set_border_width_all(4 if st == "focus" else 3)
+		sb.border_color = Color(1, 0.8, 0.2) if st == "focus" else Color(0.35, 0.3, 0.45)
+		b.add_theme_stylebox_override(st, sb)
+	b.add_theme_color_override("font_color", Color(0.25, 0.2, 0.35))
+	b.add_theme_color_override("font_hover_color", Color(0.25, 0.2, 0.35))
+	b.add_theme_color_override("font_focus_color", Color(0.25, 0.2, 0.35))
+	b.mouse_entered.connect(b.grab_focus)
+	return b
+
+func _start_listen(action: String, pad: bool, chip: Button) -> void:
+	_listen_action = action
+	_listen_pad = pad
+	_listen_chip = chip
+	chip.text = "press a button..." if pad else "press a key..."
+	Sfx.play("pop", 1.3)
+
+func _input(e: InputEvent) -> void:
+	if _listen_action == "" or not e.is_pressed() or e.is_echo():
+		return
+	var ok := (e is InputEventJoypadButton) if _listen_pad else (e is InputEventKey)
+	if e is InputEventKey and e.physical_keycode == KEY_ESCAPE:
+		ok = false  # Esc cancels, and stays the pause key
+	elif not ok:
+		return
+	get_viewport().set_input_as_handled()
+	if ok:
+		Controls.bind(_listen_action, e)
+		Sfx.play("ding", 1.2, -6.0)
+	var a := _listen_action
+	_listen_action = ""
+	if is_instance_valid(_listen_chip):
+		_listen_chip.text = Controls.pad_label(a) if _listen_pad else Controls.key_label(a)
 
 func _build_settings() -> void:
 	settings_panel = _overlay()
@@ -616,6 +722,10 @@ func _build_settings() -> void:
 		main.apply_settings()
 		tilt_mark.call())
 	qrow.add_child(tilt)
+	var pad := _icon_button("pad", 110)
+	pad.tooltip_text = "Buttons"
+	pad.pressed.connect(open_controls)
+	qrow.add_child(pad)
 	tilt_mark.call()
 	mark.call()
 	var back := _icon_button("play", 100)

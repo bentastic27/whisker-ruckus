@@ -22,6 +22,7 @@ var _ui: Control
 var _frame_art: Control
 var _flash: ColorRect
 var _busy := false
+var _help: Label
 
 func setup(m: Node) -> void:
 	main = m
@@ -59,7 +60,7 @@ func setup(m: Node) -> void:
 	frame_b.pressed.connect(next_frame)
 	row.add_child(frame_b)
 	var help := Label.new()
-	help.text = "Fly: WASD / stick    Look: right stick / right-drag    Up/Down: Space / Q    Snap: E / X    Frame: Tab    Back: Esc"
+	_help = help
 	help.add_theme_font_size_override("font_size", 18)
 	help.add_theme_color_override("font_outline_color", Color(0.2, 0.1, 0.3))
 	help.add_theme_constant_override("outline_size", 6)
@@ -89,6 +90,9 @@ func enter() -> void:
 	yaw = e.y
 	cam.current = true
 	main.hud.visible = false
+	var C := preload("res://scripts/controls.gd")
+	var first := func(a: String) -> String: return C.key_label(a).split(" / ")[0]
+	_help.text = "Fly: WASD / stick    Look: right stick / right-drag    Up/Down: %s / %s    Snap: %s / %s    Frame: %s    Back: Esc" % [first.call("jump"), first.call("meow"), first.call("grab"), C.pad_label("grab").split(" / ")[0], first.call("notepad")]
 	_layer.visible = true
 	_ui.visible = true
 	Sfx.play("page", 1.2, -6.0)

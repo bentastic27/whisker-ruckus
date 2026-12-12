@@ -83,13 +83,14 @@ Run the autotest (see README) before pushing; it must end with `won=true`.
 - **Day and night cycle**: a gentle seven-minute day in every area. Morning, bright noon and a golden afternoon, then a soft blue evening (never fully dark) where lamp bulbs glow and crickets take over from the birds' chirps.
 - **Photo mode**: F, right-stick click or the camera button on the pause book. The world freezes and a free camera flies around the cat (kept near it and above the ground). Pick a paw, star or heart frame, then snap: a shutter click, a flash, and an instant-photo pops up. PNGs are saved to Pictures/Whisker Ruckus (or the game's own folder if Pictures isn't there).
 - **The house** (fourth area): a cosy doll's-house living room and kitchen in warm indoor tones. Seven new picture tasks: sneak the milk (the cook in a chef's hat wants it back), knock the vase off the side table, scratch the sofa, topple the toy block tower, play the rainbow piano mat, catch the wind-up mouse, then nap on the window seat. It is now open on the "Where to?" page and on the treasures shelf.
+- **Button remapping**: a gamepad button on the settings page opens a Buttons page. Each action (jump, grab, meow, photo, notepad) has its picture, a keyboard chip and a gamepad chip. Click a chip and press the new key or button; Esc cancels and the restart button puts the defaults back. Choices are saved, and the help lines follow them.
+- **Mac builds**: every build now has an Apple Silicon macOS export (ad-hoc signed, not notarized).
 
 ## Next
 Work roughly top to bottom; one item (or a coherent slice of a big one) per nightly run.
 
-1. **Controller remapping + laptop performance check**: icon-based button remapping on the
-   settings page; check frame rate on the Windows laptop and merge static decor into fewer
-   meshes if slow (the fast graphics switch already exists).
+1. **Laptop performance check** (needs Ben's Windows laptop): check frame rate and merge
+   static decor into fewer meshes if slow (the fast graphics switch already exists).
 2. **LAN multiplayer** (Ben's request: one cat per computer, Ubuntu desktop + Windows
     laptop on the same home network, not split-screen). Godot high-level multiplayer
     (ENet): host/join from an icon menu, LAN auto-discovery via UDP broadcast so the kids

@@ -60,6 +60,7 @@ var won := false
 
 func _ready() -> void:
 	_setup_input()
+	preload("res://scripts/controls.gd").apply_saved()
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	world = Node3D.new()
 	world.name = "World"
@@ -346,7 +347,7 @@ func _process(_delta: float) -> void:
 		for c in cans:
 			if c.global_position.distance_to(c.get_meta("home_pos")) > 0.3:
 				moved += 1
-		if moved >= 4:
+		if moved >= 3:  # a glancing run still counts
 			Sfx.play("clatter")
 			Fx.word(world, cans[0].get_meta("home_pos") + Vector3(0, 1.6, 0), "CRASH!", Color(1.0, 0.45, 0.25))
 			complete("cans")
