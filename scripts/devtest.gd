@@ -46,6 +46,15 @@ func _run() -> void:
 	if autotest:
 		# Pretend an earlier session already scattered the pigeons, then resume it.
 		Save.set_done("town", ["birds"])
+	if shots_dir != "":
+		Save.add_trophy("town:cans")
+		Save.add_trophy("garden:pumpkin")
+		main.hud.pick_cat(0)
+		await _wait(0.4)
+		main.hud._turn_page(main.hud.area_panel, func(): main.hud._show_treasures(0))
+		await _wait(0.8)
+		await _shot("00c_treasures")
+		main.hud.area_panel.queue_free()
 	main.hud.pick_cat(0)
 	await _wait(0.4)
 	await _shot("00b_areas")

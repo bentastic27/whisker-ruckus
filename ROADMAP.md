@@ -60,6 +60,10 @@ Run the autotest (see README) before pushing; it must end with `won=true`.
   into the leaf pile, knock over the gnome, then nap by the hay barrow. `scripts/garden.gd`.
   Pause and win pages gained a storybook button back to the title. Restart now restarts
   the current area. Garden autotest: `-- --area=garden --autotest` ends `garden won=true`.
+- Treasures page (2026-12-12): a cat-bed button on the "Where to?" page opens "My
+  treasures": the cat bed, a gold star per finished round (all places), and a shelf per
+  place with a trophy icon for every task ever done (faint until won). Trophies persist
+  in user://save.cfg [trophies].
 
 ## Next
 Work roughly top to bottom; one item (or a coherent slice of a big one) per nightly run.
@@ -69,23 +73,21 @@ Work roughly top to bottom; one item (or a coherent slice of a big one) per nigh
    meshes if slow (the fast graphics switch already exists).
 2. **More areas**: the market (warm oranges) and the house interior (cosy indoor
     tones), each with its own picture task list, built like `scripts/garden.gd`.
-3. **Cozy home base**: a cat bed corner that fills up with little trophies from
-    finished pranks (a can, a fish bone, a feather...), persists via the save file.
-4. **LAN multiplayer** (Ben's request: one cat per computer, Ubuntu desktop + Windows
+3. **LAN multiplayer** (Ben's request: one cat per computer, Ubuntu desktop + Windows
     laptop on the same home network, not split-screen). Godot high-level multiplayer
     (ENet): host/join from an icon menu, LAN auto-discovery via UDP broadcast so the kids
     don't type IP addresses, each player picks a cat colour, shared task list, synced
     NPCs/props (host authoritative). Needs a Windows firewall allow on first run;
     document it in the README.
-5. **Character animation**: tail swish, ear twitch, stretch and loaf idle poses;
+4. **Character animation**: tail swish, ear twitch, stretch and loaf idle poses;
     grumpy/huffy townsfolk reactions (non-violent).
-6. **Collectibles and dress-up**: hats, bows and collars unlocked by finishing tasks,
+5. **Collectibles and dress-up**: hats, bows and collars unlocked by finishing tasks,
     shown on the cat (and synced in multiplayer).
-7. **Smart camera**: avoid walls/trees, frame what the cat is doing (e.g. pull back
+6. **Smart camera**: avoid walls/trees, frame what the cat is doing (e.g. pull back
     when carrying, look toward the target).
-8. **Day and night cycle** with ambient sounds (birds by day, crickets at night) and
+7. **Day and night cycle** with ambient sounds (birds by day, crickets at night) and
     seasonal decorations.
-9. **Photo mode**: freeze, free camera, snap and save PNGs to the user's Pictures folder.
+8. **Photo mode**: freeze, free camera, snap and save PNGs to the user's Pictures folder.
 - Ongoing: tune fish seller sight range/speed and camera from the kids' play.
 
 ## Ideas

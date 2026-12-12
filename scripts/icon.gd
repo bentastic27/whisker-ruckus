@@ -50,6 +50,7 @@ func _draw() -> void:
 		"fast": _fast(c, u)
 		"tilt": _tilt(c, u)
 		"home": _home(c, u)
+		"bed": _bed(c, u)
 		"garden": _garden(c, u)
 		"sock": _sock(c, u)
 		"hose": _hose(c, u)
@@ -296,3 +297,13 @@ func _gnome(c: Vector2, u: float) -> void:
 	draw_colored_polygon(PackedVector2Array([c + Vector2(-10, 0) * u, c + Vector2(10, 0) * u, c + Vector2(0, 18) * u]), Color.WHITE)
 	draw_colored_polygon(PackedVector2Array([c + Vector2(-12, -8) * u, c + Vector2(12, -8) * u, c + Vector2(2, -36) * u]), Color(0.95, 0.25, 0.3))
 	draw_circle(c + Vector2(0, -2) * u, 3 * u, Color(1.0, 0.6, 0.55))
+
+func _bed(c: Vector2, u: float) -> void:
+	# A round cat bed with a cushion and a curled-up tail.
+	draw_circle(c + Vector2(0, 10) * u, 32 * u, Color(0.55, 0.45, 0.85))
+	draw_circle(c + Vector2(0, 10) * u, 23 * u, Color(0.8, 0.72, 1.0))
+	draw_arc(c + Vector2(0, 8) * u, 12 * u, PI * 0.9, PI * 2.2, 16, Color(0.95, 0.6, 0.25), 8 * u, true)
+	draw_circle(c + Vector2(-9, 0) * u, 8 * u, Color(0.95, 0.6, 0.25))
+	for s in [-1, 1]:
+		draw_colored_polygon(PackedVector2Array([c + Vector2(-9 + s * 6, -4) * u, c + Vector2(-9 + s * 8, -14) * u, c + Vector2(-9 + s * 1, -7) * u]), Color(0.95, 0.6, 0.25))
+	draw_string(ThemeDB.fallback_font, c + Vector2(12, -18) * u, "z", HORIZONTAL_ALIGNMENT_LEFT, -1, int(20 * u), Color(0.3, 0.3, 0.6))

@@ -255,8 +255,9 @@ func show_start(colors: Array) -> void:
 
 ## Second start screen: where to play. Each area card shows a dot per task
 ## (green when done in the saved round) and a gold star for every finished round.
-func pick_cat(idx: int) -> void:
-	Sfx.play("meow")
+func pick_cat(idx: int, quiet := false) -> void:
+	if not quiet:
+		Sfx.play("meow")
 	if start_panel and is_instance_valid(start_panel):
 		start_panel.queue_free()
 	start_panel = null
@@ -298,7 +299,72 @@ func pick_cat(idx: int) -> void:
 				Save.clear_progress(a)
 				_go_area(idx, a, false))
 			col.add_child(fresh)
+	# The cat's cosy corner, where trophies from finished pranks collect.
+	var bed := _icon_button("bed", 96)
+	bed.tooltip_text = "My treasures"
+	bed.pressed.connect(func(): _turn_page(area_panel, func(): _show_treasures(idx)))
+	var bc := CenterContainer.new()
+	bc.add_child(bed)
+	v.add_child(bc)
 	first_btn.call_deferred("grab_focus")
+
+## Treasures page: a cat bed surrounded by a little trophy for every task ever done,
+## one shelf per place. Not-yet-won trophies show as faint outlines to look forward to.
+func _show_treasures(idx: int) -> void:
+	area_panel = _overlay()
+	var v := _center_box(area_panel)
+	_title(v, "My treasures", 60)
+	var got: Array = Save.get_trophies()
+	var top := HBoxContainer.new()
+	top.alignment = BoxContainer.ALIGNMENT_CENTER
+	top.add_theme_constant_override("separation", 30)
+	v.add_child(top)
+	var bed := Icon.new("bed")
+	bed.custom_minimum_size = Vector2(130, 130)
+	top.add_child(bed)
+	var stars := Control.new()
+	var total := 0
+	for a in AREA_TASKS:
+		total += Save.get_wins(a)
+	stars.custom_minimum_size = Vector2(200, 130)
+	stars.draw.connect(func():
+		var shown := mini(total, 10)
+		for i in shown:
+			_star(stars, Vector2(20 + (i % 5) * 40, 40 + (i / 5) * 46), 17)
+		if total == 0:
+			stars.draw_arc(Vector2(100, 60), 22, 0, TAU, 24, Color(0.75, 0.7, 0.65), 3, true))
+	top.add_child(stars)
+	for a in AREA_TASKS:
+		var shelf := HBoxContainer.new()
+		shelf.add_theme_constant_override("separation", 10)
+		shelf.alignment = BoxContainer.ALIGNMENT_CENTER
+		v.add_child(shelf)
+		var ai := Icon.new(a)
+		ai.custom_minimum_size = Vector2(70, 70)
+		shelf.add_child(ai)
+		var sep := VSeparator.new()
+		shelf.add_child(sep)
+		for t in AREA_TASKS[a]:
+			var ic := Icon.new(t)
+			ic.custom_minimum_size = Vector2(62, 62)
+			var have: bool = got.has(a + ":" + t)
+			if have:
+				ic.highlight = true
+			else:
+				ic.modulate = Color(1, 1, 1, 0.22)
+			var line: String = LINES[t]
+			ic.mouse_filter = Control.MOUSE_FILTER_STOP
+			ic.gui_input.connect(func(e):
+				if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+					speak(line))
+			shelf.add_child(ic)
+	var back := _icon_button("play", 96)
+	back.tooltip_text = "Back"
+	back.pressed.connect(func(): _turn_page(area_panel, func(): pick_cat(idx, true)))
+	var cc := CenterContainer.new()
+	cc.add_child(back)
+	v.add_child(cc)
+	back.call_deferred("grab_focus")
 
 ## The town is already built behind the title page; other places rebuild the world.
 func _go_area(idx: int, a: String, resume: bool) -> void:

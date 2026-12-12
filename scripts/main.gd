@@ -281,6 +281,7 @@ func complete(id: String) -> void:
 	Fx.confetti(world, cat.global_position + Vector3(0, 0.8, 0))
 	paws.task_done()
 	hud.mark_done(id)
+	Save.add_trophy(area + ":" + id)
 	if id == "nap":
 		Save.add_win(area)
 	else:
@@ -302,6 +303,7 @@ func resume(ids: Array) -> void:
 			markers[id].queue_free()
 		hud.done_ids[id] = true
 		hud.icons[id].set_done(true)
+		Save.add_trophy(area + ":" + id)
 	if done.size() == TASKS.size() - 1:
 		_reveal_nap_spot()
 
