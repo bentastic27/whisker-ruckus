@@ -1,0 +1,71 @@
+# Whisker Ruckus
+
+An original, non-violent 3D cat mischief game for kids, made with Godot 4.8.
+You are a cat in a sunny town square. Work through the picture list at the top of the
+screen, then find the sunny cushion for a nap. Everything (models, sounds, music) is
+generated in code, so there are no asset files and no text a young reader needs.
+
+## Mischief list (v1)
+
+| Icon | Task |
+| --- | --- |
+| Can tower | Knock over the tin cans by the fruit stall |
+| Fish | Sneak a fish from the fish cart into your basket (pink flag). Don't let the fish seller see you! |
+| Birds | Scatter the pigeons (run at them or meow) |
+| Bell | Ring the bicycle bell (stand by the bike, press Grab) |
+| Flowerpot | Hop up the crates and push the flowerpot off the shelf |
+| Palette | Startle the painter (meow close by, or ring the bell) |
+| Moon | After everything else: nap on the sunny cushion |
+
+Yellow gems float over anything still to do.
+
+## Controls
+
+| Action | Keyboard | Gamepad |
+| --- | --- | --- |
+| Move | WASD or arrow keys | Left stick / D-pad |
+| Jump | Space | A |
+| Grab / drop / bat at | E, Shift or Enter | X or B |
+| Meow | Q or M | Y |
+| Turn camera | Z / C, or hold right mouse and drag, wheel to zoom | Right stick |
+| Pause (resume / restart / quit) | Esc or P | Start |
+| Fullscreen | F11 | |
+
+## Running the prebuilt game
+
+**Ubuntu / Linux (x86_64):** unzip `WhiskerRuckus-linux-x86_64.zip`, then
+```
+chmod +x WhiskerRuckus.x86_64
+./WhiskerRuckus.x86_64
+```
+Needs a GPU driver with OpenGL 3.3 (any normal desktop install has this).
+
+**Windows:** unzip `WhiskerRuckus-windows.zip` and double-click `WhiskerRuckus.exe`.
+The exe isn't code-signed, so SmartScreen may warn: click "More info" then "Run anyway".
+
+## Building from source
+
+1. Install Godot 4.8 (standard build, not .NET) and its export templates
+   (Editor > Manage Export Templates > Download).
+2. Open this folder in Godot and press F5 to play, or export:
+```
+godot --headless --path . --export-release "Linux" builds/linux/WhiskerRuckus.x86_64
+godot --headless --path . --export-release "Windows" builds/windows/WhiskerRuckus.exe
+```
+
+## Developer checks
+
+```
+# scripted playthrough of every task; prints [autotest] lines and should end with won=true
+xvfb-run -a godot --path . --rendering-driver opengl3 -- --autotest
+# screenshots from several viewpoints
+xvfb-run -a godot --path . --rendering-driver opengl3 -- --shots=/tmp/shots
+```
+
+## Code map
+
+- `scripts/main.gd` builds the town square, props and tasks
+- `scripts/cat.gd` player cat; `scripts/npc.gd` townspeople; `scripts/pigeons.gd` the flock
+- `scripts/hud.gd` + `scripts/icon.gd` picture-only UI drawn in code
+- `scripts/sfx.gd` synthesized sounds and music loop
+- `scripts/build.gd` low-poly mesh helpers; `scripts/devtest.gd` autotest/screenshots

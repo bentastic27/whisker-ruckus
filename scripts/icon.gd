@@ -1,0 +1,132 @@
+extends Control
+## Draws simple picture icons in code (no image files, no reading needed).
+
+var kind := "fish"
+var done := false
+var highlight := false
+var tint := Color.WHITE  # used by the "cat" swatch icon
+var tint2 := Color.WHITE
+
+func _init(k := "fish") -> void:
+	kind = k
+	custom_minimum_size = Vector2(84, 84)
+	pivot_offset = Vector2(42, 42)
+
+func set_done(v: bool) -> void:
+	done = v
+	queue_redraw()
+
+func _ready() -> void:
+	resized.connect(func(): pivot_offset = size / 2.0)
+
+func _draw() -> void:
+	var s: float = min(size.x, size.y)
+	var c := size / 2.0
+	var u := s / 100.0
+	var bg := Color(1, 1, 1, 0.9) if not done else Color(0.75, 0.95, 0.7, 0.95)
+	if highlight:
+		draw_circle(c, 50 * u, Color(1, 0.85, 0.2))
+	draw_circle(c, 46 * u, bg)
+	draw_arc(c, 46 * u, 0, TAU, 40, Color(0.3, 0.25, 0.4), 3 * u, true)
+	match kind:
+		"cans": _cans(c, u)
+		"fish": _fish(c, u)
+		"birds": _birds(c, u)
+		"bell": _bell(c, u)
+		"pot": _pot(c, u)
+		"paint": _paint(c, u)
+		"nap": _nap(c, u)
+		"play": _play(c, u)
+		"restart": _restart(c, u)
+		"quit": _quit(c, u)
+		"cat": _cat(c, u)
+	if done:
+		var pts := PackedVector2Array([c + Vector2(4, 22) * u, c + Vector2(16, 34) * u, c + Vector2(40, 8) * u])
+		draw_polyline(pts, Color(0.1, 0.55, 0.15), 9 * u, true)
+
+func _cans(c: Vector2, u: float) -> void:
+	var col := [Color(0.85, 0.2, 0.2), Color(0.2, 0.5, 0.85), Color(0.95, 0.75, 0.15)]
+	var rows := [[-24, 8, 3], [-14, -12, 2], [-4, -32, 1]]
+	var k := 0
+	for r in rows:
+		for i in r[2]:
+			var p := c + Vector2(r[0] + i * 20 - 6, r[1]) * u
+			draw_rect(Rect2(p, Vector2(16, 20) * u), col[k % 3])
+			draw_rect(Rect2(p + Vector2(0, 6) * u, Vector2(16, 6) * u), Color(1, 1, 1, 0.8))
+			k += 1
+
+func _fish(c: Vector2, u: float) -> void:
+	var body := PackedVector2Array()
+	for i in 24:
+		var a := TAU * i / 24.0
+		body.append(c + Vector2(cos(a) * 26 - 6, sin(a) * 14) * u)
+	draw_colored_polygon(body, Color(0.45, 0.65, 0.85))
+	draw_colored_polygon(PackedVector2Array([c + Vector2(16, 0) * u, c + Vector2(34, -14) * u, c + Vector2(34, 14) * u]), Color(0.35, 0.55, 0.78))
+	draw_circle(c + Vector2(-20, -3) * u, 3.5 * u, Color(0.1, 0.1, 0.1))
+
+func _bird(p: Vector2, u: float) -> void:
+	draw_polyline(PackedVector2Array([p + Vector2(-14, 0) * u, p + Vector2(-6, -8) * u, p, p + Vector2(6, -8) * u, p + Vector2(14, 0) * u]), Color(0.35, 0.35, 0.45), 4 * u, true)
+
+func _birds(c: Vector2, u: float) -> void:
+	_bird(c + Vector2(-14, -10) * u, u)
+	_bird(c + Vector2(14, -18) * u, u)
+	_bird(c + Vector2(4, 12) * u, u)
+
+func _bell(c: Vector2, u: float) -> void:
+	var pts := PackedVector2Array([c + Vector2(-22, 16) * u, c + Vector2(-16, -10) * u, c + Vector2(-8, -20) * u, c + Vector2(8, -20) * u, c + Vector2(16, -10) * u, c + Vector2(22, 16) * u])
+	draw_colored_polygon(pts, Color(0.95, 0.78, 0.2))
+	draw_circle(c + Vector2(0, 20) * u, 6 * u, Color(0.8, 0.6, 0.1))
+	draw_arc(c + Vector2(28, -6) * u, 8 * u, -1.0, 1.0, 8, Color(0.3, 0.3, 0.4), 3 * u)
+	draw_arc(c + Vector2(-28, -6) * u, 8 * u, PI - 1.0, PI + 1.0, 8, Color(0.3, 0.3, 0.4), 3 * u)
+
+func _pot(c: Vector2, u: float) -> void:
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-18, 0) * u, c + Vector2(18, 0) * u, c + Vector2(12, 30) * u, c + Vector2(-12, 30) * u]), Color(0.8, 0.45, 0.25))
+	draw_line(c + Vector2(0, 0) * u, c + Vector2(0, -16) * u, Color(0.2, 0.6, 0.2), 4 * u)
+	for a in 5:
+		var ang := TAU * a / 5.0
+		draw_circle(c + Vector2(0, -24) * u + Vector2(cos(ang), sin(ang)) * 8 * u, 6 * u, Color(0.95, 0.35, 0.55))
+	draw_circle(c + Vector2(0, -24) * u, 5 * u, Color(1, 0.85, 0.2))
+	# down arrow
+	draw_line(c + Vector2(30, -20) * u, c + Vector2(30, 20) * u, Color(0.3, 0.3, 0.4), 4 * u)
+	draw_colored_polygon(PackedVector2Array([c + Vector2(22, 14) * u, c + Vector2(38, 14) * u, c + Vector2(30, 26) * u]), Color(0.3, 0.3, 0.4))
+
+func _paint(c: Vector2, u: float) -> void:
+	var pal := PackedVector2Array()
+	for i in 24:
+		var a := TAU * i / 24.0
+		pal.append(c + Vector2(cos(a) * 30, sin(a) * 24) * u)
+	draw_colored_polygon(pal, Color(0.85, 0.7, 0.5))
+	draw_circle(c + Vector2(12, 8) * u, 6 * u, Color(1, 1, 1, 0.9))
+	var cols := [Color(0.9, 0.2, 0.2), Color(0.2, 0.5, 0.9), Color(0.95, 0.8, 0.1), Color(0.2, 0.7, 0.3)]
+	for i in 4:
+		draw_circle(c + Vector2(-16 + i * 10, -10 + (i % 2) * 6) * u, 5.5 * u, cols[i])
+	draw_string(ThemeDB.fallback_font, c + Vector2(22, -14) * u, "!", HORIZONTAL_ALIGNMENT_LEFT, -1, int(30 * u), Color(0.9, 0.2, 0.2))
+
+func _nap(c: Vector2, u: float) -> void:
+	draw_circle(c + Vector2(-6, 2) * u, 24 * u, Color(0.98, 0.85, 0.3))
+	draw_circle(c + Vector2(4, -6) * u, 20 * u, Color(1, 1, 1, 0.9) if not done else Color(0.75, 0.95, 0.7, 0.95))
+	var f := ThemeDB.fallback_font
+	draw_string(f, c + Vector2(10, -8) * u, "z", HORIZONTAL_ALIGNMENT_LEFT, -1, int(22 * u), Color(0.3, 0.3, 0.6))
+	draw_string(f, c + Vector2(20, -20) * u, "z", HORIZONTAL_ALIGNMENT_LEFT, -1, int(28 * u), Color(0.3, 0.3, 0.6))
+
+func _play(c: Vector2, u: float) -> void:
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-14, -24) * u, c + Vector2(26, 0) * u, c + Vector2(-14, 24) * u]), Color(0.2, 0.7, 0.3))
+
+func _restart(c: Vector2, u: float) -> void:
+	draw_arc(c, 22 * u, 0.6, TAU - 0.3, 24, Color(0.2, 0.5, 0.9), 7 * u, true)
+	var tip := c + Vector2(cos(0.6), sin(0.6)) * 22 * u
+	draw_colored_polygon(PackedVector2Array([tip + Vector2(-12, -2) * u, tip + Vector2(8, -6) * u, tip + Vector2(2, 14) * u]), Color(0.2, 0.5, 0.9))
+
+func _quit(c: Vector2, u: float) -> void:
+	draw_line(c + Vector2(-18, -18) * u, c + Vector2(18, 18) * u, Color(0.85, 0.25, 0.25), 8 * u)
+	draw_line(c + Vector2(18, -18) * u, c + Vector2(-18, 18) * u, Color(0.85, 0.25, 0.25), 8 * u)
+
+func _cat(c: Vector2, u: float) -> void:
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-28, -6) * u, c + Vector2(-22, -36) * u, c + Vector2(-6, -18) * u]), tint)
+	draw_colored_polygon(PackedVector2Array([c + Vector2(28, -6) * u, c + Vector2(22, -36) * u, c + Vector2(6, -18) * u]), tint)
+	draw_circle(c + Vector2(0, 4) * u, 28 * u, tint)
+	draw_circle(c + Vector2(0, 14) * u, 13 * u, tint2)
+	var eye := Color(0.1, 0.1, 0.1) if tint.get_luminance() > 0.25 else Color(0.95, 0.85, 0.2)
+	draw_circle(c + Vector2(-11, 0) * u, 4.5 * u, eye)
+	draw_circle(c + Vector2(11, 0) * u, 4.5 * u, eye)
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-4, 8) * u, c + Vector2(4, 8) * u, c + Vector2(0, 13) * u]), Color(0.95, 0.5, 0.6))

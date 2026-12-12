@@ -1,0 +1,159 @@
+extends Node
+## Tiny synthesizer: every sound and the music loop are generated in code at startup,
+## so the game ships with no audio files.
+
+const RATE := 22050
+var _streams := {}
+var _players: Array[AudioStreamPlayer] = []
+var music: AudioStreamPlayer
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_streams["meow"] = _make(_meow, 0.45)
+	_streams["bonk"] = _make(_bonk, 0.18)
+	_streams["clatter"] = _make(_clatter, 0.5)
+	_streams["splash"] = _make(_splash, 0.6)
+	_streams["ding"] = _make(_ding, 0.9)
+	_streams["flap"] = _make(_flap, 0.6)
+	_streams["chime"] = _make(_chime, 0.8)
+	_streams["hey"] = _make(_hey, 0.35)
+	_streams["pop"] = _make(_pop, 0.12)
+	_streams["jump"] = _make(_jump, 0.15)
+	_streams["win"] = _make(_win, 2.2)
+	_streams["purr"] = _make(_purr, 1.2)
+	for i in 8:
+		var p := AudioStreamPlayer.new()
+		add_child(p)
+		_players.append(p)
+	music = AudioStreamPlayer.new()
+	music.stream = _make_music()
+	music.volume_db = -14.0
+	add_child(music)
+
+func play(name: String, pitch: float = 1.0, vol_db: float = 0.0) -> void:
+	if not _streams.has(name):
+		return
+	for p in _players:
+		if not p.playing:
+			p.stream = _streams[name]
+			p.pitch_scale = pitch * randf_range(0.95, 1.05)
+			p.volume_db = vol_db
+			p.play()
+			return
+
+func start_music() -> void:
+	if not music.playing:
+		music.play()
+
+func _make(fn: Callable, dur: float) -> AudioStreamWAV:
+	var n := int(dur * RATE)
+	var data := PackedByteArray()
+	data.resize(n * 2)
+	for i in n:
+		var t := float(i) / RATE
+		var v: float = clamp(fn.call(t, dur), -1.0, 1.0)
+		data.encode_s16(i * 2, int(v * 32000.0))
+	var s := AudioStreamWAV.new()
+	s.format = AudioStreamWAV.FORMAT_16_BITS
+	s.mix_rate = RATE
+	s.data = data
+	return s
+
+func _env(t: float, dur: float, a: float = 0.01) -> float:
+	return min(t / a, 1.0) * pow(max(0.0, 1.0 - t / dur), 1.5)
+
+func _meow(t: float, d: float) -> float:
+	var f := 520.0 + 320.0 * sin(PI * t / d) - 150.0 * t
+	var ph := TAU * f * t
+	var formant := 0.6 * sin(ph) + 0.3 * sin(2.0 * ph) + 0.15 * sin(3.0 * ph)
+	return formant * _env(t, d, 0.05) * 0.6
+
+func _bonk(t: float, d: float) -> float:
+	return sin(TAU * (180.0 - 300.0 * t) * t) * _env(t, d, 0.002) * 0.9
+
+func _clatter(t: float, d: float) -> float:
+	var v := 0.0
+	for k in 4:
+		var tt := t - k * 0.09
+		if tt > 0.0:
+			v += sin(TAU * (900.0 + k * 230.0) * tt) * exp(-tt * 28.0) * 0.5
+	return v + randf_range(-1, 1) * exp(-t * 10.0) * 0.15
+
+func _splash(t: float, d: float) -> float:
+	return randf_range(-1, 1) * _env(t, d, 0.01) * (0.5 + 0.3 * sin(TAU * 13.0 * t)) * 0.6
+
+func _ding(t: float, d: float) -> float:
+	return (sin(TAU * 1800.0 * t) + 0.5 * sin(TAU * 2700.0 * t)) * exp(-t * 5.0) * 0.4
+
+func _flap(t: float, d: float) -> float:
+	var flutter := 0.5 + 0.5 * sin(TAU * 18.0 * t)
+	return randf_range(-1, 1) * flutter * _env(t, d, 0.02) * 0.5
+
+func _chime(t: float, d: float) -> float:
+	var notes := [784.0, 988.0, 1175.0, 1568.0]
+	var v := 0.0
+	for k in notes.size():
+		var tt := t - k * 0.09
+		if tt > 0.0:
+			v += sin(TAU * notes[k] * tt) * exp(-tt * 6.0) * 0.25
+	return v
+
+func _hey(t: float, d: float) -> float:
+	var f := 260.0 + 120.0 * sin(PI * t / d)
+	var ph := TAU * f * t
+	return (0.5 * sin(ph) + 0.35 * sin(2.0 * ph) + 0.2 * sin(4.0 * ph)) * _env(t, d, 0.02) * 0.6
+
+func _pop(t: float, d: float) -> float:
+	return sin(TAU * (400.0 + 2000.0 * t) * t) * _env(t, d, 0.003) * 0.6
+
+func _jump(t: float, d: float) -> float:
+	return sin(TAU * (300.0 + 1500.0 * t) * t) * _env(t, d, 0.005) * 0.35
+
+func _win(t: float, d: float) -> float:
+	var notes := [523.0, 659.0, 784.0, 1047.0, 784.0, 1047.0]
+	var v := 0.0
+	for k in notes.size():
+		var tt := t - k * 0.16
+		if tt > 0.0:
+			v += (sin(TAU * notes[k] * tt) + 0.3 * sin(TAU * notes[k] * 2.0 * tt)) * exp(-tt * 3.0) * 0.25
+	return v
+
+func _purr(t: float, d: float) -> float:
+	var am := 0.5 + 0.5 * sin(TAU * 25.0 * t)
+	return (randf_range(-1, 1) * 0.4 + sin(TAU * 60.0 * t)) * am * _env(t, d, 0.2) * 0.35
+
+## A short, original, bouncy loop: plucked melody over a bass line.
+func _make_music() -> AudioStreamWAV:
+	var bpm := 112.0
+	var beat := 60.0 / bpm
+	# C major pentatonic melody, in eighth notes; 0 = rest. 32 steps = 4 bars.
+	var mel := [72, 0, 76, 79, 76, 0, 74, 72, 69, 0, 72, 74, 76, 0, 0, 0,
+		74, 0, 76, 74, 72, 0, 69, 67, 69, 72, 74, 0, 72, 0, 0, 0]
+	var bass := [48, 48, 45, 45, 41, 41, 43, 43]
+	var steps := mel.size()
+	var step_len := beat / 2.0
+	var dur := steps * step_len
+	var n := int(dur * RATE)
+	var data := PackedByteArray()
+	data.resize(n * 2)
+	for i in n:
+		var t := float(i) / RATE
+		var step := int(t / step_len)
+		var st := t - step * step_len
+		var v := 0.0
+		var m: int = mel[step % steps]
+		if m > 0:
+			var f := 440.0 * pow(2.0, (m - 69) / 12.0)
+			v += (sin(TAU * f * st) + 0.3 * sin(TAU * 2.0 * f * st)) * exp(-st * 7.0) * 0.3
+		var bi := int(t / (beat * 2.0)) % bass.size()
+		var bt := fmod(t, beat)
+		var bf := 440.0 * pow(2.0, (bass[bi] - 69) / 12.0)
+		v += sin(TAU * bf * bt) * exp(-bt * 3.0) * 0.3
+		data.encode_s16(i * 2, int(clamp(v, -1.0, 1.0) * 30000.0))
+	var s := AudioStreamWAV.new()
+	s.format = AudioStreamWAV.FORMAT_16_BITS
+	s.mix_rate = RATE
+	s.data = data
+	s.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	s.loop_end = n
+	return s

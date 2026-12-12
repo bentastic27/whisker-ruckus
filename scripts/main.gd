@@ -1,0 +1,690 @@
+extends Node3D
+## Builds the town square, spawns everyone, and keeps track of the mischief list.
+
+const CatScript := preload("res://scripts/cat.gd")
+const NpcScript := preload("res://scripts/npc.gd")
+const CamScript := preload("res://scripts/cam.gd")
+const PigeonScript := preload("res://scripts/pigeons.gd")
+const HudScript := preload("res://scripts/hud.gd")
+
+## Task ids in display order. "nap" unlocks once the rest are done.
+const TASKS := ["cans", "fish", "birds", "bell", "pot", "paint", "nap"]
+
+const CAT_COLORS := [
+	[Color(0.95, 0.6, 0.25), Color(1.0, 0.95, 0.88)],   # orange
+	[Color(0.55, 0.57, 0.62), Color(0.92, 0.92, 0.95)], # grey
+	[Color(0.13, 0.13, 0.15), Color(0.95, 0.95, 0.95)], # black and white
+	[Color(0.93, 0.88, 0.8), Color(0.98, 0.98, 0.98)],  # cream
+]
+
+var world: Node3D
+var cat: CharacterBody3D
+var cam: Node3D
+var hud: CanvasLayer
+var fish_seller: CharacterBody3D
+var painter: CharacterBody3D
+var pigeons: Node3D
+var done := {}
+var markers := {}
+var cans: Array[RigidBody3D] = []
+var pot: RigidBody3D
+var canvas_node: Node3D
+var nap_spot: Node3D
+var playing := false
+var won := false
+
+func _ready() -> void:
+	_setup_input()
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	world = Node3D.new()
+	world.name = "World"
+	world.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(world)
+	_environment()
+	_ground_and_walls()
+	_buildings()
+	_fountain(Vector3(0, 0, 0))
+	_fish_cart(Vector3(-7, 0, -5))
+	_grocer(Vector3(7, 0, -6))
+	_ledge_and_pot(Vector3(6.5, 0, -13.6))
+	_bike(Vector3(-5.5, 0, 9.5))
+	_painter_spot(Vector3(-9, 0, 3))
+	_basket(Vector3(7, 0, 9))
+	_nap_spot(Vector3(-1.5, 0, 11.5))
+	_decor()
+	_ball(Vector3(3, 0.5, 5))
+
+	pigeons = PigeonScript.new()
+	world.add_child(pigeons)
+	pigeons.position = Vector3(-3.5, 0, 6)
+	pigeons.setup(6, [Vector3(-3.5, 0, 6), Vector3(4, 0, 3.5), Vector3(-4, 0, -6), Vector3(9, 0, 1)] as Array[Vector3])
+	pigeons.scattered.connect(func(): complete("birds"))
+	markers["birds"] = _marker(pigeons, Vector3(0, 1.4, 0))
+
+	cat = CatScript.new()
+	cat.main = self
+	world.add_child(cat)
+	cat.global_position = Vector3(2, 0.2, 8)
+	cat.meowed.connect(_on_meow)
+	cat.dropped.connect(_on_cat_dropped)
+	pigeons.cat = cat
+	for n in [fish_seller, painter]:
+		n.cat = cat
+
+	cam = CamScript.new()
+	cam.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(cam)
+	cam.target = cat
+	cat.cam = cam
+	cam.global_position = cat.global_position
+	cam.yaw = 0.0
+
+	hud = HudScript.new()
+	hud.main = self
+	add_child(hud)
+	hud.build(TASKS)
+	hud.show_start(CAT_COLORS)
+
+	var dev := preload("res://scripts/devtest.gd").new()
+	dev.main = self
+	add_child(dev)
+
+func _setup_input() -> void:
+	if InputMap.has_action("meow"):
+		return  # already set up (scene was restarted)
+	var keys := {
+		"move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT],
+		"move_fwd": [KEY_W, KEY_UP], "move_back": [KEY_S, KEY_DOWN],
+		"jump": [KEY_SPACE], "grab": [KEY_E, KEY_SHIFT, KEY_ENTER], "meow": [KEY_Q, KEY_M],
+		"cam_left": [KEY_Z], "cam_right": [KEY_C], "cam_up": [], "cam_down": [],
+		"pause": [KEY_ESCAPE, KEY_P], "fullscreen": [KEY_F11],
+	}
+	var buttons := {
+		"jump": [JOY_BUTTON_A], "grab": [JOY_BUTTON_X, JOY_BUTTON_B], "meow": [JOY_BUTTON_Y],
+		"pause": [JOY_BUTTON_START],
+		"move_left": [JOY_BUTTON_DPAD_LEFT], "move_right": [JOY_BUTTON_DPAD_RIGHT],
+		"move_fwd": [JOY_BUTTON_DPAD_UP], "move_back": [JOY_BUTTON_DPAD_DOWN],
+	}
+	var axes := {
+		"move_left": [JOY_AXIS_LEFT_X, -1.0], "move_right": [JOY_AXIS_LEFT_X, 1.0],
+		"move_fwd": [JOY_AXIS_LEFT_Y, -1.0], "move_back": [JOY_AXIS_LEFT_Y, 1.0],
+		"cam_left": [JOY_AXIS_RIGHT_X, -1.0], "cam_right": [JOY_AXIS_RIGHT_X, 1.0],
+		"cam_up": [JOY_AXIS_RIGHT_Y, -1.0], "cam_down": [JOY_AXIS_RIGHT_Y, 1.0],
+	}
+	for a in keys:
+		if not InputMap.has_action(a):
+			InputMap.add_action(a, 0.2)
+		for k in keys[a]:
+			var e := InputEventKey.new()
+			e.physical_keycode = k
+			InputMap.action_add_event(a, e)
+	for a in buttons:
+		for bt in buttons[a]:
+			var e := InputEventJoypadButton.new()
+			e.button_index = bt
+			InputMap.action_add_event(a, e)
+	for a in axes:
+		var e := InputEventJoypadMotion.new()
+		e.axis = axes[a][0]
+		e.axis_value = axes[a][1]
+		InputMap.action_add_event(a, e)
+
+func _unhandled_input(e: InputEvent) -> void:
+	if e.is_action_pressed("fullscreen"):
+		var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
+	elif e.is_action_pressed("pause") and playing and not won:
+		hud.toggle_pause()
+
+func start_game(color_idx: int) -> void:
+	var c: Array = CAT_COLORS[color_idx]
+	cat.set_colors(c[0], c[1])
+	cat.controls_enabled = true
+	playing = true
+	Sfx.start_music()
+	Sfx.play("meow")
+
+func restart() -> void:
+	get_tree().paused = false
+	get_tree().reload_current_scene()
+
+# ---------------------------------------------------------------- tasks
+
+func complete(id: String) -> void:
+	if done.has(id) or not playing:
+		return
+	if id == "nap" and done.size() < TASKS.size() - 1:
+		return
+	done[id] = true
+	if markers.has(id) and is_instance_valid(markers[id]):
+		markers[id].queue_free()
+	Sfx.play("chime")
+	hud.mark_done(id)
+	if id == "nap":
+		won = true
+		get_tree().create_timer(2.5).timeout.connect(func(): hud.show_win())
+		Sfx.play("win")
+	elif done.size() == TASKS.size() - 1:
+		_reveal_nap_spot()
+
+func _process(_delta: float) -> void:
+	if not playing:
+		return
+	if not done.has("cans"):
+		var moved := 0
+		for c in cans:
+			if c.global_position.distance_to(c.get_meta("home_pos")) > 0.3:
+				moved += 1
+		if moved >= 4:
+			Sfx.play("clatter")
+			complete("cans")
+			_startle_near(cans[0].global_position, 9.0)
+	if not done.has("pot") and pot and pot.global_position.y < 0.6:
+		Sfx.play("bonk", 0.7)
+		complete("pot")
+		_startle_near(pot.global_position, 9.0)
+
+func _on_meow(pos: Vector3) -> void:
+	pigeons.hear_meow(pos)
+	for n in [fish_seller, painter]:
+		var d: float = n.global_position.distance_to(pos)
+		if n == painter and d < 2.6:
+			_startle_painter(pos)
+		elif d < 4.0:
+			n.charmed()
+
+func _startle_near(pos: Vector3, radius: float) -> void:
+	for n in [fish_seller, painter]:
+		if n.global_position.distance_to(pos) < radius:
+			if n == painter:
+				_startle_painter(pos)
+			else:
+				n.startle(pos)
+
+func _startle_painter(from: Vector3) -> void:
+	painter.startle(from)
+	# The brush slips: a fresh blob of paint lands on the canvas.
+	var cols := [Color(0.9, 0.2, 0.25), Color(0.2, 0.45, 0.95), Color(0.98, 0.8, 0.1), Color(0.2, 0.75, 0.35), Color(0.7, 0.3, 0.85)]
+	var blob := B.sphere(canvas_node, randf_range(0.06, 0.12), cols[randi() % cols.size()], Vector3(randf_range(-0.35, 0.35), randf_range(-0.25, 0.3), -0.03), Vector3(1, 1, 0.15))
+	blob.scale = Vector3.ZERO
+	blob.create_tween().tween_property(blob, "scale", Vector3(1.4, 1.0, 0.15), 0.15)
+	complete("paint")
+
+func _on_cat_dropped(_item: Node3D) -> void:
+	pass
+
+# ---------------------------------------------------------------- world helpers
+
+func _marker(parent: Node3D, offset: Vector3) -> Node3D:
+	var m := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.16
+	sm.height = 0.42
+	sm.radial_segments = 4
+	sm.rings = 2
+	m.mesh = sm
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(1.0, 0.85, 0.2)
+	mat.emission_enabled = true
+	mat.emission = Color(1.0, 0.75, 0.1)
+	mat.emission_energy_multiplier = 1.5
+	m.material_override = mat
+	m.position = offset
+	parent.add_child(m)
+	m.set_script(preload("res://scripts/spin.gd"))
+	return m
+
+func _prop(pos: Vector3, mass: float) -> RigidBody3D:
+	var rb := RigidBody3D.new()
+	rb.mass = mass
+	rb.collision_layer = 2
+	rb.collision_mask = 7
+	rb.continuous_cd = true
+	var pm := PhysicsMaterial.new()
+	pm.friction = 0.8
+	pm.bounce = 0.1
+	rb.physics_material_override = pm
+	world.add_child(rb)
+	rb.global_position = pos
+	rb.set_meta("home_pos", pos)
+	return rb
+
+func _environment() -> void:
+	var env := Environment.new()
+	var sky := Sky.new()
+	var sm := ProceduralSkyMaterial.new()
+	sm.sky_top_color = Color(0.35, 0.6, 0.95)
+	sm.sky_horizon_color = Color(0.75, 0.88, 1.0)
+	sm.ground_horizon_color = Color(0.75, 0.88, 1.0)
+	sm.ground_bottom_color = Color(0.5, 0.6, 0.5)
+	sky.sky_material = sm
+	env.background_mode = Environment.BG_SKY
+	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.75, 0.8, 0.95)
+	env.ambient_light_energy = 0.4
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_exposure = 0.85
+	var we := WorldEnvironment.new()
+	we.environment = env
+	add_child(we)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-55, -35, 0)
+	sun.light_energy = 0.6
+	sun.light_color = Color(1.0, 0.96, 0.88)
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 45.0
+	add_child(sun)
+
+func _ground_and_walls() -> void:
+	B.solid_box(world, Vector3(60, 1, 60), Color(0.66, 0.6, 0.53), Vector3(0, -0.5, 0))
+	# Cobble pattern: a few slightly different tiles for texture.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for i in 140:
+		var p := Vector3(rng.randf_range(-13, 13), 0.005, rng.randf_range(-12.5, 14))
+		if p.length() < 2.6:
+			continue
+		var shade := rng.randf_range(-0.06, 0.04)
+		B.box(world, Vector3(rng.randf_range(0.5, 1.0), 0.01, rng.randf_range(0.5, 1.0)), Color(0.66 + shade, 0.6 + shade, 0.53 + shade), p, Vector3(0, rng.randf_range(0, 90), 0))
+	# Grass outside the square.
+	B.box(world, Vector3(60, 0.02, 12), Color(0.45, 0.72, 0.35), Vector3(0, 0.01, 21))
+	# Invisible boundary walls.
+	for w in [[Vector3(30, 6, 1), Vector3(0, 3, 15.5)], [Vector3(30, 6, 1), Vector3(0, 3, -15)], [Vector3(1, 6, 32), Vector3(-14.5, 3, 0)], [Vector3(1, 6, 32), Vector3(14.5, 3, 0)]]:
+		var sb := StaticBody3D.new()
+		sb.collision_layer = 1
+		world.add_child(sb)
+		B.add_box_shape(sb, w[0], w[1])
+	# Low hedge along the open south side.
+	for x in range(-13, 14, 2):
+		B.sphere(world, 0.75, Color(0.3, 0.6, 0.3), Vector3(x, 0.5, 15.0), Vector3(1.3, 0.9, 1.0))
+
+func _house(pos: Vector3, size: Vector3, wall: Color, roof: Color, yaw: float) -> Node3D:
+	var sb := StaticBody3D.new()
+	sb.position = pos
+	sb.rotation_degrees.y = yaw
+	world.add_child(sb)
+	B.box(sb, size, wall, Vector3(0, size.y / 2, 0))
+	B.add_box_shape(sb, size, Vector3(0, size.y / 2, 0))
+	B.prism(sb, Vector3(size.x + 0.4, 1.8, size.z + 0.4), roof, Vector3(0, size.y + 0.9, 0))
+	var front := size.z / 2 + 0.02
+	B.box(sb, Vector3(1.0, 2.0, 0.08), wall.darkened(0.45), Vector3(0, 1.0, front))
+	B.sphere(sb, 0.05, Color(0.95, 0.8, 0.3), Vector3(0.35, 1.0, front + 0.05))
+	for wx in [-size.x / 2 + 1.1, size.x / 2 - 1.1]:
+		B.box(sb, Vector3(1.0, 1.0, 0.06), Color(1, 1, 1), Vector3(wx, 1.6, front))
+		B.box(sb, Vector3(0.85, 0.85, 0.08), Color(0.55, 0.75, 0.95), Vector3(wx, 1.6, front))
+		B.box(sb, Vector3(1.0, 1.0, 0.06), Color(1, 1, 1), Vector3(wx, size.y - 1.0, front))
+		B.box(sb, Vector3(0.85, 0.85, 0.08), Color(0.55, 0.75, 0.95), Vector3(wx, size.y - 1.0, front))
+	B.box(sb, Vector3(1.0, 1.0, 0.06), Color(1, 1, 1), Vector3(0, size.y - 1.0, front))
+	B.box(sb, Vector3(0.85, 0.85, 0.08), Color(0.55, 0.75, 0.95), Vector3(0, size.y - 1.0, front))
+	return sb
+
+func _buildings() -> void:
+	var walls := [Color(0.98, 0.85, 0.7), Color(0.75, 0.88, 0.95), Color(0.98, 0.78, 0.8), Color(0.85, 0.95, 0.78), Color(1.0, 0.93, 0.65)]
+	var roofs := [Color(0.8, 0.35, 0.3), Color(0.35, 0.45, 0.7), Color(0.55, 0.35, 0.55), Color(0.3, 0.55, 0.45)]
+	var i := 0
+	# North row (faces the square, i.e. +Z).
+	for x in [-10.5, -5.5, 3.5, 9.5]:
+		_house(Vector3(x, 0, -16), Vector3(4.6, 4.2 + (i % 2) * 1.0, 4.0), walls[i % walls.size()], roofs[i % roofs.size()], 0)
+		i += 1
+	# West row faces +X, east row faces -X.
+	for z in [-8.5, -2.5, 4.5, 10.5]:
+		_house(Vector3(-17, 0, z), Vector3(4.6, 4.0 + (i % 2) * 1.2, 4.0), walls[i % walls.size()], roofs[i % roofs.size()], 90)
+		i += 1
+		_house(Vector3(17, 0, z), Vector3(4.6, 4.2 + ((i + 1) % 2) * 1.0, 4.0), walls[i % walls.size()], roofs[i % roofs.size()], -90)
+		i += 1
+	# A little archway between north houses.
+	B.solid_box(world, Vector3(0.6, 3.5, 0.6), Color(0.85, 0.8, 0.75), Vector3(-2.2, 1.75, -14.2))
+	B.solid_box(world, Vector3(0.6, 3.5, 0.6), Color(0.85, 0.8, 0.75), Vector3(0.6, 1.75, -14.2))
+	B.box(world, Vector3(3.4, 0.5, 0.7), Color(0.85, 0.8, 0.75), Vector3(-0.8, 3.6, -14.2))
+
+func _fountain(c: Vector3) -> void:
+	var stone := Color(0.78, 0.78, 0.82)
+	var sb := StaticBody3D.new()
+	sb.position = c
+	world.add_child(sb)
+	var n := 16
+	for i in n:
+		var a := TAU * i / n
+		var p := Vector3(cos(a) * 2.3, 0.3, sin(a) * 2.3)
+		B.box(sb, Vector3(0.4, 0.6, 0.95), stone, p, Vector3(0, -rad_to_deg(a), 0))
+		var cs := B.add_box_shape(sb, Vector3(0.4, 0.6, 0.95), p)
+		cs.rotation.y = -a
+	B.cyl(sb, 2.15, 2.15, 0.1, stone.darkened(0.1), Vector3(0, 0.05, 0), Vector3.ZERO, 24)
+	B.add_cyl_shape(sb, 2.15, 0.1, Vector3(0, 0.05, 0))
+	var water := B.cyl(sb, 2.12, 2.12, 0.04, Color(0.35, 0.65, 0.95), Vector3(0, 0.42, 0), Vector3.ZERO, 24)
+	var wm := StandardMaterial3D.new()
+	wm.albedo_color = Color(0.4, 0.7, 1.0, 0.7)
+	wm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	wm.roughness = 0.1
+	water.material_override = wm
+	B.cyl(sb, 0.3, 0.4, 1.6, stone, Vector3(0, 0.8, 0))
+	B.add_cyl_shape(sb, 0.38, 1.6, Vector3(0, 0.8, 0))
+	B.cyl(sb, 0.9, 0.5, 0.3, stone, Vector3(0, 1.65, 0))
+	B.sphere(sb, 0.2, stone, Vector3(0, 1.95, 0))
+	var drops := CPUParticles3D.new()
+	drops.position = Vector3(0, 2.0, 0)
+	drops.amount = 40
+	drops.lifetime = 0.9
+	drops.direction = Vector3.UP
+	drops.spread = 40.0
+	drops.initial_velocity_min = 1.5
+	drops.initial_velocity_max = 2.5
+	drops.gravity = Vector3(0, -9.8, 0)
+	var dm := SphereMesh.new()
+	dm.radius = 0.04
+	dm.height = 0.08
+	dm.radial_segments = 6
+	dm.rings = 3
+	drops.mesh = dm
+	drops.material_override = wm
+	sb.add_child(drops)
+	# Splash detection.
+	var area := Area3D.new()
+	area.collision_mask = 6
+	area.position = c + Vector3(0, 0.3, 0)
+	world.add_child(area)
+	B.add_cyl_shape(area, 2.1, 0.4, Vector3.ZERO)
+	area.body_entered.connect(func(b): Sfx.play("splash", 1.0 if b is CharacterBody3D else 1.3))
+
+func _awning(parent: Node3D, width: float, depth: float, h: float, c1: Color, c2: Color) -> void:
+	var stripes := 6
+	for i in stripes:
+		var w := width / stripes
+		B.box(parent, Vector3(w, 0.06, depth), c1 if i % 2 == 0 else c2, Vector3(-width / 2 + w * (i + 0.5), h, 0), Vector3(12, 0, 0))
+	for x in [-width / 2 + 0.08, width / 2 - 0.08]:
+		B.cyl(parent, 0.04, 0.04, h, Color(0.5, 0.35, 0.25), Vector3(x, h / 2, -depth / 2 + 0.1))
+
+func _fish_cart(p: Vector3) -> void:
+	var sb := B.solid_box(world, Vector3(2.6, 0.85, 1.1), Color(0.4, 0.6, 0.85), p + Vector3(0, 0.425, 0))
+	B.box(sb, Vector3(2.5, 0.08, 1.0), Color(0.95, 0.97, 1.0), Vector3(0, 0.46, 0))
+	for wx in [-1.0, 1.0]:
+		B.cyl(sb, 0.3, 0.3, 0.1, Color(0.3, 0.25, 0.2), Vector3(wx, -0.2, 0.58), Vector3(90, 0, 0))
+	var aw := Node3D.new()
+	aw.position = p
+	world.add_child(aw)
+	_awning(aw, 2.8, 1.6, 2.3, Color(0.25, 0.5, 0.85), Color.WHITE)
+	fish_seller = NpcScript.new()
+	fish_seller.main = self
+	fish_seller.shirt = Color(0.3, 0.55, 0.8)
+	fish_seller.apron = Color(0.95, 0.95, 0.95)
+	fish_seller.hat = "cap"
+	fish_seller.hat_color = Color(0.2, 0.35, 0.65)
+	fish_seller.hair = Color(0.2, 0.15, 0.1)
+	fish_seller.skin = Color(0.78, 0.58, 0.42)
+	world.add_child(fish_seller)
+	fish_seller.global_position = p + Vector3(1.9, 0, -0.3)
+	fish_seller.rotation.y = PI - 0.5
+	fish_seller.setup()
+	var fish_cols := [Color(0.55, 0.7, 0.85), Color(0.95, 0.6, 0.45), Color(0.75, 0.75, 0.6)]
+	for i in 3:
+		var f := _prop(p + Vector3(-0.8 + i * 0.8, 0.98, 0.1), 0.3)
+		f.add_to_group("grabbable")
+		f.add_to_group("fish")
+		var fc: Color = fish_cols[i]
+		B.capsule(f, 0.09, 0.45, fc, Vector3.ZERO, Vector3(0, 0, 90))
+		B.prism(f, Vector3(0.18, 0.14, 0.05), fc.darkened(0.15), Vector3(0.28, 0, 0), Vector3(0, 0, 90))
+		B.sphere(f, 0.02, Color.BLACK, Vector3(-0.15, 0.03, 0.07))
+		B.sphere(f, 0.02, Color.BLACK, Vector3(-0.15, 0.03, -0.07))
+		B.add_box_shape(f, Vector3(0.55, 0.16, 0.16), Vector3.ZERO)
+		f.set_meta("hold_offset", Vector3(0, 0, -0.05))
+		f.set_meta("hold_rot", Vector3(0, 0, 0))
+		fish_seller.guarded.append(f)
+	markers["fish"] = _marker(sb, Vector3(0, 1.4, 0))
+
+func _grocer(p: Vector3) -> void:
+	var sb := B.solid_box(world, Vector3(2.6, 0.8, 1.0), Color(0.75, 0.55, 0.35), p + Vector3(0, 0.4, 0))
+	var fruit := [Color(0.9, 0.2, 0.2), Color(1.0, 0.6, 0.1), Color(0.95, 0.9, 0.2), Color(0.4, 0.75, 0.25)]
+	for i in 4:
+		var bx := Vector3(-0.95 + i * 0.63, 0.45, 0)
+		B.box(sb, Vector3(0.58, 0.12, 0.85), Color(0.6, 0.42, 0.28), bx)
+		for k in 6:
+			B.sphere(sb, 0.09, fruit[i], bx + Vector3(-0.15 + (k % 2) * 0.3, 0.1, -0.28 + (k / 2) * 0.28))
+	var aw := Node3D.new()
+	aw.position = p
+	world.add_child(aw)
+	_awning(aw, 2.8, 1.6, 2.3, Color(0.9, 0.35, 0.3), Color.WHITE)
+	# The tin can tower, stacked on the ground in front of the stall.
+	var base := p + Vector3(0, 0, 1.8)
+	var cols := [Color(0.85, 0.2, 0.2), Color(0.2, 0.5, 0.85), Color(0.95, 0.75, 0.15), Color(0.3, 0.7, 0.4)]
+	var r := 0.13
+	var h := 0.28
+	var k := 0
+	for row in 4:
+		var count := 4 - row
+		for i in count:
+			var pos := base + Vector3((i - (count - 1) / 2.0) * (r * 2.0 + 0.01), h / 2.0 + row * (h + 0.002), 0)
+			var c := _prop(pos, 0.15)
+			B.cyl(c, r, r, h, cols[k % cols.size()], Vector3.ZERO, Vector3.ZERO, 12)
+			B.cyl(c, r + 0.005, r + 0.005, h * 0.4, Color(1, 1, 1), Vector3.ZERO, Vector3.ZERO, 12)
+			B.add_cyl_shape(c, r, h, Vector3.ZERO)
+			c.sleeping = true
+			c.can_sleep = true
+			cans.append(c)
+			k += 1
+	markers["cans"] = _marker(world, base + Vector3(0, 1.7, 0))
+
+func _ledge_and_pot(wall: Vector3) -> void:
+	# Window box ledge sticking out of the north house, reached by hopping up crates.
+	var ledge_y := 1.55
+	var ledge := B.solid_box(world, Vector3(2.6, 0.2, 0.9), Color(0.6, 0.4, 0.3), Vector3(wall.x, ledge_y - 0.1, wall.z + 0.45))
+	B.box(ledge, Vector3(2.6, 0.06, 0.06), Color(0.95, 0.95, 0.95), Vector3(0, 0.12, 0.42))
+	for lx in [-1.2, 1.2]:
+		for lz in [-0.38, 0.38]:
+			B.box(ledge, Vector3(0.1, ledge_y, 0.1), Color(0.5, 0.33, 0.25), Vector3(lx, -ledge_y / 2.0, lz))
+	var crate_col := Color(0.72, 0.55, 0.32)
+	var c1 := B.solid_box(world, Vector3(0.9, 0.55, 0.9), crate_col, Vector3(wall.x + 2.3, 0.275, wall.z + 1.4))
+	var c2 := B.solid_box(world, Vector3(0.9, 1.05, 0.9), crate_col, Vector3(wall.x + 1.9, 0.525, wall.z + 0.5))
+	for c in [c1, c2]:
+		B.box(c, Vector3(0.92, 0.08, 0.92), crate_col.darkened(0.25), Vector3(0, 0.1, 0))
+	pot = _prop(Vector3(wall.x - 0.3, ledge_y + 0.22, wall.z + 0.5), 1.0)
+	pot.add_to_group("grabbable")
+	pot.set_meta("hold_offset", Vector3(0, -0.15, -0.1))
+	B.cyl(pot, 0.2, 0.15, 0.36, Color(0.82, 0.45, 0.28), Vector3.ZERO)
+	B.cyl(pot, 0.22, 0.22, 0.06, Color(0.75, 0.4, 0.25), Vector3(0, 0.17, 0))
+	B.cyl(pot, 0.02, 0.02, 0.3, Color(0.25, 0.6, 0.25), Vector3(0, 0.3, 0))
+	for a in 5:
+		var ang := TAU * a / 5.0
+		B.sphere(pot, 0.06, Color(0.95, 0.35, 0.55), Vector3(cos(ang) * 0.08, 0.46, sin(ang) * 0.08))
+	B.sphere(pot, 0.05, Color(1, 0.85, 0.2), Vector3(0, 0.47, 0))
+	B.add_cyl_shape(pot, 0.2, 0.36, Vector3.ZERO)
+	markers["pot"] = _marker(pot, Vector3(0, 0.95, 0))
+	# Some stay-put flower boxes for decoration.
+	for x in [0.5, 1.0]:
+		B.box(ledge, Vector3(0.4, 0.25, 0.3), Color(0.5, 0.35, 0.25), Vector3(x, 0.22, -0.1))
+		B.sphere(ledge, 0.15, Color(0.95, 0.85, 0.3), Vector3(x, 0.42, -0.1))
+
+func _bike(p: Vector3) -> void:
+	var sb := StaticBody3D.new()
+	sb.position = p
+	sb.rotation_degrees.y = 20
+	world.add_child(sb)
+	var frame := Color(0.2, 0.7, 0.65)
+	for z in [-0.55, 0.55]:
+		var wheel := B.cyl(sb, 0.38, 0.38, 0.06, Color(0.15, 0.15, 0.15), Vector3(0, 0.38, z), Vector3(0, 0, 90))
+		B.cyl(wheel, 0.3, 0.3, 0.07, Color(0.85, 0.85, 0.85), Vector3.ZERO)
+	B.box(sb, Vector3(0.06, 0.06, 1.0), frame, Vector3(0, 0.6, 0), Vector3(20, 0, 0))
+	B.box(sb, Vector3(0.06, 0.6, 0.06), frame, Vector3(0, 0.6, 0.3), Vector3(-15, 0, 0))
+	B.box(sb, Vector3(0.06, 0.6, 0.06), frame, Vector3(0, 0.65, -0.5), Vector3(15, 0, 0))
+	B.box(sb, Vector3(0.2, 0.06, 0.3), Color(0.3, 0.2, 0.15), Vector3(0, 0.95, 0.35))
+	B.box(sb, Vector3(0.6, 0.05, 0.05), Color(0.3, 0.3, 0.3), Vector3(0, 1.0, -0.62))
+	var bell := Node3D.new()
+	bell.position = Vector3(0.2, 1.08, -0.62)
+	sb.add_child(bell)
+	B.sphere(bell, 0.07, Color(0.95, 0.8, 0.2), Vector3.ZERO, Vector3(1, 0.7, 1))
+	B.add_box_shape(sb, Vector3(0.3, 1.0, 1.5), Vector3(0, 0.5, 0))
+	sb.add_to_group("pokeable")
+	sb.set_script(preload("res://scripts/pokeable.gd"))
+	sb.poked.connect(func():
+		Sfx.play("ding")
+		var tw := bell.create_tween()
+		tw.tween_property(bell, "rotation:z", 0.6, 0.06)
+		tw.tween_property(bell, "rotation:z", -0.6, 0.08)
+		tw.tween_property(bell, "rotation:z", 0.0, 0.06)
+		complete("bell")
+		_startle_near(p, 8.0))
+	markers["bell"] = _marker(sb, Vector3(0, 1.7, -0.5))
+
+func _painter_spot(p: Vector3) -> void:
+	painter = NpcScript.new()
+	painter.main = self
+	painter.shirt = Color(0.95, 0.9, 0.75)
+	painter.pants = Color(0.35, 0.3, 0.45)
+	painter.hat = "beret"
+	painter.hat_color = Color(0.75, 0.2, 0.3)
+	painter.hair = Color(0.8, 0.55, 0.25)
+	world.add_child(painter)
+	painter.global_position = p
+	painter.rotation.y = -PI / 2  # facing +X, toward the fountain
+	painter.setup()
+	# Easel in front of the painter.
+	var easel := StaticBody3D.new()
+	easel.position = p + Vector3(1.0, 0, 0)
+	easel.rotation.y = PI / 2  # canvas faces the painter
+	world.add_child(easel)
+	var wood := Color(0.6, 0.42, 0.25)
+	B.box(easel, Vector3(0.05, 1.7, 0.05), wood, Vector3(-0.35, 0.85, 0), Vector3(0, 0, 8))
+	B.box(easel, Vector3(0.05, 1.7, 0.05), wood, Vector3(0.35, 0.85, 0), Vector3(0, 0, -8))
+	B.box(easel, Vector3(0.05, 1.6, 0.05), wood, Vector3(0, 0.8, 0.35), Vector3(-15, 0, 0))
+	canvas_node = Node3D.new()
+	canvas_node.position = Vector3(0, 1.35, -0.05)
+	canvas_node.rotation_degrees.x = -8
+	easel.add_child(canvas_node)
+	B.box(canvas_node, Vector3(0.9, 0.7, 0.04), Color(0.98, 0.98, 0.96), Vector3(0, 0, 0.02))
+	B.box(canvas_node, Vector3(0.9, 0.25, 0.01), Color(0.6, 0.8, 0.98), Vector3(0, 0.22, -0.005))
+	B.sphere(canvas_node, 0.1, Color(0.6, 0.7, 0.8), Vector3(0.1, -0.05, -0.01), Vector3(2.5, 0.8, 0.1))
+	B.add_box_shape(easel, Vector3(0.9, 1.7, 0.5), Vector3(0, 0.85, 0.1))
+	markers["paint"] = _marker(painter, Vector3(0, 2.9, 0))
+
+func _basket(p: Vector3) -> void:
+	var sb := StaticBody3D.new()
+	sb.position = p
+	world.add_child(sb)
+	var weave := Color(0.78, 0.6, 0.35)
+	var n := 12
+	for i in n:
+		var a := TAU * i / n
+		var pos := Vector3(cos(a) * 0.75, 0.2, sin(a) * 0.75)
+		B.box(sb, Vector3(0.12, 0.4, 0.42), weave if i % 2 == 0 else weave.darkened(0.15), pos, Vector3(0, -rad_to_deg(a), 0))
+		var cs := B.add_box_shape(sb, Vector3(0.12, 0.4, 0.42), pos)
+		cs.rotation.y = -a
+	B.cyl(sb, 0.72, 0.72, 0.12, Color(0.9, 0.45, 0.5), Vector3(0, 0.06, 0), Vector3.ZERO, 20)
+	B.add_cyl_shape(sb, 0.72, 0.12, Vector3(0, 0.06, 0))
+	# Paw print on a little flag so kids know it's the cat's spot.
+	B.cyl(sb, 0.03, 0.03, 1.4, Color(0.5, 0.35, 0.25), Vector3(0.9, 0.7, 0))
+	var flag := B.box(sb, Vector3(0.04, 0.4, 0.55), Color(0.95, 0.4, 0.55), Vector3(0.9, 1.2, 0.28))
+	B.sphere(flag, 0.08, Color.WHITE, Vector3(0.03, -0.04, 0), Vector3(0.3, 1, 1))
+	for t in 3:
+		B.sphere(flag, 0.035, Color.WHITE, Vector3(0.03, 0.08, -0.08 + t * 0.08), Vector3(0.3, 1, 1))
+	var area := Area3D.new()
+	area.collision_mask = 2
+	area.position = p + Vector3(0, 0.4, 0)
+	world.add_child(area)
+	B.add_cyl_shape(area, 0.8, 0.8, Vector3.ZERO)
+	area.body_entered.connect(func(b):
+		if b.is_in_group("fish"):
+			b.set_meta("delivered", true)
+			complete("fish"))
+
+func _nap_spot(p: Vector3) -> void:
+	nap_spot = Node3D.new()
+	nap_spot.position = p
+	nap_spot.visible = false
+	world.add_child(nap_spot)
+	B.cyl(nap_spot, 0.8, 0.85, 0.15, Color(0.55, 0.45, 0.85), Vector3(0, 0.08, 0), Vector3.ZERO, 20)
+	B.cyl(nap_spot, 0.6, 0.6, 0.06, Color(0.75, 0.65, 0.95), Vector3(0, 0.17, 0), Vector3.ZERO, 20)
+	var beam := B.cyl(nap_spot, 1.0, 1.0, 10.0, Color.WHITE, Vector3(0, 5, 0), Vector3.ZERO, 20)
+	var bm := StandardMaterial3D.new()
+	bm.albedo_color = Color(1.0, 0.95, 0.6, 0.25)
+	bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	bm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	bm.cull_mode = BaseMaterial3D.CULL_DISABLED
+	beam.material_override = bm
+
+func _reveal_nap_spot() -> void:
+	nap_spot.visible = true
+	nap_spot.scale = Vector3(0.01, 0.01, 0.01)
+	nap_spot.create_tween().tween_property(nap_spot, "scale", Vector3.ONE, 0.6).set_trans(Tween.TRANS_BACK)
+	markers["nap"] = _marker(nap_spot, Vector3(0, 1.4, 0))
+	hud.unlock_nap()
+	var area := Area3D.new()
+	area.collision_mask = 4
+	nap_spot.add_child(area)
+	B.add_cyl_shape(area, 0.8, 1.0, Vector3(0, 0.5, 0))
+	area.body_entered.connect(func(b):
+		if b == cat and not won:
+			if cat.carrying:
+				cat.drop(false)
+			cat.global_position = nap_spot.global_position + Vector3(0, 0.25, 0)
+			cat.start_nap()
+			complete("nap"))
+
+func _tree(p: Vector3, s := 1.0) -> void:
+	var sb := StaticBody3D.new()
+	sb.position = p
+	world.add_child(sb)
+	B.cyl(sb, 0.15 * s, 0.22 * s, 2.0 * s, Color(0.5, 0.35, 0.22), Vector3(0, 1.0 * s, 0))
+	B.add_cyl_shape(sb, 0.22 * s, 2.0 * s, Vector3(0, 1.0 * s, 0))
+	var g := Color(0.35, 0.65, 0.3)
+	B.sphere(sb, 1.0 * s, g, Vector3(0, 2.5 * s, 0))
+	B.sphere(sb, 0.75 * s, g.lightened(0.1), Vector3(0.55 * s, 2.2 * s, 0.2 * s))
+	B.sphere(sb, 0.7 * s, g.darkened(0.1), Vector3(-0.5 * s, 2.3 * s, -0.2 * s))
+
+func _bench(p: Vector3, yaw: float) -> void:
+	var sb := StaticBody3D.new()
+	sb.position = p
+	sb.rotation_degrees.y = yaw
+	world.add_child(sb)
+	var wood := Color(0.65, 0.42, 0.25)
+	B.box(sb, Vector3(1.8, 0.08, 0.5), wood, Vector3(0, 0.45, 0))
+	B.box(sb, Vector3(1.8, 0.4, 0.06), wood, Vector3(0, 0.75, 0.24))
+	for x in [-0.8, 0.8]:
+		B.box(sb, Vector3(0.08, 0.45, 0.45), Color(0.25, 0.25, 0.28), Vector3(x, 0.22, 0))
+	B.add_box_shape(sb, Vector3(1.8, 0.5, 0.5), Vector3(0, 0.25, 0))
+
+func _lamp(p: Vector3) -> void:
+	var sb := StaticBody3D.new()
+	sb.position = p
+	world.add_child(sb)
+	B.cyl(sb, 0.06, 0.1, 3.0, Color(0.2, 0.25, 0.3), Vector3(0, 1.5, 0))
+	B.sphere(sb, 0.22, Color(1.0, 0.95, 0.75), Vector3(0, 3.1, 0))
+	B.add_cyl_shape(sb, 0.1, 3.0, Vector3(0, 1.5, 0))
+
+func _flowerbed(p: Vector3, w: float) -> void:
+	var sb := B.solid_box(world, Vector3(w, 0.3, 0.8), Color(0.55, 0.4, 0.3), p + Vector3(0, 0.15, 0))
+	B.box(sb, Vector3(w - 0.1, 0.05, 0.7), Color(0.35, 0.25, 0.18), Vector3(0, 0.16, 0))
+	var cols := [Color(0.95, 0.35, 0.5), Color(1, 0.85, 0.25), Color(0.6, 0.45, 0.95), Color(1, 1, 1)]
+	var n := int(w * 3)
+	for i in n:
+		var x := -w / 2 + 0.2 + i * (w - 0.4) / maxi(1, n - 1)
+		B.cyl(sb, 0.015, 0.015, 0.25, Color(0.25, 0.6, 0.25), Vector3(x, 0.3, (i % 2) * 0.3 - 0.15))
+		B.sphere(sb, 0.08, cols[i % cols.size()], Vector3(x, 0.45, (i % 2) * 0.3 - 0.15))
+
+func _decor() -> void:
+	for t in [Vector3(-11.5, 0, -11), Vector3(11.5, 0, -11.5), Vector3(-11.5, 0, 12.5), Vector3(11.5, 0, 12.5), Vector3(-11.8, 0, 0.5)]:
+		_tree(t, randf_range(0.9, 1.2))
+	_bench(Vector3(3.5, 0, 3.6), 180)
+	_bench(Vector3(-3.5, 0, -3.6), 0)
+	_bench(Vector3(1.5, 0, 12.8), 180)
+	for l in [Vector3(-4, 0, -9), Vector3(4, 0, -9), Vector3(-9, 0, 9), Vector3(10, 0, 6)]:
+		_lamp(l)
+	_flowerbed(Vector3(-6, 0, -12.6), 3.0)
+	_flowerbed(Vector3(11.8, 0, -12.6), 2.0)
+	_flowerbed(Vector3(12.8, 0, 0), 2.0)
+
+func _ball(p: Vector3) -> void:
+	var b := _prop(p, 0.25)
+	b.physics_material_override.bounce = 0.6
+	b.physics_material_override.friction = 0.4
+	var r := 0.35
+	B.sphere(b, r, Color(1, 1, 1), Vector3.ZERO)
+	var bands := [Color(0.95, 0.3, 0.3), Color(0.25, 0.55, 0.95), Color(1.0, 0.8, 0.2)]
+	for i in 3:
+		B.sphere(b, r * 1.01, bands[i], Vector3.ZERO, Vector3(1, 1, 0.35)).rotation.y = i * PI / 3.0
+	var sh := SphereShape3D.new()
+	sh.radius = r
+	var cs := CollisionShape3D.new()
+	cs.shape = sh
+	b.add_child(cs)
+	b.angular_damp = 0.5

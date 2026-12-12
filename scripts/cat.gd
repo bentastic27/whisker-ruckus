@@ -1,0 +1,257 @@
+extends CharacterBody3D
+## The player cat.
+
+signal meowed(pos: Vector3)
+signal grabbed(item: Node3D)
+signal dropped(item: Node3D)
+
+const SPEED := 5.2
+const ACCEL := 30.0
+const JUMP := 7.2
+const GRAVITY := 20.0
+const GRAB_RANGE := 1.4
+
+var main: Node
+var cam: Node3D
+var carrying: RigidBody3D = null
+var controls_enabled := false
+var napping := false
+
+var fur := Color(0.95, 0.6, 0.25)
+var fur2 := Color(1.0, 0.95, 0.88)
+var model: Node3D
+var legs: Array[Node3D] = []
+var tail: Node3D
+var head: Node3D
+var mouth: Node3D
+var _walk_t := 0.0
+var _meow_cd := 0.0
+var _was_on_floor := true
+var _knock := 0.0
+
+func _ready() -> void:
+	add_to_group("cat")
+	collision_layer = 4
+	collision_mask = 7
+	var cs := CollisionShape3D.new()
+	var shape := CapsuleShape3D.new()
+	shape.radius = 0.3
+	shape.height = 0.8
+	cs.shape = shape
+	cs.position.y = 0.4
+	add_child(cs)
+	floor_snap_length = 0.3
+	build_model()
+
+func set_colors(a: Color, b: Color) -> void:
+	fur = a
+	fur2 = b
+	if model:
+		model.queue_free()
+	legs.clear()
+	build_model()
+
+func build_model() -> void:
+	model = Node3D.new()
+	add_child(model)
+	var body := B.capsule(model, 0.22, 0.85, fur, Vector3(0, 0.42, 0.02), Vector3(90, 0, 0))
+	body.scale = Vector3(1.0, 1.0, 0.95)
+	B.sphere(model, 0.17, fur2, Vector3(0, 0.36, -0.22), Vector3(1, 0.9, 1.1))  # chest
+	head = Node3D.new()
+	head.position = Vector3(0, 0.66, -0.38)
+	model.add_child(head)
+	B.sphere(head, 0.2, fur, Vector3.ZERO, Vector3(1.1, 0.95, 1.0))
+	B.sphere(head, 0.1, fur2, Vector3(0, -0.06, -0.14), Vector3(1.2, 0.8, 0.8))  # muzzle
+	B.sphere(head, 0.025, Color(0.95, 0.45, 0.55), Vector3(0, -0.01, -0.21))  # nose
+	for s in [-1, 1]:
+		B.prism(head, Vector3(0.14, 0.16, 0.06), fur, Vector3(0.11 * s, 0.2, 0.0), Vector3(0, 0, -12 * s))
+		B.prism(head, Vector3(0.08, 0.09, 0.02), Color(1.0, 0.7, 0.75), Vector3(0.11 * s, 0.19, -0.032), Vector3(0, 0, -12 * s))
+		B.sphere(head, 0.045, Color(0.12, 0.12, 0.12), Vector3(0.085 * s, 0.04, -0.16), Vector3(0.8, 1.2, 0.6))
+		B.sphere(head, 0.015, Color.WHITE, Vector3(0.075 * s, 0.065, -0.185))
+		for w in 2:
+			B.box(head, Vector3(0.16, 0.006, 0.006), Color(0.2, 0.2, 0.2), Vector3(0.14 * s, -0.04 - w * 0.03, -0.15), Vector3(0, 15 * s, (8 - w * 14) * s))
+	mouth = Node3D.new()
+	mouth.position = Vector3(0, -0.12, -0.26)
+	head.add_child(mouth)
+	for p in [Vector3(-0.12, 0, -0.28), Vector3(0.12, 0, -0.28), Vector3(-0.12, 0, 0.3), Vector3(0.12, 0, 0.3)]:
+		var leg := Node3D.new()
+		leg.position = p + Vector3(0, 0.34, 0)
+		model.add_child(leg)
+		B.capsule(leg, 0.065, 0.36, fur, Vector3(0, -0.16, 0))
+		B.sphere(leg, 0.07, fur2, Vector3(0, -0.32, -0.02), Vector3(1, 0.7, 1.2))
+		legs.append(leg)
+	tail = Node3D.new()
+	tail.position = Vector3(0, 0.5, 0.42)
+	model.add_child(tail)
+	var seg := tail
+	for i in 5:
+		var piece := Node3D.new()
+		piece.position = Vector3(0, 0.0, 0.0) if i == 0 else Vector3(0, 0.12, 0)
+		piece.rotation_degrees.x = 25.0 if i == 0 else 10.0
+		seg.add_child(piece)
+		B.capsule(piece, 0.05, 0.16, fur if i < 4 else fur2, Vector3(0, 0.06, 0))
+		seg = piece
+
+func _physics_process(delta: float) -> void:
+	_meow_cd = max(0.0, _meow_cd - delta)
+	var input := Vector2.ZERO
+	if controls_enabled and not napping:
+		input = Input.get_vector("move_left", "move_right", "move_fwd", "move_back")
+	var dir := Vector3.ZERO
+	if input.length() > 0.05 and cam:
+		var yaw: float = cam.global_rotation.y
+		dir = Vector3(input.x, 0, input.y).rotated(Vector3.UP, yaw)
+		if dir.length() > 1.0:
+			dir = dir.normalized()
+	var target := dir * SPEED
+	if _knock > 0.0:
+		_knock -= delta
+	else:
+		velocity.x = move_toward(velocity.x, target.x, ACCEL * delta)
+		velocity.z = move_toward(velocity.z, target.z, ACCEL * delta)
+	if not is_on_floor():
+		velocity.y -= GRAVITY * delta
+	elif controls_enabled and not napping and Input.is_action_just_pressed("jump"):
+		velocity.y = JUMP
+		Sfx.play("jump")
+	move_and_slide()
+	# Gently shove physics props we bump into.
+	for i in get_slide_collision_count():
+		var c := get_slide_collision(i)
+		var o := c.get_collider()
+		if o is RigidBody3D and o != carrying:
+			var push := -c.get_normal()
+			push.y = max(push.y, 0.0) + 0.1
+			o.sleeping = false
+			# Nudge it up to a walking-pace speed along the push (heavier things move less).
+			var want_speed := 3.2 / sqrt(max(o.mass, 0.2))
+			var have: float = o.linear_velocity.dot(push.normalized())
+			if have < want_speed:
+				o.apply_central_impulse(push.normalized() * o.mass * (want_speed - have) * 0.5)
+	if global_position.y < -5.0:
+		global_position = Vector3(0, 1, 6)
+		velocity = Vector3.ZERO
+	if is_on_floor() and not _was_on_floor:
+		Sfx.play("pop", 0.6, -12.0)
+	_was_on_floor = is_on_floor()
+	# Face movement direction.
+	var flat := Vector3(velocity.x, 0, velocity.z)
+	if flat.length() > 0.3:
+		var want := atan2(-flat.x, -flat.z)
+		rotation.y = lerp_angle(rotation.y, want, min(1.0, 14.0 * delta))
+	_animate(delta, flat.length())
+	if controls_enabled and not napping:
+		if Input.is_action_just_pressed("grab"):
+			if carrying:
+				drop()
+			else:
+				try_grab()
+		if Input.is_action_just_pressed("meow") and _meow_cd <= 0.0:
+			meow()
+
+func _animate(delta: float, spd: float) -> void:
+	if napping:
+		model.position.y = lerp(model.position.y, -0.18, 4.0 * delta)
+		for l in legs:
+			l.rotation.x = lerp(l.rotation.x, 1.4 if l.position.z < 0 else -1.4, 4.0 * delta)
+		head.rotation.x = lerp(head.rotation.x, 0.4, 3.0 * delta)
+		tail.rotation.y = sin(Time.get_ticks_msec() * 0.001) * 0.3
+		return
+	_walk_t += delta * (2.0 + spd * 2.4)
+	var amt: float = clamp(spd / SPEED, 0.0, 1.0)
+	for i in legs.size():
+		var phase := 0.0 if i == 0 or i == 3 else PI
+		legs[i].rotation.x = sin(_walk_t + phase) * 0.7 * amt
+	if not is_on_floor():
+		for i in legs.size():
+			legs[i].rotation.x = -0.6 if i < 2 else 0.6
+	model.position.y = abs(sin(_walk_t)) * 0.04 * amt
+	tail.rotation.z = sin(Time.get_ticks_msec() * 0.004) * 0.35
+	tail.rotation.x = -0.2 + 0.3 * amt
+	head.rotation.x = lerp(head.rotation.x, 0.0, 5.0 * delta)
+
+func try_grab() -> void:
+	var best: RigidBody3D = null
+	var best_d := GRAB_RANGE
+	var fwd := -global_transform.basis.z
+	for n in get_tree().get_nodes_in_group("grabbable"):
+		var rb := n as RigidBody3D
+		if rb == null or not rb.is_inside_tree():
+			continue
+		var to := rb.global_position - global_position
+		var d := to.length()
+		var facing := fwd.dot(to.normalized()) > -0.2
+		if d < best_d and facing:
+			best = rb
+			best_d = d
+	if best == null:
+		for n in get_tree().get_nodes_in_group("pokeable"):
+			if (n as Node3D).global_position.distance_to(global_position) < 1.6:
+				n.poke()
+				head.rotation.x = -0.3
+				return
+		return
+	carrying = best
+	best.freeze = true
+	best.collision_layer = 0
+	best.collision_mask = 0
+	best.reparent(mouth, false)
+	best.position = best.get_meta("hold_offset", Vector3.ZERO)
+	best.rotation = best.get_meta("hold_rot", Vector3.ZERO)
+	Sfx.play("pop")
+	grabbed.emit(best)
+
+func drop(toss := true) -> void:
+	if carrying == null:
+		return
+	var item := carrying
+	carrying = null
+	var world := main.get_node("World")
+	item.reparent(world, true)
+	item.global_position = global_position + (-global_transform.basis.z * 0.55) + Vector3(0, 0.45, 0)
+	item.collision_layer = 2
+	item.collision_mask = 7
+	item.freeze = false
+	if toss:
+		item.linear_velocity = -global_transform.basis.z * 1.5 + Vector3(0, 1.0, 0)
+	Sfx.play("pop", 0.8)
+	dropped.emit(item)
+
+func meow() -> void:
+	_meow_cd = 0.6
+	Sfx.play("meow", randf_range(0.9, 1.15))
+	head.rotation.x = -0.35
+	# Expanding sound ring.
+	var ring := MeshInstance3D.new()
+	var t := TorusMesh.new()
+	t.inner_radius = 0.42
+	t.outer_radius = 0.5
+	ring.mesh = t
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(1, 1, 1, 0.8)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ring.material_override = m
+	main.get_node("World").add_child(ring)
+	ring.global_position = head.global_position
+	var tw := ring.create_tween().set_parallel()
+	tw.tween_property(ring, "scale", Vector3.ONE * 4.0, 0.6)
+	tw.tween_property(m, "albedo_color:a", 0.0, 0.6)
+	tw.chain().tween_callback(ring.queue_free)
+	meowed.emit(global_position)
+
+## Picked up by a human and gently set down somewhere else.
+func get_shooed(away_from: Vector3) -> void:
+	if carrying:
+		drop(false)
+	var dir := global_position - away_from
+	dir.y = 0
+	dir = dir.normalized() if dir.length() > 0.01 else Vector3.BACK
+	velocity = dir * 6.0 + Vector3(0, 6.0, 0)
+	_knock = 0.6
+	Sfx.play("meow", 1.5)
+
+func start_nap() -> void:
+	napping = true
+	velocity = Vector3.ZERO
+	Sfx.play("purr")
