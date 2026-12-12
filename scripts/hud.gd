@@ -38,11 +38,18 @@ const LINES := {
 	"hats": "Knock over the hat stand",
 	"drum": "Jump on the big drum",
 	"box": "Hop into the cardboard box",
+	"milk": "Sneak the milk off the kitchen counter",
+	"vase": "Knock the flower vase off the little table",
+	"sofa": "Scratch the sofa three times",
+	"blocks": "Push over the tower of toy blocks",
+	"piano": "Play five notes on the piano mat",
+	"mouse": "Catch the wind-up mouse",
 }
 const AREA_TASKS := {
 	"town": ["cans", "fish", "birds", "bell", "pot", "paint", "nap"],
 	"garden": ["sock", "hose", "butterflies", "pumpkin", "leaves", "gnome", "nap"],
 	"market": ["yarn", "balloons", "melon", "hats", "drum", "box", "nap"],
+	"house": ["milk", "vase", "sofa", "blocks", "piano", "mouse", "nap"],
 }
 var task_order: Array = []
 
@@ -352,26 +359,26 @@ func pick_cat(idx: int, quiet := false) -> void:
 func _show_treasures(idx: int) -> void:
 	area_panel = _overlay()
 	var v := _center_box(area_panel)
-	_title(v, "My treasures", 60)
+	_title(v, "My treasures", 48)
 	var got: Array = Save.get_trophies()
 	var top := HBoxContainer.new()
 	top.alignment = BoxContainer.ALIGNMENT_CENTER
 	top.add_theme_constant_override("separation", 30)
 	v.add_child(top)
 	var bed := Icon.new("bed")
-	bed.custom_minimum_size = Vector2(130, 130)
+	bed.custom_minimum_size = Vector2(96, 96)
 	top.add_child(bed)
 	var stars := Control.new()
 	var total := 0
 	for a in AREA_TASKS:
 		total += Save.get_wins(a)
-	stars.custom_minimum_size = Vector2(200, 130)
+	stars.custom_minimum_size = Vector2(200, 96)
 	stars.draw.connect(func():
 		var shown := mini(total, 10)
 		for i in shown:
-			_star(stars, Vector2(20 + (i % 5) * 40, 40 + (i / 5) * 46), 17)
+			_star(stars, Vector2(20 + (i % 5) * 40, 26 + (i / 5) * 42), 16)
 		if total == 0:
-			stars.draw_arc(Vector2(100, 60), 22, 0, TAU, 24, Color(0.75, 0.7, 0.65), 3, true))
+			stars.draw_arc(Vector2(100, 48), 22, 0, TAU, 24, Color(0.75, 0.7, 0.65), 3, true))
 	top.add_child(stars)
 	for a in AREA_TASKS:
 		var shelf := HBoxContainer.new()
@@ -379,13 +386,13 @@ func _show_treasures(idx: int) -> void:
 		shelf.alignment = BoxContainer.ALIGNMENT_CENTER
 		v.add_child(shelf)
 		var ai := Icon.new(a)
-		ai.custom_minimum_size = Vector2(70, 70)
+		ai.custom_minimum_size = Vector2(58, 58)
 		shelf.add_child(ai)
 		var sep := VSeparator.new()
 		shelf.add_child(sep)
 		for t in AREA_TASKS[a]:
 			var ic := Icon.new(t)
-			ic.custom_minimum_size = Vector2(62, 62)
+			ic.custom_minimum_size = Vector2(54, 54)
 			var have: bool = got.has(a + ":" + t)
 			if have:
 				ic.highlight = true
@@ -397,7 +404,7 @@ func _show_treasures(idx: int) -> void:
 				if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 					speak(line))
 			shelf.add_child(ic)
-	var back := _icon_button("play", 96)
+	var back := _icon_button("play", 80)
 	back.tooltip_text = "Back"
 	back.pressed.connect(func(): _turn_page(area_panel, func(): pick_cat(idx, true)))
 	var cc := CenterContainer.new()

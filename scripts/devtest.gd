@@ -38,6 +38,10 @@ func _run() -> void:
 	# Never touch the kids' real save file from dev runs.
 	Save.path = "user://dev_save.cfg"
 	Photo.dir_override = ProjectSettings.globalize_path("user://dev_photos")
+	if main.area == "house":
+		await _house_run()
+		get_tree().quit()
+		return
 	if main.area == "market":
 		await _market_run()
 		get_tree().quit()
@@ -463,3 +467,84 @@ func _market_run() -> void:
 	print("[autotest] market done=", main.done.keys())
 	Save.wipe()
 	print("[autotest] market won=", main.won)
+
+# ---------------------------------------------------------------- house
+
+func _house_run() -> void:
+	var h: Node = main.place
+	var cam: Node3D = main.cam
+	var cat: CharacterBody3D = main.cat
+	await _wait(1.0)
+	await _shot("h00_start")
+	if shots_dir != "":
+		var views := [["h01_kitchen", Vector3(2, 0, -6), 0.0], ["h02_sofa", Vector3(-5, 0, 2.5), 1.2], ["h03_blocks", Vector3(1.5, 0, 3.5), 0.0], ["h04_piano", Vector3(6.5, 0, 5.0), 0.0], ["h05_mouse", Vector3(-1, 0, 7.5), 0.0]]
+		for v in views:
+			cat.global_position = v[1]
+			cam.global_position = v[1]
+			cam.yaw = v[2]
+			await _wait(0.7)
+			await _shot(v[0])
+		cat.global_position = Vector3(0, 0.1, 8)
+		cam.global_position = cat.global_position
+		cam.yaw = 0.0
+		cam.snap_zoom(18.0)
+		cam.pitch = -0.8
+		await _wait(0.8)
+		await _shot("h06_overview")
+		cam.snap_zoom(5.0)
+		cam.pitch = -0.42
+	if not autotest:
+		return
+	Save.wipe()
+	# 1. Milk: grab it off the counter and run.
+	cat.global_position = h.milk.global_position + Vector3(0, -0.9, 0.8)
+	cat.rotation.y = 0.0
+	await _wait(0.3)
+	cat.try_grab()
+	print("[autotest] house milk carrying=", cat.carrying == h.milk)
+	cat.global_position = Vector3(0, 0.1, 0)
+	await _wait(0.3)
+	print("[autotest] house milk done=", main.done.has("milk"))
+	cat.drop()
+	# 2. Vase: nudge it off the table.
+	h.vase.sleeping = false
+	h.vase.apply_central_impulse(Vector3(1.5, 0.5, 0) * h.vase.mass)
+	await _wait(2.0)
+	print("[autotest] house vase done=", main.done.has("vase"), " y=", snappedf(h.vase.global_position.y, 0.01))
+	# 3. Sofa: bat at it three times.
+	cat.global_position = h.sofa.global_position + Vector3(1.4, 0.1, -0.3)
+	cat.rotation.y = PI / 2.0
+	await _wait(0.3)
+	for i in 3:
+		cat.try_grab()
+		await _wait(0.6)
+	print("[autotest] house sofa done=", main.done.has("sofa"))
+	# 4. Blocks: run into the tower.
+	cat.global_position = h.blocks[0].global_position + Vector3(0, -0.1, 2.0)
+	cam.yaw = 0.0
+	await _wait(0.2)
+	Input.action_press("move_fwd")
+	await _wait(0.8)
+	Input.action_release("move_fwd")
+	await _wait(2.0)
+	print("[autotest] house blocks done=", main.done.has("blocks"))
+	# 5. Piano: hop along the keys.
+	for k in 6:
+		cat.global_position = h.keys[k].global_position + Vector3(0, 0.15, 0)
+		await _wait(0.25)
+	print("[autotest] house piano done=", main.done.has("piano"))
+	# 6. Mouse: pounce.
+	cat.global_position = h.mouse.global_position + Vector3(0, -0.1, 0.6)
+	cat.rotation.y = 0.0
+	cat.try_grab()
+	await _wait(0.3)
+	print("[autotest] house mouse done=", main.done.has("mouse"))
+	cat.drop()
+	await _shot("h07_after_tasks")
+	# 7. Nap.
+	await _wait(0.5)
+	cat.global_position = main.nap_spot.global_position + Vector3(0, 0.3, 0)
+	await _wait(3.5)
+	print("[autotest] house done=", main.done.keys())
+	Save.wipe()
+	print("[autotest] house won=", main.won)

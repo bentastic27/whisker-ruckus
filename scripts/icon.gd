@@ -73,6 +73,13 @@ func _draw() -> void:
 		"hats": _hats(c, u)
 		"drum": _drum(c, u)
 		"box": _box(c, u)
+		"house": _house(c, u)
+		"milk": _milk(c, u)
+		"vase": _vase(c, u)
+		"sofa": _sofa(c, u)
+		"blocks": _blocks(c, u)
+		"piano": _piano(c, u)
+		"mouse": _mouse(c, u)
 	if done:
 		var pts := PackedVector2Array([c + Vector2(4, 22) * u, c + Vector2(16, 34) * u, c + Vector2(40, 8) * u])
 		draw_polyline(pts, Color(0.1, 0.55, 0.15), 9 * u, true)
@@ -431,3 +438,71 @@ func _wear(c: Vector2, u: float, o: String) -> void:
 		"crown":
 			draw_colored_polygon(PackedVector2Array([c + Vector2(-14, -12) * u, c + Vector2(-14, -28) * u, c + Vector2(-7, -20) * u, c + Vector2(0, -32) * u, c + Vector2(7, -20) * u, c + Vector2(14, -28) * u, c + Vector2(14, -12) * u]), Color(1.0, 0.8, 0.2))
 			draw_circle(c + Vector2(0, -16) * u, 3 * u, Color(0.95, 0.25, 0.35))
+
+func _house(c: Vector2, u: float) -> void:
+	# A cosy room seen through a cut-away doll's house: walls, a window and a sofa.
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-36, -6) * u, c + Vector2(0, -36) * u, c + Vector2(36, -6) * u]), Color(0.95, 0.5, 0.45))
+	draw_rect(Rect2(c + Vector2(-30, -6) * u, Vector2(60, 36) * u), Color(1.0, 0.88, 0.72))
+	draw_rect(Rect2(c + Vector2(-30, 16) * u, Vector2(60, 14) * u), Color(0.55, 0.8, 0.68))
+	draw_rect(Rect2(c + Vector2(6, 0) * u, Vector2(16, 12) * u), Color(0.6, 0.85, 1.0))
+	draw_rect(Rect2(c + Vector2(-24, 10) * u, Vector2(24, 12) * u), Color(0.4, 0.5, 0.9))
+	draw_rect(Rect2(c + Vector2(-24, 4) * u, Vector2(24, 7) * u), Color(0.35, 0.45, 0.82))
+
+func _milk(c: Vector2, u: float) -> void:
+	draw_rect(Rect2(c + Vector2(-14, -14) * u, Vector2(28, 44) * u), Color(1, 1, 1))
+	draw_rect(Rect2(c + Vector2(-14, 2) * u, Vector2(28, 14) * u), Color(0.35, 0.6, 1.0))
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-14, -14) * u, c + Vector2(0, -30) * u, c + Vector2(14, -14) * u]), Color(0.35, 0.6, 1.0))
+	draw_rect(Rect2(c + Vector2(-14, -14) * u, Vector2(28, 44) * u), Color(0.3, 0.3, 0.4), false, 2 * u)
+	draw_circle(c + Vector2(0, 9) * u, 4 * u, Color(1, 1, 1))
+
+func _vase(c: Vector2, u: float) -> void:
+	var cols := [Color(1.0, 0.4, 0.5), Color(1.0, 0.85, 0.3), Color(0.8, 0.5, 1.0)]
+	for k in 3:
+		var tip := c + Vector2(-12 + k * 12, -28 + (k % 2) * 6) * u
+		draw_line(c + Vector2(0, -4) * u, tip, Color(0.3, 0.65, 0.3), 3 * u)
+		draw_circle(tip, 7 * u, cols[k])
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-10, -6) * u, c + Vector2(10, -6) * u, c + Vector2(16, 30) * u, c + Vector2(-16, 30) * u]), Color(0.35, 0.75, 0.95))
+	draw_line(c + Vector2(26, 20) * u, c + Vector2(34, 30) * u, Color(0.3, 0.3, 0.4), 3 * u)
+	draw_line(c + Vector2(-26, 20) * u, c + Vector2(-34, 30) * u, Color(0.3, 0.3, 0.4), 3 * u)
+
+func _sofa(c: Vector2, u: float) -> void:
+	var col := Color(0.4, 0.5, 0.9)
+	draw_rect(Rect2(c + Vector2(-30, -14) * u, Vector2(60, 20) * u), col.darkened(0.1))
+	draw_rect(Rect2(c + Vector2(-34, 2) * u, Vector2(68, 18) * u), col)
+	draw_rect(Rect2(c + Vector2(-38, -2) * u, Vector2(10, 22) * u), col.darkened(0.05))
+	draw_rect(Rect2(c + Vector2(28, -2) * u, Vector2(10, 22) * u), col.darkened(0.05))
+	for k in 3:
+		draw_line(c + Vector2(-8 + k * 7, -10) * u, c + Vector2(-12 + k * 7, 14) * u, Color(1, 1, 1), 2.5 * u)
+
+func _blocks(c: Vector2, u: float) -> void:
+	var cols := [Color(0.95, 0.3, 0.3), Color(0.3, 0.6, 1.0), Color(1.0, 0.85, 0.2), Color(0.4, 0.85, 0.4)]
+	for i in 4:
+		var p := c + Vector2(-10 + (i % 2) * 4, 18 - i * 15) * u
+		draw_rect(Rect2(p, Vector2(16, 14) * u), cols[i])
+		draw_rect(Rect2(p, Vector2(16, 14) * u), Color(0.3, 0.3, 0.4), false, 1.5 * u)
+	draw_arc(c + Vector2(14, -10) * u, 12 * u, -1.2, 0.6, 8, Color(0.3, 0.3, 0.4), 2.5 * u, true)
+
+func _piano(c: Vector2, u: float) -> void:
+	var cols := [Color(1.0, 0.35, 0.35), Color(1.0, 0.6, 0.25), Color(1.0, 0.88, 0.3), Color(0.45, 0.85, 0.4), Color(0.35, 0.55, 1.0), Color(0.65, 0.45, 1.0)]
+	for i in 6:
+		draw_rect(Rect2(c + Vector2(-33 + i * 11, -6) * u, Vector2(10, 32) * u), cols[i])
+	for i in 5:
+		if i != 2:
+			draw_rect(Rect2(c + Vector2(-26 + i * 11, -6) * u, Vector2(6, 18) * u), Color(0.15, 0.15, 0.2))
+	draw_circle(c + Vector2(10, -24) * u, 5 * u, Color(0.3, 0.3, 0.4))
+	draw_line(c + Vector2(14, -24) * u, c + Vector2(14, -38) * u, Color(0.3, 0.3, 0.4), 2.5 * u)
+	draw_line(c + Vector2(14, -38) * u, c + Vector2(22, -34) * u, Color(0.3, 0.3, 0.4), 2.5 * u)
+
+func _mouse(c: Vector2, u: float) -> void:
+	var grey := Color(0.7, 0.72, 0.8)
+	var body := PackedVector2Array()
+	for i in 24:
+		var a := TAU * i / 24.0
+		body.append(c + Vector2(cos(a) * 24 + 2, sin(a) * 14 + 6) * u)
+	draw_colored_polygon(body, grey)
+	draw_circle(c + Vector2(-14, -8) * u, 8 * u, Color(1.0, 0.7, 0.8))
+	draw_circle(c + Vector2(-20, 6) * u, 2.5 * u, Color(0.1, 0.1, 0.15))
+	draw_circle(c + Vector2(-25, 10) * u, 3 * u, Color(1.0, 0.6, 0.7))
+	draw_polyline(PackedVector2Array([c + Vector2(26, 8) * u, c + Vector2(34, 0) * u, c + Vector2(38, 10) * u]), Color(1.0, 0.65, 0.75), 2.5 * u, true)
+	draw_line(c + Vector2(4, -8) * u, c + Vector2(4, -18) * u, Color(1.0, 0.8, 0.3), 3 * u)
+	draw_rect(Rect2(c + Vector2(-4, -24) * u, Vector2(16, 6) * u), Color(1.0, 0.8, 0.3))

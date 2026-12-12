@@ -101,6 +101,9 @@ func _build() -> void:
 		"beret":
 			B.sphere(head, 0.27, hat_color, Vector3(0.04, 0.2, 0), Vector3(1.0, 0.35, 1.0))
 			B.sphere(head, 0.035, hat_color, Vector3(0.04, 0.3, 0))
+		"chef":
+			B.cyl(head, 0.22, 0.2, 0.22, hat_color, Vector3(0, 0.25, 0))
+			B.sphere(head, 0.3, hat_color, Vector3(0, 0.45, 0), Vector3(1.0, 0.65, 1.0))
 		"straw":
 			B.cyl(head, 0.42, 0.42, 0.03, hat_color, Vector3(0, 0.17, 0), Vector3.ZERO, 16)
 			B.cyl(head, 0.2, 0.24, 0.16, hat_color, Vector3(0, 0.25, 0))

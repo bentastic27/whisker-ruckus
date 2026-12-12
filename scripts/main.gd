@@ -12,6 +12,7 @@ const PawsScript := preload("res://scripts/paws.gd")
 const WindScript := preload("res://scripts/wind.gd")
 const GardenScript := preload("res://scripts/garden.gd")
 const MarketScript := preload("res://scripts/market.gd")
+const HouseScript := preload("res://scripts/house.gd")
 const DayNightScript := preload("res://scripts/daynight.gd")
 const PhotoScript := preload("res://scripts/photo.gd")
 
@@ -22,7 +23,7 @@ const TOWN_TASKS := ["cans", "fish", "birds", "bell", "pot", "paint", "nap"]
 static var next_area := ""
 var area := "town"
 var TASKS: Array = TOWN_TASKS
-var place: Node3D  # the garden or market builder when not in the town
+var place: Node3D  # the garden, market or house builder when not in the town
 
 const CAT_COLORS := [
 	[Color(0.95, 0.6, 0.25), Color(1.0, 0.95, 0.88)],   # orange
@@ -75,10 +76,11 @@ func _ready() -> void:
 			Save.path = "user://dev_save.cfg"  # never touch the real save from dev runs
 	var direct := next_area
 	next_area = ""
-	if direct == "garden" or direct == "market":
+	var places := {"garden": GardenScript, "market": MarketScript, "house": HouseScript}
+	if places.has(direct):
 		# Other places are built by their own script.
 		area = direct
-		var script: GDScript = GardenScript if direct == "garden" else MarketScript
+		var script: GDScript = places[direct]
 		TASKS = script.TASKS
 		place = script.new()
 		place.main = self

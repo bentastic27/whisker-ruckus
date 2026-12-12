@@ -3,13 +3,13 @@ extends StaticBody3D
 
 signal poked
 
-var _cd := 0.0
-
-func _process(delta: float) -> void:
-	_cd = max(0.0, _cd - delta)
+var _next_ms := 0
 
 func poke() -> void:
-	if _cd > 0.0:
+	# Time-based cooldown: works even when this script is attached after the node is in
+	# the tree (where _process would never be switched on).
+	var now := Time.get_ticks_msec()
+	if now < _next_ms:
 		return
-	_cd = 0.5
+	_next_ms = now + 500
 	poked.emit()

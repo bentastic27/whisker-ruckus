@@ -67,6 +67,20 @@ Pick the garden on the "Where to?" page. Its picture list:
 | Box | Hop into the cardboard box |
 | Moon | After everything else: nap on the rugs |
 
+## The house (fourth place)
+
+A cosy living room and kitchen with the roof left off, like a doll's house.
+
+| Icon | Task |
+| --- | --- |
+| Milk | Sneak the milk carton off the kitchen counter (the cook wants it back; hop up the stool) |
+| Vase | Knock the flower vase off the little table by the sofa (hop up the pouffe) |
+| Sofa | Scratch the sofa three times (grab button next to it) |
+| Blocks | Push over the tower of toy blocks |
+| Piano | Step on five different keys of the rainbow piano mat |
+| Mouse | Catch the wind-up mouse (pounce when it stops to wind down) |
+| Moon | After everything else: nap on the window seat |
+
 ## Controls
 
 | Action | Keyboard | Gamepad |
@@ -111,6 +125,7 @@ xvfb-run -a godot --path . --rendering-driver opengl3 -- --autotest
 # same for the garden; should end with garden won=true
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=garden --autotest
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=market --autotest
+xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=house --autotest
 # screenshots from several viewpoints
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --shots=/tmp/shots
 ```
@@ -125,6 +140,8 @@ xvfb-run -a godot --path . --rendering-driver opengl3 -- --shots=/tmp/shots
 - `scripts/wind.gd` breeze that sways trees, flowers, awnings and grass
 - `scripts/garden.gd` the garden area (layout, tasks, gardener, butterflies)
 - `scripts/market.gd` the market area
+- `scripts/house.gd` the house area (kitchen, living room, piano mat, wind-up mouse)
+- `scripts/photo.gd` photo mode; `scripts/daynight.gd` day and night cycle
 - `scripts/save.gd` save file (progress, stars, cat colour)
 - `scripts/sfx.gd` synthesized sounds and music loop
 - `scripts/build.gd` low-poly mesh helpers with toon materials; `scripts/outline.gdshader` ink outlines; `scripts/devtest.gd` autotest/screenshots

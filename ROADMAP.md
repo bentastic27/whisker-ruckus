@@ -82,6 +82,7 @@ Run the autotest (see README) before pushing; it must end with `won=true`.
   2.5 s. Spring arm still keeps it out of walls. Mouse wheel sets `cam.zoom`.
 - **Day and night cycle**: a gentle seven-minute day in every area. Morning, bright noon and a golden afternoon, then a soft blue evening (never fully dark) where lamp bulbs glow and crickets take over from the birds' chirps.
 - **Photo mode**: F, right-stick click or the camera button on the pause book. The world freezes and a free camera flies around the cat (kept near it and above the ground). Pick a paw, star or heart frame, then snap: a shutter click, a flash, and an instant-photo pops up. PNGs are saved to Pictures/Whisker Ruckus (or the game's own folder if Pictures isn't there).
+- **The house** (fourth area): a cosy doll's-house living room and kitchen in warm indoor tones. Seven new picture tasks: sneak the milk (the cook in a chef's hat wants it back), knock the vase off the side table, scratch the sofa, topple the toy block tower, play the rainbow piano mat, catch the wind-up mouse, then nap on the window seat. It is now open on the "Where to?" page and on the treasures shelf.
 
 ## Next
 Work roughly top to bottom; one item (or a coherent slice of a big one) per nightly run.
@@ -89,9 +90,7 @@ Work roughly top to bottom; one item (or a coherent slice of a big one) per nigh
 1. **Controller remapping + laptop performance check**: icon-based button remapping on the
    settings page; check frame rate on the Windows laptop and merge static decor into fewer
    meshes if slow (the fast graphics switch already exists).
-2. **More areas**: the house interior (cosy indoor tones) with its own picture task
-    list, built like `scripts/garden.gd` / `scripts/market.gd`.
-3. **LAN multiplayer** (Ben's request: one cat per computer, Ubuntu desktop + Windows
+2. **LAN multiplayer** (Ben's request: one cat per computer, Ubuntu desktop + Windows
     laptop on the same home network, not split-screen). Godot high-level multiplayer
     (ENet): host/join from an icon menu, LAN auto-discovery via UDP broadcast so the kids
     don't type IP addresses, each player picks a cat colour, shared task list, synced
