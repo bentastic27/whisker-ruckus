@@ -17,6 +17,10 @@ generated in code, so there are no asset files and no text a young reader needs.
 | Palette | Startle the painter (meow close by, or ring the bell) |
 | Moon | After everything else: nap on the sunny cushion |
 
+**Settings:** pause, then press the gear. Slide the music note and the speaker to change
+volume; the sparkles button is pretty graphics, the lightning bolt is fast graphics for
+slower laptops (no outlines or shadows).
+
 **Saving:** progress saves by itself after every task. After picking a cat, the "Where to?"
 screen shows the town square with a dot per task (green = done) and a gold star for every
 finished round. Pick the town to carry on, or the small round-arrow button under it to start

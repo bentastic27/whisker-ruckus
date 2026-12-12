@@ -39,6 +39,7 @@ var nap_spot: Node3D
 var playing := false
 var paws: Node3D
 var wind: Node
+var sun: DirectionalLight3D
 var pot_hint_spot := Vector3.ZERO
 var basket_spot := Vector3.ZERO
 var won := false
@@ -103,6 +104,8 @@ func _ready() -> void:
 	cam.global_position = cat.global_position
 	cam.yaw = 0.0
 
+	apply_settings()
+
 	hud = HudScript.new()
 	hud.main = self
 	add_child(hud)
@@ -160,10 +163,25 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif e.is_action_pressed("pause") and playing and not won:
 		if hud.notepad_panel:
 			hud.toggle_notepad()
+		elif hud.settings_panel:
+			hud.close_settings()
 		else:
 			hud.toggle_pause()
-	elif e.is_action_pressed("notepad") and playing and not won and hud.pause_panel == null:
+	elif e.is_action_pressed("notepad") and playing and not won and hud.pause_panel == null and hud.settings_panel == null:
 		hud.toggle_notepad()
+
+## Volumes and graphics quality from the save file (Settings page in the pause book).
+func apply_settings() -> void:
+	Sfx.set_volume("Music", Save.get_setting("music", 1.0))
+	Sfx.set_volume("SFX", Save.get_setting("sfx", 1.0))
+	set_fast_graphics(Save.get_setting("fast", false))
+
+## "Fast" mode for slower laptops: no ink outlines, no shadows, no MSAA.
+func set_fast_graphics(fast: bool) -> void:
+	B.set_outlines(not fast)
+	if sun:
+		sun.shadow_enabled = not fast
+	get_viewport().msaa_3d = Viewport.MSAA_DISABLED if fast else Viewport.MSAA_2X
 
 func start_game(color_idx: int) -> void:
 	var c: Array = CAT_COLORS[color_idx]
@@ -323,7 +341,7 @@ func _environment() -> void:
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
-	var sun := DirectionalLight3D.new()
+	sun = DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-55, -35, 0)
 	sun.light_energy = 0.7
 	sun.light_color = Color(1.0, 0.96, 0.88)

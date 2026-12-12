@@ -49,3 +49,11 @@ static func set_color(idx: int) -> void:
 static func wipe() -> void:
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(path)
+
+static func get_setting(key: String, default):
+	return _cfg().get_value("settings", key, default)
+
+static func set_setting(key: String, value) -> void:
+	var cf := _cfg()
+	cf.set_value("settings", key, value)
+	_write(cf)

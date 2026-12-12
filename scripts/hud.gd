@@ -10,6 +10,7 @@ var bar: HBoxContainer
 var start_panel: Control
 var area_panel: Control
 var pause_panel: Control
+var settings_panel: Control
 var win_panel: Control
 var help: Label
 var notepad_panel: Control
@@ -370,6 +371,8 @@ func unlock_nap() -> void:
 # ------------------------------------------------------------ pause / win
 
 func toggle_pause() -> void:
+	if settings_panel:
+		return
 	if pause_panel:
 		pause_panel.queue_free()
 		pause_panel = null
@@ -387,10 +390,124 @@ func toggle_pause() -> void:
 	var again := _icon_button("restart")
 	again.pressed.connect(main.restart)
 	row.add_child(again)
+	var gear := _icon_button("gear")
+	gear.tooltip_text = "Settings"
+	gear.pressed.connect(open_settings)
+	row.add_child(gear)
 	var quit := _icon_button("quit")
 	quit.pressed.connect(func(): get_tree().quit())
 	row.add_child(quit)
 	play.call_deferred("grab_focus")
+
+# ------------------------------------------------------------ settings
+
+## Settings page (icons only): music and sound volume sliders, and a pretty/fast picture
+## switch for the graphics. Opened from the pause book; changes save straight away.
+func open_settings() -> void:
+	_turn_page(pause_panel, _build_settings)
+	pause_panel = null
+
+func close_settings() -> void:
+	var sp := settings_panel
+	settings_panel = null
+	_turn_page(sp, toggle_pause)
+
+func _build_settings() -> void:
+	settings_panel = _overlay()
+	var v := _center_box(settings_panel)
+	var first: Control = null
+	for row_def in [["music", "music"], ["speaker", "sfx"]]:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 24)
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		v.add_child(row)
+		var ic := Icon.new(row_def[0])
+		ic.custom_minimum_size = Vector2(90, 90)
+		row.add_child(ic)
+		var key: String = row_def[1]
+		var sl := _slider(Save.get_setting(key, 1.0))
+		sl.value_changed.connect(func(val: float):
+			Sfx.set_volume("Music" if key == "music" else "SFX", val)
+			Save.set_setting(key, val)
+			if key == "sfx":
+				Sfx.play("pop"))
+		row.add_child(sl)
+		if first == null:
+			first = sl
+	var qrow := HBoxContainer.new()
+	qrow.add_theme_constant_override("separation", 40)
+	qrow.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_child(qrow)
+	var fast_now: bool = Save.get_setting("fast", false)
+	var pretty := _icon_button("pretty", 110)
+	pretty.tooltip_text = "Pretty graphics"
+	var fast := _icon_button("fast", 110)
+	fast.tooltip_text = "Fast graphics (for slower computers)"
+	var mark := func():
+		var f: bool = Save.get_setting("fast", false)
+		pretty.get_child(0).highlight = not f
+		fast.get_child(0).highlight = f
+		pretty.get_child(0).queue_redraw()
+		fast.get_child(0).queue_redraw()
+	pretty.pressed.connect(func():
+		Save.set_setting("fast", false)
+		main.set_fast_graphics(false)
+		mark.call())
+	fast.pressed.connect(func():
+		Save.set_setting("fast", true)
+		main.set_fast_graphics(true)
+		mark.call())
+	qrow.add_child(pretty)
+	qrow.add_child(fast)
+	mark.call()
+	var back := _icon_button("play", 100)
+	back.tooltip_text = "Back"
+	back.pressed.connect(close_settings)
+	var cc := CenterContainer.new()
+	cc.add_child(back)
+	v.add_child(cc)
+	first.call_deferred("grab_focus")
+
+func _slider(value: float) -> HSlider:
+	var sl := HSlider.new()
+	sl.min_value = 0.0
+	sl.max_value = 1.0
+	sl.step = 0.1
+	sl.value = value
+	sl.custom_minimum_size = Vector2(360, 60)
+	sl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color(0.85, 0.8, 0.72)
+	track.set_corner_radius_all(10)
+	track.content_margin_top = 10
+	track.content_margin_bottom = 10
+	var fill := track.duplicate()
+	fill.bg_color = Color(0.4, 0.75, 0.4)
+	sl.add_theme_stylebox_override("slider", track)
+	sl.add_theme_stylebox_override("grabber_area", fill)
+	sl.add_theme_stylebox_override("grabber_area_highlight", fill)
+	var knob := _knob_texture(Color(1.0, 0.75, 0.2))
+	sl.add_theme_icon_override("grabber", knob)
+	sl.add_theme_icon_override("grabber_highlight", _knob_texture(Color(1.0, 0.85, 0.35)))
+	var focus := StyleBoxFlat.new()
+	focus.draw_center = false
+	focus.border_color = Color(1, 0.85, 0.2)
+	focus.set_border_width_all(4)
+	focus.set_corner_radius_all(14)
+	sl.add_theme_stylebox_override("focus", focus)
+	sl.mouse_entered.connect(sl.grab_focus)
+	return sl
+
+func _knob_texture(col: Color) -> ImageTexture:
+	var n := 44
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	var c := Vector2(n / 2.0, n / 2.0)
+	for y in n:
+		for x in n:
+			var d := Vector2(x + 0.5, y + 0.5).distance_to(c)
+			if d < n / 2.0 - 1:
+				img.set_pixel(x, y, col if d < n / 2.0 - 4 else Color(0.35, 0.25, 0.3))
+	return ImageTexture.create_from_image(img)
 
 func show_win() -> void:
 	win_panel = _overlay()

@@ -9,6 +9,12 @@ var music: AudioStreamPlayer
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	for bus in ["Music", "SFX"]:
+		if AudioServer.get_bus_index(bus) == -1:
+			AudioServer.add_bus()
+			var i := AudioServer.bus_count - 1
+			AudioServer.set_bus_name(i, bus)
+			AudioServer.set_bus_send(i, "Master")
 	_streams["meow"] = _make(_meow, 0.45)
 	_streams["bonk"] = _make(_bonk, 0.18)
 	_streams["clatter"] = _make(_clatter, 0.5)
@@ -27,11 +33,13 @@ func _ready() -> void:
 	_streams["page"] = _make(_page, 0.3)
 	for i in 8:
 		var p := AudioStreamPlayer.new()
+		p.bus = "SFX"
 		add_child(p)
 		_players.append(p)
 	music = AudioStreamPlayer.new()
 	music.stream = _make_music()
 	music.volume_db = -14.0
+	music.bus = "Music"
 	add_child(music)
 
 func play(name: String, pitch: float = 1.0, vol_db: float = 0.0) -> void:
@@ -44,6 +52,14 @@ func play(name: String, pitch: float = 1.0, vol_db: float = 0.0) -> void:
 			p.volume_db = vol_db
 			p.play()
 			return
+
+## Volume 0..1 for "Music" or "SFX" (0 mutes).
+func set_volume(bus: String, v: float) -> void:
+	var i := AudioServer.get_bus_index(bus)
+	if i == -1:
+		return
+	AudioServer.set_bus_mute(i, v <= 0.01)
+	AudioServer.set_bus_volume_db(i, linear_to_db(maxf(v, 0.01)))
 
 func start_music() -> void:
 	if not music.playing:

@@ -4,6 +4,7 @@ extends RefCounted
 
 static var _mats := {}
 static var _outlines := {}
+static var outlines_on := true
 const OUTLINE := preload("res://scripts/outline.gdshader")
 
 ## Toon-shaded material with an ink outline pass. width 0 means no outline.
@@ -19,9 +20,18 @@ static func mat(color: Color, width: float = 0.025) -> StandardMaterial3D:
 	m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 	m.metallic_specular = 0.0
 	if w > 0.0:
-		m.next_pass = _outline(w)
+		m.set_meta("outline_w", w)
+		if outlines_on:
+			m.next_pass = _outline(w)
 	_mats[key] = m
 	return m
+
+## Turns the ink outlines on or off everywhere (the "fast" graphics setting).
+static func set_outlines(on: bool) -> void:
+	outlines_on = on
+	for m in _mats.values():
+		if m.has_meta("outline_w"):
+			m.next_pass = _outline(m.get_meta("outline_w")) if on else null
 
 static func _outline(w: float) -> ShaderMaterial:
 	if _outlines.has(w):

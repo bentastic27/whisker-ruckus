@@ -44,6 +44,10 @@ func _draw() -> void:
 		"notepad": _notepad(c, u)
 		"town": _town(c, u)
 		"lock": _lock(c, u)
+		"gear": _gear(c, u)
+		"music": _music(c, u)
+		"pretty": _pretty(c, u)
+		"fast": _fast(c, u)
 	if done:
 		var pts := PackedVector2Array([c + Vector2(4, 22) * u, c + Vector2(16, 34) * u, c + Vector2(40, 8) * u])
 		draw_polyline(pts, Color(0.1, 0.55, 0.15), 9 * u, true)
@@ -172,3 +176,31 @@ func _lock(c: Vector2, u: float) -> void:
 	draw_rect(Rect2(c + Vector2(-22, 2) * u, Vector2(44, 32) * u), Color(0.95, 0.75, 0.25))
 	draw_circle(c + Vector2(0, 14) * u, 5 * u, Color(0.35, 0.25, 0.2))
 	draw_rect(Rect2(c + Vector2(-2, 14) * u, Vector2(4, 10) * u), Color(0.35, 0.25, 0.2))
+
+func _gear(c: Vector2, u: float) -> void:
+	var col := Color(0.45, 0.45, 0.55)
+	for i in 8:
+		var a := i * TAU / 8.0
+		draw_line(c + Vector2(cos(a), sin(a)) * 18 * u, c + Vector2(cos(a), sin(a)) * 30 * u, col, 10 * u)
+	draw_circle(c, 22 * u, col)
+	draw_circle(c, 9 * u, Color(1, 1, 1, 0.9))
+
+func _music(c: Vector2, u: float) -> void:
+	var col := Color(0.55, 0.3, 0.8)
+	draw_circle(c + Vector2(-14, 18) * u, 9 * u, col)
+	draw_circle(c + Vector2(14, 12) * u, 9 * u, col)
+	draw_line(c + Vector2(-6, 18) * u, c + Vector2(-6, -20) * u, col, 5 * u)
+	draw_line(c + Vector2(22, 12) * u, c + Vector2(22, -26) * u, col, 5 * u)
+	draw_line(c + Vector2(-6, -20) * u, c + Vector2(22, -26) * u, col, 8 * u)
+
+func _pretty(c: Vector2, u: float) -> void:
+	# Sparkles: lots of detail.
+	for sp in [[Vector2(-8, 4), 20.0, Color(1.0, 0.75, 0.2)], [Vector2(16, -16), 10.0, Color(1.0, 0.45, 0.7)], [Vector2(18, 18), 8.0, Color(0.4, 0.7, 1.0)]]:
+		var p: Vector2 = c + sp[0] * u
+		var r: float = sp[1] * u
+		draw_colored_polygon(PackedVector2Array([p + Vector2(0, -r), p + Vector2(r * 0.25, -r * 0.25), p + Vector2(r, 0), p + Vector2(r * 0.25, r * 0.25), p + Vector2(0, r), p + Vector2(-r * 0.25, r * 0.25), p + Vector2(-r, 0), p + Vector2(-r * 0.25, -r * 0.25)]), sp[2])
+
+func _fast(c: Vector2, u: float) -> void:
+	# A lightning bolt: quick and simple.
+	draw_colored_polygon(PackedVector2Array([c + Vector2(6, -32) * u, c + Vector2(-16, 4) * u, c + Vector2(-2, 4) * u, c + Vector2(-8, 32) * u, c + Vector2(16, -6) * u, c + Vector2(2, -6) * u]), Color(1.0, 0.8, 0.1))
+	draw_polyline(PackedVector2Array([c + Vector2(6, -32) * u, c + Vector2(-16, 4) * u, c + Vector2(-2, 4) * u, c + Vector2(-8, 32) * u, c + Vector2(16, -6) * u, c + Vector2(2, -6) * u, c + Vector2(6, -32) * u]), Color(0.6, 0.4, 0.1), 2.5 * u, true)

@@ -57,6 +57,17 @@ func _run() -> void:
 	await _shot("01b_notepad")
 	main.hud.toggle_notepad()
 	if shots_dir != "":
+		main.hud.toggle_pause()
+		await _wait(0.5)
+		await _shot("01c_pause")
+		main.hud.open_settings()
+		await _wait(0.7)
+		await _shot("01d_settings")
+		main.hud.close_settings()
+		await _wait(0.7)
+		main.hud.toggle_pause()
+		await _wait(0.2)
+		print("[shots] paused after settings closed: ", get_tree().paused)
 		var cam: Node3D = main.cam
 		var views := [["02_fish", Vector3(-6, 0, -1.5), PI * 0.1], ["03_cans", Vector3(5, 0, -2), -0.3], ["04_ledge", Vector3(9.5, 0, -10.5), 0.6], ["05_painter", Vector3(-6, 0, 5), -1.4], ["05b_chickens", Vector3(8.5, 0, 5.5), -0.4], ["05c_portrait", Vector3(1, 0, 8), PI], ["06_overview", Vector3(0, 0, 4), 0.0]]
 		for v in views:

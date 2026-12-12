@@ -42,12 +42,16 @@ Run the autotest (see README) before pushing; it must end with `won=true`.
 - Storybook menus (2026-12-12): start, "Where to?", pause and win screens are pages of a
   little storybook (cream double page, stitched spine, cover border, paw/star/yarn
   doodles) that flip open with a paper swish; picking a cat turns the page.
+- Settings page (2026-12-12): gear button in the pause book opens an icon-only page with
+  music and sound volume sliders (own audio buses) and a pretty/fast graphics switch
+  (fast = no ink outlines, no shadows, no MSAA). Saved in user://save.cfg [settings].
 
 ## Next
 Work roughly top to bottom; one item (or a coherent slice of a big one) per nightly run.
-1. **Settings menu** (icon based): music/sfx volume sliders, controller remapping,
-   graphics quality toggle for the laptop (outlines/shadows/tilt-shift off, lower MSAA).
-   Also check performance on the Windows laptop; merge static decor into fewer meshes if slow.
+
+1. **Controller remapping + laptop performance check**: icon-based button remapping on the
+   settings page; check frame rate on the Windows laptop and merge static decor into fewer
+   meshes if slow (the fast graphics switch already exists).
 2. **Adaptive music**: sneaky tiptoe layer while carrying something or near a watching
    NPC, bouncy fanfare sting after a prank lands, calm loop otherwise (all synthesized).
 3. **Tilt-shift toy look**: soft depth-of-field blur at top/bottom of the screen so the
