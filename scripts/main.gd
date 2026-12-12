@@ -9,6 +9,7 @@ const HudScript := preload("res://scripts/hud.gd")
 const ChickenScript := preload("res://scripts/chickens.gd")
 const Save := preload("res://scripts/save.gd")
 const PawsScript := preload("res://scripts/paws.gd")
+const WindScript := preload("res://scripts/wind.gd")
 const AREA := "town"
 
 ## Task ids in display order. "nap" unlocks once the rest are done.
@@ -37,6 +38,7 @@ var canvas_node: Node3D
 var nap_spot: Node3D
 var playing := false
 var paws: Node3D
+var wind: Node
 var pot_hint_spot := Vector3.ZERO
 var basket_spot := Vector3.ZERO
 var won := false
@@ -48,6 +50,9 @@ func _ready() -> void:
 	world.name = "World"
 	world.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(world)
+	wind = WindScript.new()
+	wind.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(wind)
 	_environment()
 	_ground_and_walls()
 	_buildings()
@@ -345,6 +350,24 @@ func _ground_and_walls() -> void:
 		sb.collision_layer = 1
 		world.add_child(sb)
 		B.add_box_shape(sb, w[0], w[1])
+	# Grass tufts that sway in the breeze.
+	var grng := RandomNumberGenerator.new()
+	grng.seed = 11
+	var tree_spots := [Vector3(-11.5, 0, -11), Vector3(11.5, 0, -11.5), Vector3(-11.5, 0, 12.5), Vector3(11.5, 0, 12.5), Vector3(-11.8, 0, 0.5)]
+	for i in 50:
+		# Along the inside of the hedge, and in little clumps around tree trunks.
+		var gp := Vector3(grng.randf_range(-13.5, 13.5), 0.02, grng.randf_range(13.7, 14.4))
+		if i >= 30:
+			var a := grng.randf() * TAU
+			gp = tree_spots[i % tree_spots.size()] + Vector3(cos(a), 0.02, sin(a)) * grng.randf_range(0.6, 1.1)
+		var tuft := Node3D.new()
+		tuft.position = gp
+		tuft.rotation.y = grng.randf() * TAU
+		world.add_child(tuft)
+		var gc := Color(0.35, 0.85, 0.25).lightened(grng.randf_range(0.0, 0.2))
+		for k in 3:
+			B.prism(tuft, Vector3(0.12, 0.42 + k * 0.08, 0.03), gc, Vector3(-0.08 + k * 0.08, 0.2, 0), Vector3(0, k * 50.0, (k - 1) * 18.0))
+		wind.add(tuft, Vector3(0.18, 0.0, 0.25), 2.0)
 	# Low hedge along the open south side.
 	for x in range(-13, 14, 2):
 		B.sphere(world, 0.8, Color(0.2, 0.7, 0.25), Vector3(x, 0.5, 15.0), Vector3(1.3, 0.9, 1.0))
@@ -446,6 +469,14 @@ func _awning(parent: Node3D, width: float, depth: float, h: float, c1: Color, c2
 		B.box(parent, Vector3(w, 0.06, depth), c1 if i % 2 == 0 else c2, Vector3(-width / 2 + w * (i + 0.5), h, 0), Vector3(12, 0, 0))
 	for x in [-width / 2 + 0.08, width / 2 - 0.08]:
 		B.cyl(parent, 0.04, 0.04, h, Color(0.5, 0.35, 0.25), Vector3(x, h / 2, -depth / 2 + 0.1))
+	# Flappy scalloped edge along the front that flutters in the breeze.
+	var flap := Node3D.new()
+	flap.position = Vector3(0, h - sin(deg_to_rad(12.0)) * depth / 2.0 - 0.02, depth / 2.0 * cos(deg_to_rad(12.0)))
+	parent.add_child(flap)
+	for i in stripes:
+		var w := width / stripes
+		B.prism(flap, Vector3(w * 0.95, 0.2, 0.03), c1 if i % 2 == 0 else c2, Vector3(-width / 2 + w * (i + 0.5), -0.1, 0), Vector3(180, 0, 0))
+	wind.add(flap, Vector3(0.3, 0.0, 0.02), 2.6)
 
 func _fish_cart(p: Vector3) -> void:
 	var sb := B.solid_box(world, Vector3(2.6, 0.85, 1.1), Color(0.4, 0.6, 0.85), p + Vector3(0, 0.425, 0))
@@ -709,9 +740,13 @@ func _tree(p: Vector3, s := 1.0) -> void:
 	B.cyl(sb, 0.28 * s, 0.4 * s, 1.6 * s, Color(0.6, 0.38, 0.2), Vector3(0, 0.8 * s, 0))
 	B.add_cyl_shape(sb, 0.4 * s, 1.6 * s, Vector3(0, 0.8 * s, 0))
 	var g := Color(0.25, 0.78, 0.22)
-	B.sphere(sb, 1.3 * s, g, Vector3(0, 2.6 * s, 0))
-	B.sphere(sb, 0.85 * s, g.lightened(0.15), Vector3(0.7 * s, 2.2 * s, 0.3 * s))
-	B.sphere(sb, 0.8 * s, g.darkened(0.1), Vector3(-0.65 * s, 2.3 * s, -0.25 * s))
+	var top := Node3D.new()  # canopy sways from the top of the trunk
+	top.position = Vector3(0, 1.6 * s, 0)
+	sb.add_child(top)
+	B.sphere(top, 1.3 * s, g, Vector3(0, 1.0 * s, 0))
+	B.sphere(top, 0.85 * s, g.lightened(0.15), Vector3(0.7 * s, 0.6 * s, 0.3 * s))
+	B.sphere(top, 0.8 * s, g.darkened(0.1), Vector3(-0.65 * s, 0.7 * s, -0.25 * s))
+	wind.add(top, Vector3(0.025, 0.0, 0.045), 1.1)
 
 func _bench(p: Vector3, yaw: float) -> void:
 	var sb := StaticBody3D.new()
@@ -741,8 +776,12 @@ func _flowerbed(p: Vector3, w: float) -> void:
 	var n := int(w * 3)
 	for i in n:
 		var x := -w / 2 + 0.2 + i * (w - 0.4) / maxi(1, n - 1)
-		B.cyl(sb, 0.015, 0.015, 0.25, Color(0.25, 0.6, 0.25), Vector3(x, 0.3, (i % 2) * 0.3 - 0.15))
-		B.sphere(sb, 0.08, cols[i % cols.size()], Vector3(x, 0.45, (i % 2) * 0.3 - 0.15))
+		var stem := Node3D.new()
+		stem.position = Vector3(x, 0.18, (i % 2) * 0.3 - 0.15)
+		sb.add_child(stem)
+		B.cyl(stem, 0.015, 0.015, 0.25, Color(0.25, 0.6, 0.25), Vector3(0, 0.12, 0))
+		B.sphere(stem, 0.08, cols[i % cols.size()], Vector3(0, 0.27, 0))
+		wind.add(stem, Vector3(0.12, 0.0, 0.22), 2.2)
 
 func _decor() -> void:
 	for t in [Vector3(-11.5, 0, -11), Vector3(11.5, 0, -11.5), Vector3(-11.5, 0, 12.5), Vector3(11.5, 0, 12.5), Vector3(-11.8, 0, 0.5)]:

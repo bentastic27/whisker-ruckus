@@ -135,6 +135,8 @@ func _physics_process(delta: float) -> void:
 			var have: float = o.linear_velocity.dot(push.normalized())
 			if have < want_speed:
 				o.apply_central_impulse(push.normalized() * o.mass * (want_speed - have) * 0.5)
+				if want_speed - have > 1.0:
+					Fx.jiggle(o)
 	if global_position.y < -5.0:
 		global_position = Vector3(0, 1, 6)
 		velocity = Vector3.ZERO

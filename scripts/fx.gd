@@ -168,3 +168,21 @@ static func steam(parent: Node3D, pos: Vector3) -> void:
 		curve.add_point(Vector2(1, 0.0))
 		p.scale_amount_curve = curve
 		p.emitting = true
+
+## Jelly wobble on a bumped prop: squash its visuals (not its collision) and spring back.
+static func jiggle(body: Node3D, strength := 1.0) -> void:
+	if body.has_meta("jiggling"):
+		return
+	body.set_meta("jiggling", true)
+	var a := 0.18 * strength
+	for c in body.get_children():
+		if c is MeshInstance3D:
+			if not c.has_meta("base_scale"):
+				c.set_meta("base_scale", c.scale)
+			var base: Vector3 = c.get_meta("base_scale")
+			c.scale = base * Vector3(1.0 + a, 1.0 - a, 1.0 + a)
+			var tw := c.create_tween()
+			tw.tween_property(c, "scale", base, 0.45).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	body.get_tree().create_timer(0.35).timeout.connect(func():
+		if is_instance_valid(body):
+			body.remove_meta("jiggling"))

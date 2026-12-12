@@ -36,40 +36,42 @@ Run the autotest (see README) before pushing; it must end with `won=true`.
   open mouth, raised brows), grumpy (cross brows, frown, steam puffs while chasing) and
   happy (squinty eyes, smile, when the cat meows hello). Carrying a fish back, they
   shake a comic fist for a moment. Faces are swappable nodes (`npc.gd set_face`).
+- Wind and wobble (2026-12-12): one cheap breeze loop (`scripts/wind.gd`) sways tree
+  tops, flowerbed flowers, scalloped awning edges and new grass tufts, with slow gusts
+  rolling west to east. Props the cat bumps do a jelly squash (`Fx.jiggle`).
 
 ## Next
 Work roughly top to bottom; one item (or a coherent slice of a big one) per nightly run.
-1. **Wind and wobble**: swaying grass, flowers and awnings; jiggly squash when props
-   are bumped, so the world feels alive.
-2. **Storybook menus**: hand-drawn style title screen, page-turn transitions that match
+
+1. **Storybook menus**: hand-drawn style title screen, page-turn transitions that match
    the notepad, storybook pause and win screens.
-3. **Settings menu** (icon based): music/sfx volume sliders, controller remapping,
+2. **Settings menu** (icon based): music/sfx volume sliders, controller remapping,
    graphics quality toggle for the laptop (outlines/shadows/tilt-shift off, lower MSAA).
    Also check performance on the Windows laptop; merge static decor into fewer meshes if slow.
-4. **Adaptive music**: sneaky tiptoe layer while carrying something or near a watching
+3. **Adaptive music**: sneaky tiptoe layer while carrying something or near a watching
    NPC, bouncy fanfare sting after a prank lands, calm loop otherwise (all synthesized).
-5. **Tilt-shift toy look**: soft depth-of-field blur at top/bottom of the screen so the
+4. **Tilt-shift toy look**: soft depth-of-field blur at top/bottom of the screen so the
     town reads like a little diorama (toggle in settings; check compat renderer support).
-6. **More areas**, each with its own picture task list and its own colour palette
+5. **More areas**, each with its own picture task list and its own colour palette
     (e.g. warm oranges for the market, cool greens for the garden, cosy indoor tones for
     the house interior), reached through the archway / doors.
-7. **Cozy home base**: a cat bed corner that fills up with little trophies from
+6. **Cozy home base**: a cat bed corner that fills up with little trophies from
     finished pranks (a can, a fish bone, a feather...), persists via the save file.
-8. **LAN multiplayer** (Ben's request: one cat per computer, Ubuntu desktop + Windows
+7. **LAN multiplayer** (Ben's request: one cat per computer, Ubuntu desktop + Windows
     laptop on the same home network, not split-screen). Godot high-level multiplayer
     (ENet): host/join from an icon menu, LAN auto-discovery via UDP broadcast so the kids
     don't type IP addresses, each player picks a cat colour, shared task list, synced
     NPCs/props (host authoritative). Needs a Windows firewall allow on first run;
     document it in the README.
-9. **Character animation**: tail swish, ear twitch, stretch and loaf idle poses;
+8. **Character animation**: tail swish, ear twitch, stretch and loaf idle poses;
     grumpy/huffy townsfolk reactions (non-violent).
-10. **Collectibles and dress-up**: hats, bows and collars unlocked by finishing tasks,
+9. **Collectibles and dress-up**: hats, bows and collars unlocked by finishing tasks,
     shown on the cat (and synced in multiplayer).
-11. **Smart camera**: avoid walls/trees, frame what the cat is doing (e.g. pull back
+10. **Smart camera**: avoid walls/trees, frame what the cat is doing (e.g. pull back
     when carrying, look toward the target).
-12. **Day and night cycle** with ambient sounds (birds by day, crickets at night) and
+11. **Day and night cycle** with ambient sounds (birds by day, crickets at night) and
     seasonal decorations.
-13. **Photo mode**: freeze, free camera, snap and save PNGs to the user's Pictures folder.
+12. **Photo mode**: freeze, free camera, snap and save PNGs to the user's Pictures folder.
 - Ongoing: tune fish seller sight range/speed and camera from the kids' play.
 
 ## Ideas
