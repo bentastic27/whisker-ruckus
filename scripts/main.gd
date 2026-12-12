@@ -469,6 +469,7 @@ func _fish_cart(p: Vector3) -> void:
 		B.add_box_shape(f, Vector3(0.55, 0.16, 0.16), Vector3.ZERO)
 		f.set_meta("hold_offset", Vector3(0, 0, -0.05))
 		f.set_meta("hold_rot", Vector3(0, 0, 0))
+		Fx.accent(f)
 		fish_seller.guarded.append(f)
 	markers["fish"] = _marker(sb, Vector3(0, 1.4, 0))
 
@@ -528,6 +529,7 @@ func _ledge_and_pot(wall: Vector3) -> void:
 		B.sphere(pot, 0.06, Color(0.95, 0.35, 0.55), Vector3(cos(ang) * 0.08, 0.46, sin(ang) * 0.08))
 	B.sphere(pot, 0.05, Color(1, 0.85, 0.2), Vector3(0, 0.47, 0))
 	B.add_cyl_shape(pot, 0.2, 0.36, Vector3.ZERO)
+	Fx.accent(pot)
 	markers["pot"] = _marker(pot, Vector3(0, 0.95, 0))
 	# Some stay-put flower boxes for decoration.
 	for x in [0.5, 1.0]:
@@ -552,6 +554,7 @@ func _bike(p: Vector3) -> void:
 	bell.position = Vector3(0.2, 1.08, -0.62)
 	sb.add_child(bell)
 	B.sphere(bell, 0.07, Color(0.95, 0.8, 0.2), Vector3.ZERO, Vector3(1, 0.7, 1))
+	Fx.accent(bell)  # the bell is the bit you poke
 	B.add_box_shape(sb, Vector3(0.3, 1.0, 1.5), Vector3(0, 0.5, 0))
 	sb.add_to_group("pokeable")
 	sb.set_script(preload("res://scripts/pokeable.gd"))

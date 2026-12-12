@@ -3,6 +3,26 @@ extends RefCounted
 ## Little bursts of joy: comic pop-up words, dust puffs and confetti. All built in code.
 
 const FONT := preload("res://fonts/PatrickHand-Regular.ttf")
+const GLOW := preload("res://scripts/grab_glow.gdshader")
+static var _glow_mats := {}
+
+## Gives every mesh under node the shared pulsing accent outline (instead of black ink),
+## marking it as something the cat can grab or poke. Width scales with the mesh size.
+static func accent(node: Node) -> void:
+	for c in node.get_children():
+		if c is MeshInstance3D and c.material_override is StandardMaterial3D:
+			var longest: float = c.mesh.get_aabb().get_longest_axis_size() * c.scale.length() / sqrt(3.0)
+			var w := snappedf(clampf(0.035 + longest * 0.03, 0.04, 0.07), 0.005)
+			if not _glow_mats.has(w):
+				var sm := ShaderMaterial.new()
+				sm.shader = GLOW
+				sm.set_shader_parameter("width", w)
+				_glow_mats[w] = sm
+			var m: StandardMaterial3D = c.material_override.duplicate()
+			m.next_pass = _glow_mats[w]
+			c.material_override = m
+		if not c is CollisionShape3D:
+			accent(c)
 
 ## A bouncy comic word ("CRASH!") that pops up over pos, floats up and fades.
 static func word(parent: Node3D, pos: Vector3, text: String, color := Color(1.0, 0.85, 0.2), size := 1.0) -> void:

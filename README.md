@@ -24,7 +24,7 @@ that place over. Locked cards are places still being built. The save file lives 
 user folder (`~/.local/share/godot/app_userdata/Whisker Ruckus/save.cfg` on Linux,
 `%APPDATA%\Godot\app_userdata\Whisker Ruckus\save.cfg` on Windows); delete it to reset.
 
-Yellow gems float over anything still to do. Chickens potter about by the east houses just for fun.
+Anything with a pulsing pink outline can be grabbed or poked. Yellow gems float over anything still to do. Chickens potter about by the east houses just for fun.
 
 **Notepad:** press Tab (or N, or Back on a gamepad), or click the notepad icon at the top
 left, to open a handwritten list of the tasks. Finished ones are crossed off. The speaker
