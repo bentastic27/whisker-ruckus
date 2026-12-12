@@ -99,6 +99,24 @@ func _run() -> void:
 		main.cat.global_position = Vector3(-4, 0.1, 6)
 		await _wait(1.2)
 		await _shot("06c_paws")
+		# Faces close-up: each face on the fish seller in turn, from a temporary camera.
+		var fs: Node3D = main.fish_seller
+		var fc := Camera3D.new()
+		main.world.add_child(fc)
+		var hp: Vector3 = fs.head.global_position
+		var fwd: Vector3 = -fs.global_transform.basis.z
+		fc.global_position = hp + fwd * 1.7 + Vector3(0, 0.15, 0)
+		fc.look_at(hp, Vector3.UP)
+		fc.current = true
+		for f in ["surprised", "grumpy", "happy"]:
+			fs._flash_face(f, 5.0)
+			if f == "grumpy":
+				Fx.steam(main.world, hp + Vector3(0, 0.35, 0))
+			await _wait(0.4)
+			await _shot("06d_face_" + f)
+		fc.queue_free()
+		cam.arm.spring_length = 5.0
+		cam.pitch = -0.42
 	if autotest:
 		await _autotest()
 	if shots_dir != "":

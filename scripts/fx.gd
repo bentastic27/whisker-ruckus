@@ -139,3 +139,32 @@ static func confetti(parent: Node3D, pos: Vector3) -> void:
 	g.add_point(0.75, Color(0.75, 0.4, 1.0))
 	p.color_initial_ramp = g
 	p.emitting = true
+
+## Little puffs of steam out of a grumpy head (comic, cartoon-style).
+static func steam(parent: Node3D, pos: Vector3) -> void:
+	if parent == null or not parent.is_inside_tree():
+		return
+	for side in [-1.0, 1.0]:
+		var p := _burst(parent, pos + Vector3(side * 0.3, 0, 0), 4, 0.8)
+		var m := SphereMesh.new()
+		m.radius = 0.08
+		m.height = 0.16
+		m.radial_segments = 6
+		m.rings = 3
+		p.mesh = m
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(1, 1, 1, 0.85)
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		p.material_override = mat
+		p.direction = Vector3(side, 1.5, 0)
+		p.spread = 20.0
+		p.initial_velocity_min = 1.0
+		p.initial_velocity_max = 1.6
+		p.gravity = Vector3(0, 0.5, 0)
+		var curve := Curve.new()
+		curve.add_point(Vector2(0, 0.4))
+		curve.add_point(Vector2(0.5, 1.0))
+		curve.add_point(Vector2(1, 0.0))
+		p.scale_amount_curve = curve
+		p.emitting = true

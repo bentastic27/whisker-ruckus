@@ -41,6 +41,10 @@ var _sidestep := 0.0
 var _sidestep_dir := 1.0
 var _look_at := Vector3.ZERO
 var _cooldown := 0.0
+var faces := {}
+var face := "normal"
+var _face_t := 0.0
+var _steam_cd := 0.0
 
 func setup() -> void:
 	collision_layer = 4
@@ -88,10 +92,8 @@ func _build() -> void:
 	B.sphere(head, 0.255, hair, Vector3(0, 0.06, 0.04), Vector3(1.0, 0.8, 1.0))
 	B.sphere(head, 0.055, skin.darkened(0.12), Vector3(0, -0.03, -0.25))  # nose
 	for s in [-1, 1]:
-		B.sphere(head, 0.05, Color.WHITE, Vector3(0.09 * s, 0.04, -0.21), Vector3(1, 1.2, 0.6))
-		B.sphere(head, 0.028, Color(0.1, 0.1, 0.12), Vector3(0.09 * s, 0.035, -0.245))
 		B.sphere(head, 0.035, Color(1.0, 0.55, 0.55), Vector3(0.15 * s, -0.06, -0.19), Vector3(1, 0.6, 0.4))  # rosy cheeks
-	B.box(head, Vector3(0.12, 0.025, 0.02), Color(0.6, 0.2, 0.25), Vector3(0, -0.12, -0.225))
+	_build_faces()
 	match hat:
 		"cap":
 			B.cyl(head, 0.24, 0.26, 0.14, hat_color, Vector3(0, 0.2, 0))
@@ -99,6 +101,48 @@ func _build() -> void:
 		"beret":
 			B.sphere(head, 0.27, hat_color, Vector3(0.04, 0.2, 0), Vector3(1.0, 0.35, 1.0))
 			B.sphere(head, 0.035, hat_color, Vector3(0.04, 0.3, 0))
+
+## Swappable faces: normal, surprised (big eyes, open "O" mouth), grumpy (cross brows,
+## frown) and happy (squinty ^ ^ eyes and a smile). Only one is visible at a time.
+func _build_faces() -> void:
+	var ink := Color(0.1, 0.1, 0.12)
+	var lip := Color(0.6, 0.2, 0.25)
+	var f := Node3D.new()
+	head.add_child(f)
+	faces["normal"] = f
+	for s in [-1, 1]:
+		B.sphere(f, 0.05, Color.WHITE, Vector3(0.09 * s, 0.04, -0.21), Vector3(1, 1.2, 0.6))
+		B.sphere(f, 0.028, ink, Vector3(0.09 * s, 0.035, -0.245))
+	B.box(f, Vector3(0.12, 0.025, 0.02), lip, Vector3(0, -0.12, -0.225))
+	f = Node3D.new()
+	head.add_child(f)
+	faces["surprised"] = f
+	for s in [-1, 1]:
+		B.sphere(f, 0.068, Color.WHITE, Vector3(0.095 * s, 0.05, -0.2), Vector3(1, 1.3, 0.6))
+		B.sphere(f, 0.02, ink, Vector3(0.095 * s, 0.05, -0.245))
+		B.box(f, Vector3(0.08, 0.018, 0.02), hair.darkened(0.3), Vector3(0.095 * s, 0.17, -0.2), Vector3(0, 0, 12 * s))
+	B.sphere(f, 0.045, Color(0.35, 0.08, 0.12), Vector3(0, -0.12, -0.215), Vector3(0.8, 1.1, 0.4))
+	f = Node3D.new()
+	head.add_child(f)
+	faces["grumpy"] = f
+	for s in [-1, 1]:
+		B.sphere(f, 0.045, Color.WHITE, Vector3(0.09 * s, 0.03, -0.21), Vector3(1, 0.8, 0.6))
+		B.sphere(f, 0.026, ink, Vector3(0.085 * s, 0.025, -0.245))
+		B.box(f, Vector3(0.1, 0.025, 0.025), hair.darkened(0.3), Vector3(0.085 * s, 0.1, -0.22), Vector3(0, 0, 25 * s))
+		B.box(f, Vector3(0.07, 0.022, 0.02), lip, Vector3(0.03 * s, -0.125, -0.225), Vector3(0, 0, -22 * s))
+	f = Node3D.new()
+	head.add_child(f)
+	faces["happy"] = f
+	for s in [-1, 1]:
+		for k in [-1, 1]:
+			B.box(f, Vector3(0.055, 0.018, 0.02), ink, Vector3(0.09 * s + 0.02 * k, 0.04, -0.235), Vector3(0, 0, -30 * k))
+		B.box(f, Vector3(0.07, 0.022, 0.02), lip, Vector3(0.03 * s, -0.12, -0.225), Vector3(0, 0, 22 * s))
+	set_face("normal")
+
+func set_face(kind: String) -> void:
+	face = kind
+	for k in faces:
+		faces[k].visible = k == kind
 
 func _say(t: String, col := Color(1, 0.85, 0.2)) -> void:
 	bubble.text = t
@@ -114,6 +158,7 @@ func _set_state(s: S) -> void:
 func _physics_process(delta: float) -> void:
 	state_t += delta
 	_cooldown = max(0.0, _cooldown - delta)
+	_update_face(delta)
 	var goal := Vector3.INF
 	var spd := WALK
 	match state:
@@ -204,6 +249,31 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	_animate(delta, Vector2(velocity.x, velocity.z).length())
 
+## Picks the face from what we're doing; a timed face (happy, surprised) wins for a moment.
+func _update_face(delta: float) -> void:
+	if _face_t > 0.0:
+		_face_t -= delta
+		return
+	var want := "normal"
+	match state:
+		S.ALERT, S.STARTLED:
+			want = "surprised"
+		S.CHASE:
+			want = "grumpy"
+		S.CARRY_BACK:
+			want = "grumpy" if state_t < 1.6 else "normal"
+	if want != face:
+		set_face(want)
+	if face == "grumpy":
+		_steam_cd -= delta
+		if _steam_cd <= 0.0:
+			_steam_cd = 0.7
+			Fx.steam(main.get_node("World"), head.global_position + Vector3(0, 0.35, 0))
+
+func _flash_face(kind: String, t: float) -> void:
+	set_face(kind)
+	_face_t = t
+
 func _flat_dist(p: Vector3) -> float:
 	return Vector2(p.x - global_position.x, p.z - global_position.z).length()
 
@@ -270,6 +340,7 @@ func startle(at: Vector3) -> void:
 		return
 	_look_at = at
 	_say("!")
+	_flash_face("surprised", 1.4)
 	Sfx.play("hey", 1.3)
 	var tw := create_tween()
 	tw.tween_property(model, "position:y", 0.45, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
@@ -281,6 +352,7 @@ func charmed() -> void:
 	if state == S.CHASE or state == S.ALERT or state == S.STARTLED:
 		return
 	_say("<3", Color(1.0, 0.45, 0.6))
+	_flash_face("happy", 1.4)
 	var t := get_tree().create_timer(1.2)
 	t.timeout.connect(func(): if bubble.text == "<3": bubble.text = "")
 
@@ -289,9 +361,15 @@ func _animate(delta: float, spd: float) -> void:
 	var amt: float = clamp(spd / WALK, 0.0, 1.3)
 	leg_l.rotation.x = sin(_walk_t) * 0.6 * amt
 	leg_r.rotation.x = -sin(_walk_t) * 0.6 * amt
-	if held:
+	if held and state == S.CARRY_BACK and state_t < 1.6:
+		# Carry with one arm and shake a (comic, harmless) fist with the other.
+		arm_l.rotation.x = lerp(arm_l.rotation.x, 1.3, 10 * delta)
+		arm_r.rotation.x = lerp(arm_r.rotation.x, 2.7, 10 * delta)
+		arm_r.rotation.z = 0.35 + sin(Time.get_ticks_msec() * 0.03) * 0.3
+	elif held:
 		arm_l.rotation.x = lerp(arm_l.rotation.x, 1.3, 10 * delta)
 		arm_r.rotation.x = lerp(arm_r.rotation.x, 1.3, 10 * delta)
+		arm_r.rotation.z = lerp(arm_r.rotation.z, 0.0, 8 * delta)
 	elif state == S.STARTLED or state == S.ALERT:
 		arm_l.rotation.z = lerp(arm_l.rotation.z, -2.6, 12 * delta)
 		arm_r.rotation.z = lerp(arm_r.rotation.z, 2.6, 12 * delta)
