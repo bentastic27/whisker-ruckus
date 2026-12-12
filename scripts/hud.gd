@@ -31,6 +31,7 @@ var task_order: Array = []
 
 func build(tasks: Array) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	layer = 5  # above the tilt-shift blur layer
 	var top := MarginContainer.new()
 	top.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	for side in ["left", "top", "right"]:
@@ -459,6 +460,21 @@ func _build_settings() -> void:
 		mark.call())
 	qrow.add_child(pretty)
 	qrow.add_child(fast)
+	# Toy-diorama blur on/off (only applies with pretty graphics).
+	var tilt := _icon_button("tilt", 110)
+	tilt.tooltip_text = "Toy blur"
+	var tilt_mark := func():
+		var on: bool = Save.get_setting("tilt", true)
+		tilt.get_child(0).highlight = on
+		tilt.get_child(0).done = false
+		tilt.modulate.a = 1.0 if on else 0.5
+		tilt.get_child(0).queue_redraw()
+	tilt.pressed.connect(func():
+		Save.set_setting("tilt", not Save.get_setting("tilt", true))
+		main.apply_settings()
+		tilt_mark.call())
+	qrow.add_child(tilt)
+	tilt_mark.call()
 	mark.call()
 	var back := _icon_button("play", 100)
 	back.tooltip_text = "Back"

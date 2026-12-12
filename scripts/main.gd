@@ -40,6 +40,7 @@ var playing := false
 var paws: Node3D
 var wind: Node
 var sun: DirectionalLight3D
+var tilt_layer: CanvasLayer
 var pot_hint_spot := Vector3.ZERO
 var basket_spot := Vector3.ZERO
 var won := false
@@ -104,6 +105,7 @@ func _ready() -> void:
 	cam.global_position = cat.global_position
 	cam.yaw = 0.0
 
+	_tilt_shift()
 	apply_settings()
 
 	hud = HudScript.new()
@@ -170,6 +172,22 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif e.is_action_pressed("notepad") and playing and not won and hud.pause_panel == null and hud.settings_panel == null:
 		hud.toggle_notepad()
 
+func _tilt_shift() -> void:
+	tilt_layer = CanvasLayer.new()
+	tilt_layer.layer = 0  # under the HUD (layer 5)
+	add_child(tilt_layer)
+	var r := ColorRect.new()
+	r.set_anchors_preset(Control.PRESET_FULL_RECT)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sm := ShaderMaterial.new()
+	sm.shader = preload("res://scripts/tiltshift.gdshader")
+	r.material = sm
+	tilt_layer.add_child(r)
+
+func set_tilt_shift(on: bool) -> void:
+	if tilt_layer:
+		tilt_layer.visible = on
+
 ## Volumes and graphics quality from the save file (Settings page in the pause book).
 func apply_settings() -> void:
 	Sfx.set_volume("Music", Save.get_setting("music", 1.0))
@@ -182,6 +200,7 @@ func set_fast_graphics(fast: bool) -> void:
 	if sun:
 		sun.shadow_enabled = not fast
 	get_viewport().msaa_3d = Viewport.MSAA_DISABLED if fast else Viewport.MSAA_2X
+	set_tilt_shift(not fast and Save.get_setting("tilt", true))
 
 func start_game(color_idx: int) -> void:
 	var c: Array = CAT_COLORS[color_idx]

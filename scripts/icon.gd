@@ -48,6 +48,7 @@ func _draw() -> void:
 		"music": _music(c, u)
 		"pretty": _pretty(c, u)
 		"fast": _fast(c, u)
+		"tilt": _tilt(c, u)
 	if done:
 		var pts := PackedVector2Array([c + Vector2(4, 22) * u, c + Vector2(16, 34) * u, c + Vector2(40, 8) * u])
 		draw_polyline(pts, Color(0.1, 0.55, 0.15), 9 * u, true)
@@ -204,3 +205,13 @@ func _fast(c: Vector2, u: float) -> void:
 	# A lightning bolt: quick and simple.
 	draw_colored_polygon(PackedVector2Array([c + Vector2(6, -32) * u, c + Vector2(-16, 4) * u, c + Vector2(-2, 4) * u, c + Vector2(-8, 32) * u, c + Vector2(16, -6) * u, c + Vector2(2, -6) * u]), Color(1.0, 0.8, 0.1))
 	draw_polyline(PackedVector2Array([c + Vector2(6, -32) * u, c + Vector2(-16, 4) * u, c + Vector2(-2, 4) * u, c + Vector2(-8, 32) * u, c + Vector2(16, -6) * u, c + Vector2(2, -6) * u, c + Vector2(6, -32) * u]), Color(0.6, 0.4, 0.1), 2.5 * u, true)
+
+func _tilt(c: Vector2, u: float) -> void:
+	# A little house, sharp in the middle with fuzzy stripes above and below.
+	for k in 3:
+		var a := 0.25 - k * 0.07
+		draw_rect(Rect2(c + Vector2(-30, -32 + k * 3) * u, Vector2(60, 6) * u), Color(0.5, 0.7, 1.0, a))
+		draw_rect(Rect2(c + Vector2(-30, 24 - k * 3) * u, Vector2(60, 6) * u), Color(0.4, 0.8, 0.4, a))
+	draw_rect(Rect2(c + Vector2(-12, -4) * u, Vector2(24, 18) * u), Color(1.0, 0.7, 0.4))
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-16, -4) * u, c + Vector2(0, -18) * u, c + Vector2(16, -4) * u]), Color(0.95, 0.25, 0.2))
+	draw_rect(Rect2(c + Vector2(-3, 4) * u, Vector2(6, 10) * u), Color(0.45, 0.3, 0.2))

@@ -49,34 +49,37 @@ Run the autotest (see README) before pushing; it must end with `won=true`.
   same tempo and length as the main loop) crossfades in while the cat carries something
   or the fish seller is alerted/chasing; music ducks under the task fanfare
   (Music -> MusicDuck -> Master buses).
+- Tilt-shift toy look (2026-12-12): single-pass screen blur at the top and bottom of the
+  screen plus a touch of saturation (`scripts/tiltshift.gdshader`, its own CanvasLayer
+  under the HUD), works in the Compatibility renderer. Toggle on the settings page; off
+  in fast graphics.
 
 ## Next
 Work roughly top to bottom; one item (or a coherent slice of a big one) per nightly run.
+
 1. **Controller remapping + laptop performance check**: icon-based button remapping on the
    settings page; check frame rate on the Windows laptop and merge static decor into fewer
    meshes if slow (the fast graphics switch already exists).
-2. **Tilt-shift toy look**: soft depth-of-field blur at top/bottom of the screen so the
-    town reads like a little diorama (toggle in settings; check compat renderer support).
-3. **More areas**, each with its own picture task list and its own colour palette
+2. **More areas**, each with its own picture task list and its own colour palette
     (e.g. warm oranges for the market, cool greens for the garden, cosy indoor tones for
     the house interior), reached through the archway / doors.
-4. **Cozy home base**: a cat bed corner that fills up with little trophies from
+3. **Cozy home base**: a cat bed corner that fills up with little trophies from
     finished pranks (a can, a fish bone, a feather...), persists via the save file.
-5. **LAN multiplayer** (Ben's request: one cat per computer, Ubuntu desktop + Windows
+4. **LAN multiplayer** (Ben's request: one cat per computer, Ubuntu desktop + Windows
     laptop on the same home network, not split-screen). Godot high-level multiplayer
     (ENet): host/join from an icon menu, LAN auto-discovery via UDP broadcast so the kids
     don't type IP addresses, each player picks a cat colour, shared task list, synced
     NPCs/props (host authoritative). Needs a Windows firewall allow on first run;
     document it in the README.
-6. **Character animation**: tail swish, ear twitch, stretch and loaf idle poses;
+5. **Character animation**: tail swish, ear twitch, stretch and loaf idle poses;
     grumpy/huffy townsfolk reactions (non-violent).
-7. **Collectibles and dress-up**: hats, bows and collars unlocked by finishing tasks,
+6. **Collectibles and dress-up**: hats, bows and collars unlocked by finishing tasks,
     shown on the cat (and synced in multiplayer).
-8. **Smart camera**: avoid walls/trees, frame what the cat is doing (e.g. pull back
+7. **Smart camera**: avoid walls/trees, frame what the cat is doing (e.g. pull back
     when carrying, look toward the target).
-9. **Day and night cycle** with ambient sounds (birds by day, crickets at night) and
+8. **Day and night cycle** with ambient sounds (birds by day, crickets at night) and
     seasonal decorations.
-10. **Photo mode**: freeze, free camera, snap and save PNGs to the user's Pictures folder.
+9. **Photo mode**: freeze, free camera, snap and save PNGs to the user's Pictures folder.
 - Ongoing: tune fish seller sight range/speed and camera from the kids' play.
 
 ## Ideas
