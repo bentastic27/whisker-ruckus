@@ -72,6 +72,10 @@ Run the autotest (see README) before pushing; it must end with `won=true`.
 - Cat animation (2026-12-12): ears on pivots that twitch now and then; after ~5 s standing
   still the cat picks an idle pose: loaf (paws tucked, tail curled round), a big stretch,
   or a quick paw groom. Townsfolk reactions are covered by the expressive faces.
+- Dress-up (2026-12-12): a row of things to wear under the cat picker: bow (2 trophies),
+  collar with bell (4), flower crown (7), party hat (10), crown (14). Locked ones show a
+  padlock and say "finish more tasks". Choice saved as settings/outfit; built on the cat
+  model in `cat.gd _dress_up`. (Multiplayer sync comes with the LAN item.)
 
 ## Next
 Work roughly top to bottom; one item (or a coherent slice of a big one) per nightly run.
@@ -87,13 +91,11 @@ Work roughly top to bottom; one item (or a coherent slice of a big one) per nigh
     don't type IP addresses, each player picks a cat colour, shared task list, synced
     NPCs/props (host authoritative). Needs a Windows firewall allow on first run;
     document it in the README.
-4. **Collectibles and dress-up**: hats, bows and collars unlocked by finishing tasks,
-    shown on the cat (and synced in multiplayer).
-5. **Smart camera**: avoid walls/trees, frame what the cat is doing (e.g. pull back
+4. **Smart camera**: avoid walls/trees, frame what the cat is doing (e.g. pull back
     when carrying, look toward the target).
-6. **Day and night cycle** with ambient sounds (birds by day, crickets at night) and
+5. **Day and night cycle** with ambient sounds (birds by day, crickets at night) and
     seasonal decorations.
-7. **Photo mode**: freeze, free camera, snap and save PNGs to the user's Pictures folder.
+6. **Photo mode**: freeze, free camera, snap and save PNGs to the user's Pictures folder.
 - Ongoing: tune fish seller sight range/speed and camera from the kids' play.
 
 ## Ideas

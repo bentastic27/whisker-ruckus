@@ -252,6 +252,38 @@ func show_start(colors: Array) -> void:
 		row.add_child(b)
 		if i == saved or focus_btn == null:
 			focus_btn = b
+	# Dress-up row: things to wear, unlocked by trophies from finished tasks.
+	var have: int = Save.get_trophies().size()
+	var orow := HBoxContainer.new()
+	orow.alignment = BoxContainer.ALIGNMENT_CENTER
+	orow.add_theme_constant_override("separation", 14)
+	v.add_child(orow)
+	var CatScript := preload("res://scripts/cat.gd")
+	var outfit_btns := {}
+	var mark := func():
+		var cur: String = Save.get_setting("outfit", "")
+		for o in outfit_btns:
+			outfit_btns[o].get_child(0).highlight = o == cur
+			outfit_btns[o].get_child(0).queue_redraw()
+	for o in CatScript.OUTFITS:
+		var cost: int = CatScript.OUTFIT_COST[o]
+		var open := have >= cost
+		var b := _icon_button("wear_" + (o if o != "" else "none") if open else "lock", 76)
+		if not open:
+			b.modulate = Color(1, 1, 1, 0.5)
+			b.tooltip_text = "Finish more tasks to unlock"
+			b.pressed.connect(func():
+				Sfx.play("pop", 0.6)
+				speak("Finish more tasks to unlock this!"))
+		else:
+			var oid: String = o
+			b.pressed.connect(func():
+				Save.set_setting("outfit", oid)
+				Sfx.play("pop", 1.2)
+				mark.call())
+			outfit_btns[o] = b
+		orow.add_child(b)
+	mark.call()
 	var hint := Label.new()
 	hint.text = "Pick your cat!"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

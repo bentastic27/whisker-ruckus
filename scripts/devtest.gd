@@ -109,6 +109,13 @@ func _run() -> void:
 		cam.yaw = 0.0
 		cam.arm.spring_length = 2.8
 		cam.pitch = -0.2
+		for o in ["bow", "flowers", "party", "crown"]:
+			main.cat.set_outfit(o)
+			main.cat.rotation.y = PI
+			await _wait(0.3)
+			await _shot("05e_wear_" + o)
+		main.cat.set_outfit("")
+		main.cat.rotation.y = PI / 2.0
 		for pose in ["loaf", "stretch", "groom"]:
 			main.cat._idle_t = 6.0
 			main.cat._idle_pose = pose

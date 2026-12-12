@@ -236,6 +236,7 @@ func set_fast_graphics(fast: bool) -> void:
 
 func start_game(color_idx: int) -> void:
 	var c: Array = CAT_COLORS[color_idx]
+	cat.outfit = Save.get_setting("outfit", "")
 	cat.set_colors(c[0], c[1])
 	cat.controls_enabled = true
 	playing = true

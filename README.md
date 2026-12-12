@@ -17,6 +17,9 @@ generated in code, so there are no asset files and no text a young reader needs.
 | Palette | Startle the painter (meow close by, or ring the bell) |
 | Moon | After everything else: nap on the sunny cushion |
 
+**Dress-up:** under the cat picker there's a row of things to wear (bow, collar, flower
+crown, party hat, crown). They unlock as you collect trophies by finishing tasks.
+
 **Settings:** pause, then press the gear. Slide the music note and the speaker to change
 volume; the sparkles button is pretty graphics, the lightning bolt is fast graphics for
 slower laptops (no outlines or shadows).

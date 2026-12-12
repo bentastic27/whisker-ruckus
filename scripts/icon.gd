@@ -51,6 +51,12 @@ func _draw() -> void:
 		"tilt": _tilt(c, u)
 		"home": _home(c, u)
 		"bed": _bed(c, u)
+		"wear_none": _wear(c, u, "")
+		"wear_bow": _wear(c, u, "bow")
+		"wear_collar": _wear(c, u, "collar")
+		"wear_flowers": _wear(c, u, "flowers")
+		"wear_party": _wear(c, u, "party")
+		"wear_crown": _wear(c, u, "crown")
 		"garden": _garden(c, u)
 		"sock": _sock(c, u)
 		"hose": _hose(c, u)
@@ -373,3 +379,32 @@ func _box(c: Vector2, u: float) -> void:
 	# Two little ears poking out.
 	for s in [-1, 1]:
 		draw_colored_polygon(PackedVector2Array([c + Vector2(s * 4, -4) * u, c + Vector2(s * 10, -18) * u, c + Vector2(s * 14, -4) * u]), Color(0.95, 0.6, 0.25))
+
+## A little cat head wearing each dress-up item.
+func _wear(c: Vector2, u: float, o: String) -> void:
+	var fur := Color(0.95, 0.6, 0.25)
+	for s in [-1, 1]:
+		draw_colored_polygon(PackedVector2Array([c + Vector2(s * 22, 0) * u, c + Vector2(s * 18, -24) * u, c + Vector2(s * 6, -12) * u]), fur)
+	draw_circle(c + Vector2(0, 6) * u, 22 * u, fur)
+	for s in [-1, 1]:
+		draw_circle(c + Vector2(s * 8, 4) * u, 3.5 * u, Color(0.1, 0.1, 0.1))
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-3, 10) * u, c + Vector2(3, 10) * u, c + Vector2(0, 14) * u]), Color(0.95, 0.5, 0.6))
+	match o:
+		"bow":
+			draw_colored_polygon(PackedVector2Array([c + Vector2(8, -14) * u, c + Vector2(-4, -22) * u, c + Vector2(-4, -6) * u]), Color(0.95, 0.2, 0.35))
+			draw_colored_polygon(PackedVector2Array([c + Vector2(8, -14) * u, c + Vector2(20, -22) * u, c + Vector2(20, -6) * u]), Color(0.95, 0.2, 0.35))
+			draw_circle(c + Vector2(8, -14) * u, 4 * u, Color(0.85, 0.15, 0.3))
+		"collar":
+			draw_rect(Rect2(c + Vector2(-16, 24) * u, Vector2(32, 6) * u), Color(0.2, 0.45, 0.95))
+			draw_circle(c + Vector2(0, 33) * u, 5 * u, Color(1.0, 0.82, 0.2))
+		"flowers":
+			var cols := [Color(1.0, 0.55, 0.75), Color(1.0, 0.95, 0.4), Color(0.7, 0.55, 1.0), Color(1, 1, 1), Color(1.0, 0.55, 0.75)]
+			for i in 5:
+				var a := PI * (1.15 + i * 0.175)
+				draw_circle(c + Vector2(0, 6) * u + Vector2(cos(a), sin(a)) * 20 * u, 5 * u, cols[i])
+		"party":
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-10, -14) * u, c + Vector2(10, -14) * u, c + Vector2(2, -40) * u]), Color(0.35, 0.65, 1.0))
+			draw_circle(c + Vector2(2, -40) * u, 4 * u, Color(1.0, 0.85, 0.2))
+		"crown":
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-14, -12) * u, c + Vector2(-14, -28) * u, c + Vector2(-7, -20) * u, c + Vector2(0, -32) * u, c + Vector2(7, -20) * u, c + Vector2(14, -28) * u, c + Vector2(14, -12) * u]), Color(1.0, 0.8, 0.2))
+			draw_circle(c + Vector2(0, -16) * u, 3 * u, Color(0.95, 0.25, 0.35))

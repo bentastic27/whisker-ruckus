@@ -19,6 +19,10 @@ var napping := false
 
 var fur := Color(0.95, 0.6, 0.25)
 var fur2 := Color(1.0, 0.95, 0.88)
+## Dress-up: "", "bow", "collar", "flowers", "party", "crown" (unlocked by trophies).
+var outfit := ""
+const OUTFITS := ["", "bow", "collar", "flowers", "party", "crown"]
+const OUTFIT_COST := {"": 0, "bow": 2, "collar": 4, "flowers": 7, "party": 10, "crown": 14}
 var model: Node3D
 var legs: Array[Node3D] = []
 var tail: Node3D
@@ -49,6 +53,10 @@ func _ready() -> void:
 	add_child(cs)
 	floor_snap_length = 0.3
 	build_model()
+
+func set_outfit(o: String) -> void:
+	outfit = o
+	set_colors(fur, fur2)
 
 func set_colors(a: Color, b: Color) -> void:
 	fur = a
@@ -99,6 +107,7 @@ func build_model() -> void:
 		B.capsule(leg, 0.085, 0.26, fur, Vector3(0, -0.1, 0))
 		B.sphere(leg, 0.095, fur2, Vector3(0, -0.21, -0.02), Vector3(1, 0.7, 1.2))
 		legs.append(leg)
+	_dress_up()
 	tail = Node3D.new()
 	tail.position = Vector3(0, 0.45, 0.42)
 	model.add_child(tail)
@@ -110,6 +119,34 @@ func build_model() -> void:
 		seg.add_child(piece)
 		B.capsule(piece, 0.08 - i * 0.008, 0.2, fur if i < 3 else fur2, Vector3(0, 0.07, 0))
 		seg = piece
+
+func _dress_up() -> void:
+	match outfit:
+		"bow":
+			for s in [-1, 1]:
+				B.prism(head, Vector3(0.1, 0.09, 0.04), Color(0.95, 0.2, 0.35), Vector3(0.11 + 0.05 * s, 0.17, -0.05), Vector3(0, 0, 90 * s))
+			B.sphere(head, 0.03, Color(0.85, 0.15, 0.3), Vector3(0.11, 0.17, -0.05))
+		"collar":
+			B.cyl(model, 0.2, 0.2, 0.05, Color(0.2, 0.45, 0.95), Vector3(0, 0.5, -0.3), Vector3(-25, 0, 0), 16)
+			B.sphere(model, 0.045, Color(1.0, 0.82, 0.2), Vector3(0, 0.42, -0.46))
+		"flowers":
+			var cols := [Color(1.0, 0.55, 0.75), Color(1.0, 0.95, 0.4), Color(0.7, 0.55, 1.0), Color(1, 1, 1), Color(1.0, 0.55, 0.75)]
+			for i in 5:
+				var a := PI * (0.15 + i * 0.175)
+				var p := Vector3(cos(a) * 0.17, 0.12 + sin(a) * 0.06, -0.02)
+				B.sphere(head, 0.035, cols[i], p)
+				B.sphere(head, 0.012, Color(1.0, 0.8, 0.2), p + Vector3(0, 0, -0.03))
+		"party":
+			B.cyl(head, 0.0, 0.08, 0.2, Color(0.35, 0.65, 1.0), Vector3(-0.02, 0.27, 0), Vector3(0, 0, 12))
+			B.sphere(head, 0.03, Color(1.0, 0.85, 0.2), Vector3(-0.04, 0.38, 0))
+			B.cyl(head, 0.082, 0.082, 0.015, Color(1.0, 0.4, 0.5), Vector3(-0.005, 0.2, 0), Vector3(0, 0, 12))
+		"crown":
+			var gold := Color(1.0, 0.8, 0.2)
+			B.cyl(head, 0.1, 0.1, 0.07, gold, Vector3(0, 0.2, 0), Vector3.ZERO, 10)
+			for i in 5:
+				var a := i * TAU / 5.0
+				B.prism(head, Vector3(0.05, 0.07, 0.02), gold, Vector3(cos(a) * 0.09, 0.26, sin(a) * 0.09), Vector3(0, -rad_to_deg(a) + 90, 0))
+			B.sphere(head, 0.02, Color(0.95, 0.25, 0.35), Vector3(0, 0.2, -0.1))
 
 func _physics_process(delta: float) -> void:
 	_meow_cd = max(0.0, _meow_cd - delta)
