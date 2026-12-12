@@ -93,21 +93,21 @@ func _run() -> void:
 			cam.yaw = v[2]
 			if v[0] == "05c_portrait":
 				main.cat.rotation.y = 0.0
-				cam.arm.spring_length = 2.6
+				cam.snap_zoom(2.6)
 				cam.pitch = -0.25
 			elif v[0] == "06_overview":
-				cam.arm.spring_length = 16.0
+				cam.snap_zoom(16.0)
 				cam.pitch = -0.7
 			await _wait(0.6)
 			await _shot(v[0])
-		cam.arm.spring_length = 5.0
+		cam.snap_zoom(5.0)
 		cam.pitch = -0.42
 		# Idle poses, seen from the side.
 		main.cat.global_position = Vector3(1, 0.1, 8)
 		main.cat.rotation.y = PI / 2.0
 		cam.global_position = main.cat.global_position
 		cam.yaw = 0.0
-		cam.arm.spring_length = 2.8
+		cam.snap_zoom(2.8)
 		cam.pitch = -0.2
 		for o in ["bow", "flowers", "party", "crown"]:
 			main.cat.set_outfit(o)
@@ -124,7 +124,7 @@ func _run() -> void:
 			await _shot("05d_idle_" + pose)
 		main.cat._idle_pose = ""
 		main.cat._idle_t = 0.0
-		cam.arm.spring_length = 5.0
+		cam.snap_zoom(5.0)
 		cam.pitch = -0.42
 		# Juice check: meow, a comic word and a confetti burst.
 		main.cat.global_position = Vector3(1, 0.1, 8)
@@ -167,7 +167,7 @@ func _run() -> void:
 			await _wait(0.4)
 			await _shot("06d_face_" + f)
 		fc.queue_free()
-		cam.arm.spring_length = 5.0
+		cam.snap_zoom(5.0)
 		cam.pitch = -0.42
 	if autotest:
 		await _autotest()
@@ -180,6 +180,18 @@ func _report(label: String) -> void:
 
 func _autotest() -> void:
 	var cat: CharacterBody3D = main.cat
+	# 0. Smart camera: run forward-right for a while; the camera should swing round behind.
+	cat.global_position = Vector3(-6, 0.1, 12)
+	main.cam.yaw = 0.0
+	main.cam._manual_t = 10.0
+	Input.action_press("move_right")
+	Input.action_press("move_fwd")
+	await _wait(1.5)
+	Input.action_release("move_right")
+	Input.action_release("move_fwd")
+	print("[autotest] cam yaw after running forward-right=", snappedf(main.cam.yaw, 0.01), " (expect below 0)")
+	main.cam.yaw = 0.0
+	await _wait(0.5)
 	# 1. Cans: walk into the tower.
 	cat.global_position = main.cans[0].get_meta("home_pos") + Vector3(0, 0, 2.0)
 	main.cam.yaw = 0.0
@@ -271,11 +283,11 @@ func _garden_run() -> void:
 		cat.global_position = Vector3(0, 0.1, 8)
 		cam.global_position = cat.global_position
 		cam.yaw = 0.0
-		cam.arm.spring_length = 18.0
+		cam.snap_zoom(18.0)
 		cam.pitch = -0.75
 		await _wait(0.8)
 		await _shot("g06_overview")
-		cam.arm.spring_length = 5.0
+		cam.snap_zoom(5.0)
 		cam.pitch = -0.42
 	if not autotest:
 		return
@@ -357,11 +369,11 @@ func _market_run() -> void:
 		cat.global_position = Vector3(0, 0.1, 8)
 		cam.global_position = cat.global_position
 		cam.yaw = 0.0
-		cam.arm.spring_length = 18.0
+		cam.snap_zoom(18.0)
 		cam.pitch = -0.75
 		await _wait(0.8)
 		await _shot("m06_overview")
-		cam.arm.spring_length = 5.0
+		cam.snap_zoom(5.0)
 		cam.pitch = -0.42
 	if not autotest:
 		return

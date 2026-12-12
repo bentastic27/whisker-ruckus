@@ -76,6 +76,10 @@ Run the autotest (see README) before pushing; it must end with `won=true`.
   collar with bell (4), flower crown (7), party hat (10), crown (14). Locked ones show a
   padlock and say "finish more tasks". Choice saved as settings/outfit; built on the cat
   model in `cat.gd _dress_up`. (Multiplayer sync comes with the LAN item.)
+- Smart camera (2026-12-12): looks a little ahead of where the cat runs, pulls back while
+  carrying something or while a townsperson is after the cat, and slowly swings back
+  behind the cat when running roughly forward and the camera hasn't been touched for
+  2.5 s. Spring arm still keeps it out of walls. Mouse wheel sets `cam.zoom`.
 
 ## Next
 Work roughly top to bottom; one item (or a coherent slice of a big one) per nightly run.
@@ -91,11 +95,9 @@ Work roughly top to bottom; one item (or a coherent slice of a big one) per nigh
     don't type IP addresses, each player picks a cat colour, shared task list, synced
     NPCs/props (host authoritative). Needs a Windows firewall allow on first run;
     document it in the README.
-4. **Smart camera**: avoid walls/trees, frame what the cat is doing (e.g. pull back
-    when carrying, look toward the target).
-5. **Day and night cycle** with ambient sounds (birds by day, crickets at night) and
+4. **Day and night cycle** with ambient sounds (birds by day, crickets at night) and
     seasonal decorations.
-6. **Photo mode**: freeze, free camera, snap and save PNGs to the user's Pictures folder.
+5. **Photo mode**: freeze, free camera, snap and save PNGs to the user's Pictures folder.
 - Ongoing: tune fish seller sight range/speed and camera from the kids' play.
 
 ## Ideas
