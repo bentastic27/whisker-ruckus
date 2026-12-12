@@ -36,17 +36,36 @@ func _shot(name: String) -> void:
 func _run() -> void:
 	# Never touch the kids' real save file from dev runs.
 	Save.path = "user://dev_save.cfg"
+	if main.area == "market":
+		await _market_run()
+		get_tree().quit()
+		return
+	if main.area == "garden":
+		await _garden_run()
+		get_tree().quit()
+		return
 	Save.wipe()
 	await _wait(0.8)
 	await _shot("00_start")
 	if autotest:
 		# Pretend an earlier session already scattered the pigeons, then resume it.
 		Save.set_done("town", ["birds"])
+	if shots_dir != "":
+		Save.add_trophy("town:cans")
+		Save.add_trophy("garden:pumpkin")
+		main.hud.pick_cat(0)
+		await _wait(0.4)
+		main.hud._turn_page(main.hud.area_panel, func(): main.hud._show_treasures(0))
+		await _wait(0.8)
+		await _shot("00c_treasures")
+		main.hud.area_panel.queue_free()
 	main.hud.pick_cat(0)
 	await _wait(0.4)
 	await _shot("00b_areas")
 	main.hud._begin(0, autotest)
 	if autotest:
+		var hinted: bool = main.paws.show_hint()
+		print("[autotest] hint trail shown=", hinted, " prints=", main.paws.get_child_count())
 		print("[autotest] resumed done=", main.done.keys(), " birds_marker_gone=", not is_instance_valid(main.markers.get("birds")) or main.markers["birds"].is_queued_for_deletion())
 	await _wait(1.0)
 	await _shot("01_play")
@@ -55,6 +74,17 @@ func _run() -> void:
 	await _shot("01b_notepad")
 	main.hud.toggle_notepad()
 	if shots_dir != "":
+		main.hud.toggle_pause()
+		await _wait(0.5)
+		await _shot("01c_pause")
+		main.hud.open_settings()
+		await _wait(0.7)
+		await _shot("01d_settings")
+		main.hud.close_settings()
+		await _wait(0.7)
+		main.hud.toggle_pause()
+		await _wait(0.2)
+		print("[shots] paused after settings closed: ", get_tree().paused)
 		var cam: Node3D = main.cam
 		var views := [["02_fish", Vector3(-6, 0, -1.5), PI * 0.1], ["03_cans", Vector3(5, 0, -2), -0.3], ["04_ledge", Vector3(9.5, 0, -10.5), 0.6], ["05_painter", Vector3(-6, 0, 5), -1.4], ["05b_chickens", Vector3(8.5, 0, 5.5), -0.4], ["05c_portrait", Vector3(1, 0, 8), PI], ["06_overview", Vector3(0, 0, 4), 0.0]]
 		for v in views:
@@ -70,6 +100,73 @@ func _run() -> void:
 				cam.pitch = -0.7
 			await _wait(0.6)
 			await _shot(v[0])
+		cam.arm.spring_length = 5.0
+		cam.pitch = -0.42
+		# Idle poses, seen from the side.
+		main.cat.global_position = Vector3(1, 0.1, 8)
+		main.cat.rotation.y = PI / 2.0
+		cam.global_position = main.cat.global_position
+		cam.yaw = 0.0
+		cam.arm.spring_length = 2.8
+		cam.pitch = -0.2
+		for o in ["bow", "flowers", "party", "crown"]:
+			main.cat.set_outfit(o)
+			main.cat.rotation.y = PI
+			await _wait(0.3)
+			await _shot("05e_wear_" + o)
+		main.cat.set_outfit("")
+		main.cat.rotation.y = PI / 2.0
+		for pose in ["loaf", "stretch", "groom"]:
+			main.cat._idle_t = 6.0
+			main.cat._idle_pose = pose
+			main.cat._pose_t = 0.0
+			await _wait(1.1)
+			await _shot("05d_idle_" + pose)
+		main.cat._idle_pose = ""
+		main.cat._idle_t = 0.0
+		cam.arm.spring_length = 5.0
+		cam.pitch = -0.42
+		# Juice check: meow, a comic word and a confetti burst.
+		main.cat.global_position = Vector3(1, 0.1, 8)
+		cam.global_position = main.cat.global_position
+		cam.yaw = 0.0
+		await _wait(0.5)
+		main.cat.meow()
+		Fx.word(main.world, Vector3(-1.2, 1.4, 6.5), "CRASH!", Color(1.0, 0.45, 0.25))
+		Fx.confetti(main.world, Vector3(2.5, 0.5, 6))
+		Fx.dust(main.world, main.cat.global_position, 14)
+		await _wait(0.2)
+		await _shot("06b_fx")
+		# Hint trail and painty paws by the easel.
+		main.cat.global_position = Vector3(-4, 0.1, 6)
+		cam.global_position = main.cat.global_position
+		cam.yaw = -0.9
+		await _wait(0.3)
+		main.paws.show_hint()
+		main.cat.global_position = Vector3(-7.5, 0.1, 3.9)
+		await _wait(0.2)
+		Input.action_press("move_back")
+		await _wait(0.9)
+		Input.action_release("move_back")
+		main.cat.global_position = Vector3(-4, 0.1, 6)
+		await _wait(1.2)
+		await _shot("06c_paws")
+		# Faces close-up: each face on the fish seller in turn, from a temporary camera.
+		var fs: Node3D = main.fish_seller
+		var fc := Camera3D.new()
+		main.world.add_child(fc)
+		var hp: Vector3 = fs.head.global_position
+		var fwd: Vector3 = -fs.global_transform.basis.z
+		fc.global_position = hp + fwd * 1.7 + Vector3(0, 0.15, 0)
+		fc.look_at(hp, Vector3.UP)
+		fc.current = true
+		for f in ["surprised", "grumpy", "happy"]:
+			fs._flash_face(f, 5.0)
+			if f == "grumpy":
+				Fx.steam(main.world, hp + Vector3(0, 0.35, 0))
+			await _wait(0.4)
+			await _shot("06d_face_" + f)
+		fc.queue_free()
 		cam.arm.spring_length = 5.0
 		cam.pitch = -0.42
 	if autotest:
@@ -154,3 +251,166 @@ func _autotest() -> void:
 	print("[autotest] save after win: wins=", Save.get_wins("town"), " done=", Save.get_done("town"), " color=", Save.get_color())
 	Save.wipe()
 	print("[autotest] won=", main.won)
+
+# ---------------------------------------------------------------- garden
+
+func _garden_run() -> void:
+	var g: Node = main.place
+	var cam: Node3D = main.cam
+	var cat: CharacterBody3D = main.cat
+	await _wait(1.0)
+	await _shot("g00_start")
+	if shots_dir != "":
+		var views := [["g01_washing", Vector3(-4, 0, -4.5), 0.0], ["g02_pond", Vector3(2, 0, 6.5), -0.7], ["g03_leaves", Vector3(-5, 0, 8.5), 0.4], ["g04_gnome", Vector3(6.5, 0, -3.5), -0.5], ["g05_bed", Vector3(-6, 0, 2), 0.0]]
+		for v in views:
+			cat.global_position = v[1]
+			cam.global_position = v[1]
+			cam.yaw = v[2]
+			await _wait(0.7)
+			await _shot(v[0])
+		cat.global_position = Vector3(0, 0.1, 8)
+		cam.global_position = cat.global_position
+		cam.yaw = 0.0
+		cam.arm.spring_length = 18.0
+		cam.pitch = -0.75
+		await _wait(0.8)
+		await _shot("g06_overview")
+		cam.arm.spring_length = 5.0
+		cam.pitch = -0.42
+	if not autotest:
+		return
+	Save.wipe()
+	# 1. Sock: stand under the line and grab.
+	var sock: RigidBody3D = g.socks[1]
+	cat.global_position = Vector3(sock.global_position.x, 0.1, sock.global_position.z + 0.5)
+	cat.rotation.y = 0.0
+	await _wait(0.3)
+	cat.try_grab()
+	await _wait(0.2)
+	print("[autotest] garden sock carrying=", cat.carrying == sock, " done=", main.done.keys())
+	# Gardener should come for it; drop it and step away.
+	cat.drop()
+	cat.global_position = Vector3(3, 0.1, 6)
+	await _wait(10.0)
+	print("[autotest] garden sock back on line? ", sock.freeze and sock.global_position.distance_to(sock.get_meta("home_pos")) < 0.3)
+	# 2. Tap.
+	cat.global_position = Vector3(3.2, 0.1, -10.0)
+	await _wait(0.3)
+	cat.try_grab()
+	await _wait(0.5)
+	print("[autotest] garden hose done=", main.done.has("hose"))
+	# 3. Butterflies.
+	cat.global_position = g._bf_home + Vector3(0, 0.1, 1.5)
+	await _wait(0.5)
+	print("[autotest] garden butterflies done=", main.done.has("butterflies"))
+	# 4. Pumpkin: roll it toward the pond.
+	var pk: RigidBody3D = g.pumpkin
+	var to: Vector3 = (Vector3(6.5, 0.5, 4.5) - pk.global_position)
+	to.y = 0
+	pk.sleeping = false
+	pk.apply_central_impulse(to.normalized() * 4.0)
+	await _wait(3.0)
+	print("[autotest] garden pumpkin done=", main.done.has("pumpkin"), " at=", pk.global_position)
+	# 5. Leaves.
+	cat.global_position = Vector3(-7, 0.1, 7.5)
+	Input.action_press("move_fwd")
+	cam.yaw = 0.0
+	await _wait(0.8)
+	Input.action_release("move_fwd")
+	await _wait(0.3)
+	print("[autotest] garden leaves done=", main.done.has("leaves"))
+	# 6. Gnome: run into it.
+	cat.global_position = g.gnome.global_position + Vector3(0, -0.35, 2.0)
+	cam.yaw = 0.0
+	await _wait(0.2)
+	Input.action_press("move_fwd")
+	await _wait(0.8)
+	Input.action_release("move_fwd")
+	await _wait(2.0)
+	print("[autotest] garden gnome done=", main.done.has("gnome"))
+	await _shot("g07_after_tasks")
+	# 7. Nap.
+	await _wait(0.5)
+	cat.global_position = main.nap_spot.global_position + Vector3(0, 0.3, 0)
+	await _wait(3.5)
+	print("[autotest] garden done=", main.done.keys())
+	print("[autotest] save garden wins=", Save.get_wins("garden"))
+	Save.wipe()
+	print("[autotest] garden won=", main.won)
+
+# ---------------------------------------------------------------- market
+
+func _market_run() -> void:
+	var m: Node = main.place
+	var cam: Node3D = main.cam
+	var cat: CharacterBody3D = main.cat
+	await _wait(1.0)
+	await _shot("m00_start")
+	if shots_dir != "":
+		var views := [["m01_knit", Vector3(-6, 0, -1.5), 0.2], ["m02_balloons", Vector3(4.5, 0, -2.5), -0.4], ["m03_fruit", Vector3(5, 0, 6.5), -0.5], ["m04_drum", Vector3(0, 0, -4.5), 0.0], ["m05_box", Vector3(-2, 0, 9.5), 0.3]]
+		for v in views:
+			cat.global_position = v[1]
+			cam.global_position = v[1]
+			cam.yaw = v[2]
+			await _wait(0.7)
+			await _shot(v[0])
+		cat.global_position = Vector3(0, 0.1, 8)
+		cam.global_position = cat.global_position
+		cam.yaw = 0.0
+		cam.arm.spring_length = 18.0
+		cam.pitch = -0.75
+		await _wait(0.8)
+		await _shot("m06_overview")
+		cam.arm.spring_length = 5.0
+		cam.pitch = -0.42
+	if not autotest:
+		return
+	Save.wipe()
+	# 1. Yarn: grab one and run.
+	var y: RigidBody3D = m.yarns[0]
+	cat.global_position = y.global_position + Vector3(0, -0.95, 0.75)
+	cat.rotation.y = 0.0
+	await _wait(0.3)
+	cat.try_grab()
+	print("[autotest] market yarn carrying=", cat.carrying == y)
+	cat.global_position += Vector3(0, 0, 4.0)
+	await _wait(0.3)
+	print("[autotest] market yarn done=", main.done.has("yarn"))
+	cat.drop()
+	# 2. Balloons: poke the cart.
+	cat.global_position = Vector3(6.5, 0.1, -4.9)
+	await _wait(0.3)
+	cat.try_grab()
+	await _wait(0.5)
+	print("[autotest] market balloons done=", main.done.has("balloons"))
+	# 3. Melon: knock one off.
+	var mel: RigidBody3D = m.melons[1]
+	mel.sleeping = false
+	mel.apply_central_impulse(Vector3(0, 0.3, 2.0) * mel.mass)
+	await _wait(2.0)
+	print("[autotest] market melon done=", main.done.has("melon"))
+	# 4. Hats: run into the stand.
+	cat.global_position = m.hat_stand.global_position + Vector3(0, -0.8, 2.0)
+	cam.yaw = 0.0
+	await _wait(0.2)
+	Input.action_press("move_fwd")
+	await _wait(0.8)
+	Input.action_release("move_fwd")
+	await _wait(2.0)
+	print("[autotest] market hats done=", main.done.has("hats"))
+	# 5. Drum: drop onto it.
+	cat.global_position = m._drum_top.global_position + Vector3(0, 1.6, 0)
+	await _wait(1.2)
+	print("[autotest] market drum done=", main.done.has("drum"))
+	# 6. Box.
+	cat.global_position = m._box_area.global_position + Vector3(0, 0.5, 0)
+	await _wait(1.0)
+	print("[autotest] market box done=", main.done.has("box"))
+	await _shot("m07_after_tasks")
+	# 7. Nap.
+	await _wait(0.5)
+	cat.global_position = main.nap_spot.global_position + Vector3(0, 0.3, 0)
+	await _wait(3.5)
+	print("[autotest] market done=", main.done.keys())
+	Save.wipe()
+	print("[autotest] market won=", main.won)

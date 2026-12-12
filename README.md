@@ -17,6 +17,13 @@ generated in code, so there are no asset files and no text a young reader needs.
 | Palette | Startle the painter (meow close by, or ring the bell) |
 | Moon | After everything else: nap on the sunny cushion |
 
+**Dress-up:** under the cat picker there's a row of things to wear (bow, collar, flower
+crown, party hat, crown). They unlock as you collect trophies by finishing tasks.
+
+**Settings:** pause, then press the gear. Slide the music note and the speaker to change
+volume; the sparkles button is pretty graphics, the lightning bolt is fast graphics for
+slower laptops (no outlines or shadows).
+
 **Saving:** progress saves by itself after every task. After picking a cat, the "Where to?"
 screen shows the town square with a dot per task (green = done) and a gold star for every
 finished round. Pick the town to carry on, or the small round-arrow button under it to start
@@ -24,7 +31,8 @@ that place over. Locked cards are places still being built. The save file lives 
 user folder (`~/.local/share/godot/app_userdata/Whisker Ruckus/save.cfg` on Linux,
 `%APPDATA%\Godot\app_userdata\Whisker Ruckus\save.cfg` on Windows); delete it to reset.
 
-Yellow gems float over anything still to do. Chickens potter about by the east houses just for fun.
+Stuck? After a minute without finishing a task, glowing orange paw prints show the way.
+Anything with a pulsing pink outline can be grabbed or poked. Yellow gems float over anything still to do. Chickens potter about by the east houses just for fun.
 
 **Notepad:** press Tab (or N, or Back on a gamepad), or click the notepad icon at the top
 left, to open a handwritten list of the tasks. Finished ones are crossed off. The speaker
@@ -32,6 +40,32 @@ button reads the unfinished tasks out loud, and clicking any line (or any task i
 top bar) reads just that one. Read-aloud uses the computer's own offline text-to-speech:
 built in on Windows; on Ubuntu it needs speech-dispatcher
 (`sudo apt install speech-dispatcher espeak-ng` if the speaker button is greyed out).
+
+## The garden (second place)
+
+Pick the garden on the "Where to?" page. Its picture list:
+
+| Icon | Task |
+| --- | --- |
+| Sock | Steal a sock off the washing line (the gardener will hang it back) |
+| Tap | Turn the garden tap to start the sprinkler |
+| Butterflies | Chase the butterflies over the flower bed |
+| Pumpkin | Roll the big pumpkin into the pond |
+| Leaves | Jump into the pile of leaves |
+| Gnome | Knock over the garden gnome |
+| Moon | After everything else: nap in the sunny spot by the hay barrow |
+
+## The market (third place)
+
+| Icon | Task |
+| --- | --- |
+| Yarn | Run off with a ball of yarn from the knitting stall (the knitter wants it back) |
+| Balloons | Poke the balloon cart to let the balloons fly away |
+| Melon | Roll a melon off the fruit table |
+| Hat stand | Knock over the hat stand |
+| Drum | Jump on the big drum (hop up the little step) |
+| Box | Hop into the cardboard box |
+| Moon | After everything else: nap on the rugs |
 
 ## Controls
 
@@ -73,6 +107,9 @@ godot --headless --path . --export-release "Windows" builds/windows/WhiskerRucku
 ```
 # scripted playthrough of every task; prints [autotest] lines and should end with won=true
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --autotest
+# same for the garden; should end with garden won=true
+xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=garden --autotest
+xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=market --autotest
 # screenshots from several viewpoints
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --shots=/tmp/shots
 ```
@@ -82,6 +119,11 @@ xvfb-run -a godot --path . --rendering-driver opengl3 -- --shots=/tmp/shots
 - `scripts/main.gd` builds the town square, props and tasks
 - `scripts/cat.gd` player cat; `scripts/npc.gd` townspeople; `scripts/pigeons.gd` the flock
 - `scripts/hud.gd` + `scripts/icon.gd` picture-only UI drawn in code
+- `scripts/fx.gd` comic pop-up words, dust puffs, confetti
+- `scripts/paws.gd` hint paw-print trails and painty footprints
+- `scripts/wind.gd` breeze that sways trees, flowers, awnings and grass
+- `scripts/garden.gd` the garden area (layout, tasks, gardener, butterflies)
+- `scripts/market.gd` the market area
 - `scripts/save.gd` save file (progress, stars, cat colour)
 - `scripts/sfx.gd` synthesized sounds and music loop
 - `scripts/build.gd` low-poly mesh helpers with toon materials; `scripts/outline.gdshader` ink outlines; `scripts/devtest.gd` autotest/screenshots

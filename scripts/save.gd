@@ -1,10 +1,10 @@
 extends RefCounted
 ## Remembers progress between play sessions (user://save.cfg), so the kids can stop
-## and pick up where they left off. Only the town square is playable so far; the other
-## areas show as locked cards on the area picker until they are built.
+## and pick up where they left off. Areas not built yet show as locked cards on the
+## area picker.
 
 const AREAS := ["town", "garden", "market", "house"]
-const PLAYABLE := ["town"]
+const PLAYABLE := ["town", "garden", "market"]
 
 static var path := "user://save.cfg"
 
@@ -49,3 +49,25 @@ static func set_color(idx: int) -> void:
 static func wipe() -> void:
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(path)
+
+static func get_setting(key: String, default):
+	return _cfg().get_value("settings", key, default)
+
+static func set_setting(key: String, value) -> void:
+	var cf := _cfg()
+	cf.set_value("settings", key, value)
+	_write(cf)
+
+## Trophies: one per task ever finished, kept forever (shown on the treasures page).
+static func get_trophies() -> Array:
+	return _cfg().get_value("trophies", "ids", [])
+
+static func add_trophy(id: String) -> bool:
+	var cf := _cfg()
+	var t: Array = cf.get_value("trophies", "ids", [])
+	if t.has(id):
+		return false
+	t.append(id)
+	cf.set_value("trophies", "ids", t)
+	_write(cf)
+	return true

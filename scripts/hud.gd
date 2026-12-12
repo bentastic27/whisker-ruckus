@@ -10,6 +10,7 @@ var bar: HBoxContainer
 var start_panel: Control
 var area_panel: Control
 var pause_panel: Control
+var settings_panel: Control
 var win_panel: Control
 var help: Label
 var notepad_panel: Control
@@ -25,11 +26,29 @@ const LINES := {
 	"pot": "Push the flower pot off the shelf",
 	"paint": "Give the painter a big surprise",
 	"nap": "Last of all, take a nap in the sunny spot",
+	"sock": "Steal a sock from the washing line",
+	"hose": "Turn the garden tap to start the sprinkler",
+	"butterflies": "Chase the butterflies",
+	"pumpkin": "Roll the big pumpkin into the pond",
+	"leaves": "Jump into the pile of leaves",
+	"gnome": "Knock over the garden gnome",
+	"yarn": "Run off with a ball of yarn",
+	"balloons": "Let the balloons fly away",
+	"melon": "Roll a melon off the fruit table",
+	"hats": "Knock over the hat stand",
+	"drum": "Jump on the big drum",
+	"box": "Hop into the cardboard box",
+}
+const AREA_TASKS := {
+	"town": ["cans", "fish", "birds", "bell", "pot", "paint", "nap"],
+	"garden": ["sock", "hose", "butterflies", "pumpkin", "leaves", "gnome", "nap"],
+	"market": ["yarn", "balloons", "melon", "hats", "drum", "box", "nap"],
 }
 var task_order: Array = []
 
 func build(tasks: Array) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	layer = 5  # above the tilt-shift blur layer
 	var top := MarginContainer.new()
 	top.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	for side in ["left", "top", "right"]:
@@ -122,15 +141,94 @@ func _icon_button(kind: String, size := 130.0) -> Button:
 	b.focus_entered.connect(func(): Sfx.play("pop", 1.4, -8.0))
 	return b
 
+## Menus are pages of a little storybook: a cream double page with a stitched spine,
+## a cover border and doodles in the margins. The book flips open when shown.
 func _center_box(parent: Control) -> VBoxContainer:
 	var cc := CenterContainer.new()
 	cc.set_anchors_preset(Control.PRESET_FULL_RECT)
 	parent.add_child(cc)
+	var book := PanelContainer.new()
+	var ps := StyleBoxFlat.new()
+	ps.bg_color = Color(1.0, 0.97, 0.86)
+	ps.border_color = Color(0.55, 0.25, 0.4)  # the book's cover peeking out
+	ps.set_border_width_all(10)
+	ps.set_corner_radius_all(18)
+	ps.shadow_color = Color(0, 0, 0, 0.35)
+	ps.shadow_size = 14
+	ps.shadow_offset = Vector2(6, 10)
+	ps.content_margin_left = 70
+	ps.content_margin_right = 70
+	ps.content_margin_top = 34
+	ps.content_margin_bottom = 34
+	book.add_theme_stylebox_override("panel", ps)
+	book.name = "Book"
+	cc.add_child(book)
+	var deco := Control.new()
+	deco.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	book.add_child(deco)
+	deco.draw.connect(func(): _draw_book_deco(deco, book.size, ps))
+	book.resized.connect(deco.queue_redraw)
 	var v := VBoxContainer.new()
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.add_theme_constant_override("separation", 28)
-	cc.add_child(v)
+	v.add_theme_constant_override("separation", 24)
+	book.add_child(v)
+	# Flip open from the spine.
+	book.resized.connect(func(): book.pivot_offset = book.size / 2.0)
+	book.scale = Vector2(0.02, 0.96)
+	book.modulate.a = 0.0
+	var tw := book.create_tween().set_parallel()
+	tw.tween_property(book, "scale", Vector2.ONE, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(book, "modulate:a", 1.0, 0.12)
+	Sfx.play("page", randf_range(0.95, 1.1), -4.0)
 	return v
+
+func _draw_book_deco(c: Control, size: Vector2, ps: StyleBoxFlat) -> void:
+	var o := Vector2(-ps.content_margin_left, -ps.content_margin_top)
+	var mid := o.x + size.x / 2.0
+	# Spine: soft fold shadow and stitches.
+	for i in 6:
+		c.draw_line(Vector2(mid - 3 + i, o.y + 10), Vector2(mid - 3 + i, o.y + size.y - 10), Color(0.6, 0.5, 0.4, 0.06 * (3 - abs(i - 2.5))), 1.0)
+	var y := o.y + 26
+	while y < o.y + size.y - 20:
+		c.draw_line(Vector2(mid, y), Vector2(mid, y + 9), Color(0.55, 0.25, 0.4, 0.5), 2.0)
+		y += 20
+	# Doodles in the corners: paw prints, little stars and a ball of yarn.
+	var ink := Color(0.55, 0.45, 0.6, 0.45)
+	_doodle_paw(c, o + Vector2(30, size.y - 40), 0.9, ink)
+	_doodle_paw(c, o + Vector2(58, size.y - 62), 0.9, ink)
+	_doodle_paw(c, o + Vector2(size.x - 40, 34), 0.8, ink)
+	for p in [o + Vector2(size.x - 34, size.y - 34), o + Vector2(30, 30)]:
+		var pts := PackedVector2Array()
+		for i in 11:
+			var a := -PI / 2 + i * PI / 5
+			pts.append(p + Vector2(cos(a), sin(a)) * (11.0 if i % 2 == 0 else 5.0))
+		c.draw_polyline(pts, Color(0.95, 0.7, 0.2, 0.7), 2.0, true)
+	var yarn := o + Vector2(size.x - 70, size.y - 30)
+	c.draw_arc(yarn, 12, 0, TAU, 20, Color(0.9, 0.4, 0.55, 0.6), 2.0, true)
+	c.draw_arc(yarn + Vector2(-3, 2), 7, 0.4, 3.6, 12, Color(0.9, 0.4, 0.55, 0.6), 2.0, true)
+	c.draw_polyline(PackedVector2Array([yarn + Vector2(-12, 4), yarn + Vector2(-30, 10), yarn + Vector2(-44, 2)]), Color(0.9, 0.4, 0.55, 0.6), 2.0, true)
+
+func _doodle_paw(c: Control, p: Vector2, s: float, col: Color) -> void:
+	c.draw_circle(p, 7 * s, col)
+	for i in 4:
+		var a := -2.4 + i * 0.6
+		c.draw_circle(p + Vector2(cos(a), sin(a)) * 11 * s, 3.2 * s, col)
+
+## Turn the current page: the old book folds shut, then next() builds the new one.
+func _turn_page(panel: Control, next: Callable) -> void:
+	var book := panel.find_child("Book", true, false) as Control
+	if book == null:
+		panel.queue_free()
+		next.call()
+		return
+	for b in panel.find_children("*", "Button", true, false):
+		(b as Button).disabled = true
+	var tw := book.create_tween().set_parallel()
+	tw.tween_property(book, "scale:x", 0.02, 0.18).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tw.tween_property(book, "modulate:a", 0.0, 0.18)
+	tw.chain().tween_callback(func():
+		panel.queue_free()
+		next.call())
 
 # ------------------------------------------------------------ start
 
@@ -150,24 +248,58 @@ func show_start(colors: Array) -> void:
 		ic.tint = colors[i][0]
 		ic.tint2 = colors[i][1]
 		var idx := i
-		b.pressed.connect(func(): pick_cat(idx))
+		b.pressed.connect(func(): _turn_page(start_panel, func(): pick_cat(idx)))
 		row.add_child(b)
 		if i == saved or focus_btn == null:
 			focus_btn = b
+	# Dress-up row: things to wear, unlocked by trophies from finished tasks.
+	var have: int = Save.get_trophies().size()
+	var orow := HBoxContainer.new()
+	orow.alignment = BoxContainer.ALIGNMENT_CENTER
+	orow.add_theme_constant_override("separation", 14)
+	v.add_child(orow)
+	var CatScript := preload("res://scripts/cat.gd")
+	var outfit_btns := {}
+	var mark := func():
+		var cur: String = Save.get_setting("outfit", "")
+		for o in outfit_btns:
+			outfit_btns[o].get_child(0).highlight = o == cur
+			outfit_btns[o].get_child(0).queue_redraw()
+	for o in CatScript.OUTFITS:
+		var cost: int = CatScript.OUTFIT_COST[o]
+		var open := have >= cost
+		var b := _icon_button("wear_" + (o if o != "" else "none") if open else "lock", 76)
+		if not open:
+			b.modulate = Color(1, 1, 1, 0.5)
+			b.tooltip_text = "Finish more tasks to unlock"
+			b.pressed.connect(func():
+				Sfx.play("pop", 0.6)
+				speak("Finish more tasks to unlock this!"))
+		else:
+			var oid: String = o
+			b.pressed.connect(func():
+				Save.set_setting("outfit", oid)
+				Sfx.play("pop", 1.2)
+				mark.call())
+			outfit_btns[o] = b
+		orow.add_child(b)
+	mark.call()
 	var hint := Label.new()
 	hint.text = "Pick your cat!"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.add_theme_font_size_override("font_size", 28)
+	hint.add_theme_font_size_override("font_size", 34)
+	hint.add_theme_color_override("font_color", Color(0.15, 0.2, 0.55))
 	v.add_child(hint)
 	focus_btn.call_deferred("grab_focus")
 
 ## Second start screen: where to play. Each area card shows a dot per task
 ## (green when done in the saved round) and a gold star for every finished round.
-func pick_cat(idx: int) -> void:
-	Sfx.play("meow")
-	if start_panel:
+func pick_cat(idx: int, quiet := false) -> void:
+	if not quiet:
+		Sfx.play("meow")
+	if start_panel and is_instance_valid(start_panel):
 		start_panel.queue_free()
-		start_panel = null
+	start_panel = null
 	area_panel = _overlay()
 	var v := _center_box(area_panel)
 	_title(v, "Where to?", 64)
@@ -175,7 +307,7 @@ func pick_cat(idx: int) -> void:
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 30)
 	v.add_child(row)
-	var town_btn: Button = null
+	var first_btn: Button = null
 	for area in Save.AREAS:
 		var col := VBoxContainer.new()
 		col.add_theme_constant_override("separation", 10)
@@ -192,9 +324,10 @@ func pick_cat(idx: int) -> void:
 				Sfx.play("pop", 0.6)
 				speak("Coming soon!"))
 			continue
-		town_btn = b
+		if first_btn == null or area == main.area:
+			first_btn = b
 		var a: String = area
-		b.pressed.connect(func(): _begin(idx, true, a))
+		b.pressed.connect(func(): _go_area(idx, a, true))
 		col.add_child(_progress_strip(area))
 		if not Save.get_done(area).is_empty():
 			# Small "start over" button, for a brand new round in this area.
@@ -203,20 +336,93 @@ func pick_cat(idx: int) -> void:
 			fresh.tooltip_text = "Start this place over"
 			fresh.pressed.connect(func():
 				Save.clear_progress(a)
-				_begin(idx, false, a))
+				_go_area(idx, a, false))
 			col.add_child(fresh)
-	town_btn.call_deferred("grab_focus")
+	# The cat's cosy corner, where trophies from finished pranks collect.
+	var bed := _icon_button("bed", 96)
+	bed.tooltip_text = "My treasures"
+	bed.pressed.connect(func(): _turn_page(area_panel, func(): _show_treasures(idx)))
+	var bc := CenterContainer.new()
+	bc.add_child(bed)
+	v.add_child(bc)
+	first_btn.call_deferred("grab_focus")
+
+## Treasures page: a cat bed surrounded by a little trophy for every task ever done,
+## one shelf per place. Not-yet-won trophies show as faint outlines to look forward to.
+func _show_treasures(idx: int) -> void:
+	area_panel = _overlay()
+	var v := _center_box(area_panel)
+	_title(v, "My treasures", 60)
+	var got: Array = Save.get_trophies()
+	var top := HBoxContainer.new()
+	top.alignment = BoxContainer.ALIGNMENT_CENTER
+	top.add_theme_constant_override("separation", 30)
+	v.add_child(top)
+	var bed := Icon.new("bed")
+	bed.custom_minimum_size = Vector2(130, 130)
+	top.add_child(bed)
+	var stars := Control.new()
+	var total := 0
+	for a in AREA_TASKS:
+		total += Save.get_wins(a)
+	stars.custom_minimum_size = Vector2(200, 130)
+	stars.draw.connect(func():
+		var shown := mini(total, 10)
+		for i in shown:
+			_star(stars, Vector2(20 + (i % 5) * 40, 40 + (i / 5) * 46), 17)
+		if total == 0:
+			stars.draw_arc(Vector2(100, 60), 22, 0, TAU, 24, Color(0.75, 0.7, 0.65), 3, true))
+	top.add_child(stars)
+	for a in AREA_TASKS:
+		var shelf := HBoxContainer.new()
+		shelf.add_theme_constant_override("separation", 10)
+		shelf.alignment = BoxContainer.ALIGNMENT_CENTER
+		v.add_child(shelf)
+		var ai := Icon.new(a)
+		ai.custom_minimum_size = Vector2(70, 70)
+		shelf.add_child(ai)
+		var sep := VSeparator.new()
+		shelf.add_child(sep)
+		for t in AREA_TASKS[a]:
+			var ic := Icon.new(t)
+			ic.custom_minimum_size = Vector2(62, 62)
+			var have: bool = got.has(a + ":" + t)
+			if have:
+				ic.highlight = true
+			else:
+				ic.modulate = Color(1, 1, 1, 0.22)
+			var line: String = LINES[t]
+			ic.mouse_filter = Control.MOUSE_FILTER_STOP
+			ic.gui_input.connect(func(e):
+				if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+					speak(line))
+			shelf.add_child(ic)
+	var back := _icon_button("play", 96)
+	back.tooltip_text = "Back"
+	back.pressed.connect(func(): _turn_page(area_panel, func(): pick_cat(idx, true)))
+	var cc := CenterContainer.new()
+	cc.add_child(back)
+	v.add_child(cc)
+	back.call_deferred("grab_focus")
+
+## The town is already built behind the title page; other places rebuild the world.
+func _go_area(idx: int, a: String, resume: bool) -> void:
+	if a == main.area:
+		_begin(idx, resume, a)
+	else:
+		main.enter_area(a, idx)
 
 func _progress_strip(area: String) -> Control:
 	var done: Array = Save.get_done(area)
 	var wins := Save.get_wins(area)
 	var strip := Control.new()
-	var n := task_order.size()
+	var order: Array = AREA_TASKS.get(area, task_order)
+	var n := order.size()
 	strip.custom_minimum_size = Vector2(max(n * 22, 170), 54)
 	strip.draw.connect(func():
 		var x0 := (strip.size.x - n * 22) / 2.0 + 11
 		for i in n:
-			var c := Color(0.3, 0.85, 0.35) if done.has(task_order[i]) else Color(1, 1, 1, 0.35)
+			var c := Color(0.3, 0.85, 0.35) if done.has(order[i]) else Color(0.88, 0.84, 0.78)
 			strip.draw_circle(Vector2(x0 + i * 22, 10), 8, c)
 			strip.draw_arc(Vector2(x0 + i * 22, 10), 8, 0, TAU, 16, Color(0.2, 0.15, 0.3), 2, true)
 		var shown := mini(wins, 5)
@@ -290,6 +496,8 @@ func unlock_nap() -> void:
 # ------------------------------------------------------------ pause / win
 
 func toggle_pause() -> void:
+	if settings_panel:
+		return
 	if pause_panel:
 		pause_panel.queue_free()
 		pause_panel = null
@@ -307,10 +515,143 @@ func toggle_pause() -> void:
 	var again := _icon_button("restart")
 	again.pressed.connect(main.restart)
 	row.add_child(again)
+	var home := _icon_button("home")
+	home.tooltip_text = "Back to the storybook"
+	home.pressed.connect(main.go_home)
+	row.add_child(home)
+	var gear := _icon_button("gear")
+	gear.tooltip_text = "Settings"
+	gear.pressed.connect(open_settings)
+	row.add_child(gear)
 	var quit := _icon_button("quit")
 	quit.pressed.connect(func(): get_tree().quit())
 	row.add_child(quit)
 	play.call_deferred("grab_focus")
+
+# ------------------------------------------------------------ settings
+
+## Settings page (icons only): music and sound volume sliders, and a pretty/fast picture
+## switch for the graphics. Opened from the pause book; changes save straight away.
+func open_settings() -> void:
+	_turn_page(pause_panel, _build_settings)
+	pause_panel = null
+
+func close_settings() -> void:
+	var sp := settings_panel
+	settings_panel = null
+	_turn_page(sp, toggle_pause)
+
+func _build_settings() -> void:
+	settings_panel = _overlay()
+	var v := _center_box(settings_panel)
+	var first: Control = null
+	for row_def in [["music", "music"], ["speaker", "sfx"]]:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 24)
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		v.add_child(row)
+		var ic := Icon.new(row_def[0])
+		ic.custom_minimum_size = Vector2(90, 90)
+		row.add_child(ic)
+		var key: String = row_def[1]
+		var sl := _slider(Save.get_setting(key, 1.0))
+		sl.value_changed.connect(func(val: float):
+			Sfx.set_volume("Music" if key == "music" else "SFX", val)
+			Save.set_setting(key, val)
+			if key == "sfx":
+				Sfx.play("pop"))
+		row.add_child(sl)
+		if first == null:
+			first = sl
+	var qrow := HBoxContainer.new()
+	qrow.add_theme_constant_override("separation", 40)
+	qrow.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_child(qrow)
+	var fast_now: bool = Save.get_setting("fast", false)
+	var pretty := _icon_button("pretty", 110)
+	pretty.tooltip_text = "Pretty graphics"
+	var fast := _icon_button("fast", 110)
+	fast.tooltip_text = "Fast graphics (for slower computers)"
+	var mark := func():
+		var f: bool = Save.get_setting("fast", false)
+		pretty.get_child(0).highlight = not f
+		fast.get_child(0).highlight = f
+		pretty.get_child(0).queue_redraw()
+		fast.get_child(0).queue_redraw()
+	pretty.pressed.connect(func():
+		Save.set_setting("fast", false)
+		main.set_fast_graphics(false)
+		mark.call())
+	fast.pressed.connect(func():
+		Save.set_setting("fast", true)
+		main.set_fast_graphics(true)
+		mark.call())
+	qrow.add_child(pretty)
+	qrow.add_child(fast)
+	# Toy-diorama blur on/off (only applies with pretty graphics).
+	var tilt := _icon_button("tilt", 110)
+	tilt.tooltip_text = "Toy blur"
+	var tilt_mark := func():
+		var on: bool = Save.get_setting("tilt", true)
+		tilt.get_child(0).highlight = on
+		tilt.get_child(0).done = false
+		tilt.modulate.a = 1.0 if on else 0.5
+		tilt.get_child(0).queue_redraw()
+	tilt.pressed.connect(func():
+		Save.set_setting("tilt", not Save.get_setting("tilt", true))
+		main.apply_settings()
+		tilt_mark.call())
+	qrow.add_child(tilt)
+	tilt_mark.call()
+	mark.call()
+	var back := _icon_button("play", 100)
+	back.tooltip_text = "Back"
+	back.pressed.connect(close_settings)
+	var cc := CenterContainer.new()
+	cc.add_child(back)
+	v.add_child(cc)
+	first.call_deferred("grab_focus")
+
+func _slider(value: float) -> HSlider:
+	var sl := HSlider.new()
+	sl.min_value = 0.0
+	sl.max_value = 1.0
+	sl.step = 0.1
+	sl.value = value
+	sl.custom_minimum_size = Vector2(360, 60)
+	sl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color(0.85, 0.8, 0.72)
+	track.set_corner_radius_all(10)
+	track.content_margin_top = 10
+	track.content_margin_bottom = 10
+	var fill := track.duplicate()
+	fill.bg_color = Color(0.4, 0.75, 0.4)
+	sl.add_theme_stylebox_override("slider", track)
+	sl.add_theme_stylebox_override("grabber_area", fill)
+	sl.add_theme_stylebox_override("grabber_area_highlight", fill)
+	var knob := _knob_texture(Color(1.0, 0.75, 0.2))
+	sl.add_theme_icon_override("grabber", knob)
+	sl.add_theme_icon_override("grabber_highlight", _knob_texture(Color(1.0, 0.85, 0.35)))
+	var focus := StyleBoxFlat.new()
+	focus.draw_center = false
+	focus.border_color = Color(1, 0.85, 0.2)
+	focus.set_border_width_all(4)
+	focus.set_corner_radius_all(14)
+	sl.add_theme_stylebox_override("focus", focus)
+	sl.mouse_entered.connect(sl.grab_focus)
+	return sl
+
+func _knob_texture(col: Color) -> ImageTexture:
+	var n := 44
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	var c := Vector2(n / 2.0, n / 2.0)
+	for y in n:
+		for x in n:
+			var d := Vector2(x + 0.5, y + 0.5).distance_to(c)
+			if d < n / 2.0 - 1:
+				img.set_pixel(x, y, col if d < n / 2.0 - 4 else Color(0.35, 0.25, 0.3))
+	return ImageTexture.create_from_image(img)
 
 func show_win() -> void:
 	win_panel = _overlay()
@@ -333,8 +674,13 @@ func show_win() -> void:
 	_title(v, "Purr-fect!", 80)
 	var again := _icon_button("restart")
 	again.pressed.connect(main.restart)
-	var cc := CenterContainer.new()
+	var home := _icon_button("home")
+	home.pressed.connect(main.go_home)
+	var cc := HBoxContainer.new()
+	cc.alignment = BoxContainer.ALIGNMENT_CENTER
+	cc.add_theme_constant_override("separation", 40)
 	cc.add_child(again)
+	cc.add_child(home)
 	v.add_child(cc)
 	again.call_deferred("grab_focus")
 	star.scale = Vector2.ZERO

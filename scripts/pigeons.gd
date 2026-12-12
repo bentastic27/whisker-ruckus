@@ -76,6 +76,7 @@ func scatter() -> void:
 	flying = true
 	fly_t = 0.0
 	Sfx.play("flap")
+	Fx.word(get_parent(), global_position + Vector3(0, 1.4, 0), "FLAP FLAP!", Color(0.75, 0.9, 1.0), 0.9)
 	# Relocate the flock's landing spot so they come down somewhere else.
 	if spots.size() > 0:
 		var old := global_position

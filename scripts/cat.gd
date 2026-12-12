@@ -19,6 +19,10 @@ var napping := false
 
 var fur := Color(0.95, 0.6, 0.25)
 var fur2 := Color(1.0, 0.95, 0.88)
+## Dress-up: "", "bow", "collar", "flowers", "party", "crown" (unlocked by trophies).
+var outfit := ""
+const OUTFITS := ["", "bow", "collar", "flowers", "party", "crown"]
+const OUTFIT_COST := {"": 0, "bow": 2, "collar": 4, "flowers": 7, "party": 10, "crown": 14}
 var model: Node3D
 var legs: Array[Node3D] = []
 var tail: Node3D
@@ -28,6 +32,13 @@ var _walk_t := 0.0
 var _meow_cd := 0.0
 var _was_on_floor := true
 var _knock := 0.0
+var _fall_speed := 0.0
+var ears: Array[Node3D] = []
+var _idle_t := 0.0
+var _idle_pose := ""   # "", "loaf", "stretch", "groom"
+var _pose_t := 0.0
+var _ear_cd := 2.0
+var _squash: Tween
 
 func _ready() -> void:
 	add_to_group("cat")
@@ -42,6 +53,10 @@ func _ready() -> void:
 	add_child(cs)
 	floor_snap_length = 0.3
 	build_model()
+
+func set_outfit(o: String) -> void:
+	outfit = o
+	set_colors(fur, fur2)
 
 func set_colors(a: Color, b: Color) -> void:
 	fur = a
@@ -65,9 +80,17 @@ func build_model() -> void:
 	B.sphere(head, 0.2, fur, Vector3.ZERO, Vector3(1.15, 0.95, 1.0))
 	B.sphere(head, 0.1, fur2, Vector3(0, -0.06, -0.14), Vector3(1.3, 0.8, 0.8))  # muzzle
 	B.sphere(head, 0.03, Color(1.0, 0.45, 0.6), Vector3(0, -0.01, -0.215))  # nose
+	ears.clear()
 	for s in [-1, 1]:
-		B.prism(head, Vector3(0.16, 0.18, 0.07), fur, Vector3(0.12 * s, 0.2, 0.0), Vector3(0, 0, -14 * s))
-		B.prism(head, Vector3(0.09, 0.1, 0.02), Color(1.0, 0.65, 0.75), Vector3(0.12 * s, 0.19, -0.036), Vector3(0, 0, -14 * s))
+		# Ears sit on a pivot at their base so they can twitch.
+		var ear := Node3D.new()
+		ear.position = Vector3(0.12 * s, 0.13, 0.0)
+		ear.rotation_degrees = Vector3(0, 0, -14 * s)
+		head.add_child(ear)
+		B.prism(ear, Vector3(0.16, 0.18, 0.07), fur, Vector3(0, 0.07, 0))
+		B.prism(ear, Vector3(0.09, 0.1, 0.02), Color(1.0, 0.65, 0.75), Vector3(0, 0.06, -0.036))
+		ear.set_meta("base", ear.rotation)
+		ears.append(ear)
 		B.sphere(head, 0.055, Color.WHITE, Vector3(0.085 * s, 0.04, -0.155), Vector3(0.9, 1.15, 0.6))
 		B.sphere(head, 0.035, Color(0.1, 0.1, 0.12), Vector3(0.085 * s, 0.035, -0.18), Vector3(0.9, 1.2, 0.6))
 		B.sphere(head, 0.012, Color.WHITE, Vector3(0.075 * s, 0.055, -0.2))
@@ -84,6 +107,7 @@ func build_model() -> void:
 		B.capsule(leg, 0.085, 0.26, fur, Vector3(0, -0.1, 0))
 		B.sphere(leg, 0.095, fur2, Vector3(0, -0.21, -0.02), Vector3(1, 0.7, 1.2))
 		legs.append(leg)
+	_dress_up()
 	tail = Node3D.new()
 	tail.position = Vector3(0, 0.45, 0.42)
 	model.add_child(tail)
@@ -95,6 +119,34 @@ func build_model() -> void:
 		seg.add_child(piece)
 		B.capsule(piece, 0.08 - i * 0.008, 0.2, fur if i < 3 else fur2, Vector3(0, 0.07, 0))
 		seg = piece
+
+func _dress_up() -> void:
+	match outfit:
+		"bow":
+			for s in [-1, 1]:
+				B.prism(head, Vector3(0.1, 0.09, 0.04), Color(0.95, 0.2, 0.35), Vector3(0.11 + 0.05 * s, 0.17, -0.05), Vector3(0, 0, 90 * s))
+			B.sphere(head, 0.03, Color(0.85, 0.15, 0.3), Vector3(0.11, 0.17, -0.05))
+		"collar":
+			B.cyl(model, 0.2, 0.2, 0.05, Color(0.2, 0.45, 0.95), Vector3(0, 0.5, -0.3), Vector3(-25, 0, 0), 16)
+			B.sphere(model, 0.045, Color(1.0, 0.82, 0.2), Vector3(0, 0.42, -0.46))
+		"flowers":
+			var cols := [Color(1.0, 0.55, 0.75), Color(1.0, 0.95, 0.4), Color(0.7, 0.55, 1.0), Color(1, 1, 1), Color(1.0, 0.55, 0.75)]
+			for i in 5:
+				var a := PI * (0.15 + i * 0.175)
+				var p := Vector3(cos(a) * 0.17, 0.12 + sin(a) * 0.06, -0.02)
+				B.sphere(head, 0.035, cols[i], p)
+				B.sphere(head, 0.012, Color(1.0, 0.8, 0.2), p + Vector3(0, 0, -0.03))
+		"party":
+			B.cyl(head, 0.0, 0.08, 0.2, Color(0.35, 0.65, 1.0), Vector3(-0.02, 0.27, 0), Vector3(0, 0, 12))
+			B.sphere(head, 0.03, Color(1.0, 0.85, 0.2), Vector3(-0.04, 0.38, 0))
+			B.cyl(head, 0.082, 0.082, 0.015, Color(1.0, 0.4, 0.5), Vector3(-0.005, 0.2, 0), Vector3(0, 0, 12))
+		"crown":
+			var gold := Color(1.0, 0.8, 0.2)
+			B.cyl(head, 0.1, 0.1, 0.07, gold, Vector3(0, 0.2, 0), Vector3.ZERO, 10)
+			for i in 5:
+				var a := i * TAU / 5.0
+				B.prism(head, Vector3(0.05, 0.07, 0.02), gold, Vector3(cos(a) * 0.09, 0.26, sin(a) * 0.09), Vector3(0, -rad_to_deg(a) + 90, 0))
+			B.sphere(head, 0.02, Color(0.95, 0.25, 0.35), Vector3(0, 0.2, -0.1))
 
 func _physics_process(delta: float) -> void:
 	_meow_cd = max(0.0, _meow_cd - delta)
@@ -118,6 +170,7 @@ func _physics_process(delta: float) -> void:
 	elif controls_enabled and not napping and Input.is_action_just_pressed("jump"):
 		velocity.y = JUMP
 		Sfx.play("jump")
+		_squish(Vector3(0.8, 1.28, 0.8), 0.25)
 	move_and_slide()
 	# Gently shove physics props we bump into.
 	for i in get_slide_collision_count():
@@ -132,11 +185,22 @@ func _physics_process(delta: float) -> void:
 			var have: float = o.linear_velocity.dot(push.normalized())
 			if have < want_speed:
 				o.apply_central_impulse(push.normalized() * o.mass * (want_speed - have) * 0.5)
+				if want_speed - have > 1.0:
+					Fx.jiggle(o)
 	if global_position.y < -5.0:
 		global_position = Vector3(0, 1, 6)
 		velocity = Vector3.ZERO
+	if not is_on_floor():
+		_fall_speed = max(_fall_speed, -velocity.y)
 	if is_on_floor() and not _was_on_floor:
 		Sfx.play("pop", 0.6, -12.0)
+		if _fall_speed > 4.0:
+			# Squash on landing, with a puff of dust; bigger drops give a boing.
+			_squish(Vector3(1.3, 0.7, 1.3), 0.3)
+			Fx.dust(main.get_node("World"), global_position, 8 if _fall_speed < 9.0 else 14)
+			if _fall_speed > 9.0:
+				Sfx.play("boing", 1.0, -6.0)
+		_fall_speed = 0.0
 	_was_on_floor = is_on_floor()
 	# Face movement direction.
 	var flat := Vector3(velocity.x, 0, velocity.z)
@@ -161,6 +225,21 @@ func _animate(delta: float, spd: float) -> void:
 		head.rotation.x = lerp(head.rotation.x, 0.4, 3.0 * delta)
 		tail.rotation.y = sin(Time.get_ticks_msec() * 0.001) * 0.3
 		return
+	_ear_twitch(delta)
+	# Idle poses after standing still for a while: loaf, big stretch or a quick groom.
+	if spd < 0.2 and is_on_floor() and carrying == null:
+		_idle_t += delta
+	else:
+		_idle_t = 0.0
+		_idle_pose = ""
+	if _idle_t > 5.0 and _idle_pose == "":
+		_idle_pose = ["loaf", "stretch", "groom"][randi() % 3]
+		_pose_t = 0.0
+	if _idle_pose != "":
+		_pose_t += delta
+		_animate_idle(delta)
+		return
+	model.rotation.x = lerp(model.rotation.x, 0.0, 10.0 * delta)
 	_walk_t += delta * (2.0 + spd * 2.4)
 	var amt: float = clamp(spd / SPEED, 0.0, 1.0)
 	for i in legs.size():
@@ -172,7 +251,63 @@ func _animate(delta: float, spd: float) -> void:
 	model.position.y = abs(sin(_walk_t)) * 0.04 * amt
 	tail.rotation.z = sin(Time.get_ticks_msec() * 0.004) * 0.35
 	tail.rotation.x = -0.2 + 0.3 * amt
+	tail.rotation.y = lerp(tail.rotation.y, 0.0, 6.0 * delta)
 	head.rotation.x = lerp(head.rotation.x, 0.0, 5.0 * delta)
+	head.rotation.y = lerp(head.rotation.y, 0.0, 6.0 * delta)
+
+## Squash-and-stretch the whole model, then spring back.
+func _squish(to: Vector3, dur: float) -> void:
+	if model == null or napping:
+		return
+	if _squash and _squash.is_valid():
+		_squash.kill()
+	model.scale = to
+	_squash = model.create_tween()
+	_squash.tween_property(model, "scale", Vector3.ONE, dur).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+
+func _ear_twitch(delta: float) -> void:
+	_ear_cd -= delta
+	for e in ears:
+		e.rotation = e.rotation.lerp(e.get_meta("base"), 12.0 * delta)
+	if _ear_cd <= 0.0 and ears.size() == 2:
+		_ear_cd = randf_range(1.5, 4.5)
+		var e: Node3D = ears[randi() % 2]
+		e.rotation += Vector3(randf_range(-0.5, 0.2), randf_range(-0.6, 0.6), 0)
+
+func _animate_idle(delta: float) -> void:
+	var t := Time.get_ticks_msec() * 0.001
+	match _idle_pose:
+		"loaf":
+			# Tuck the paws in and settle down like a loaf of bread, tail curled round.
+			model.position.y = lerp(model.position.y, -0.12, 4.0 * delta)
+			for l in legs:
+				l.rotation.x = lerp(l.rotation.x, 1.3 if l.position.z < 0 else -1.3, 5.0 * delta)
+			head.rotation.x = lerp(head.rotation.x, 0.08 + sin(t * 0.8) * 0.03, 3.0 * delta)
+			tail.rotation.y = lerp(tail.rotation.y, 1.1, 2.0 * delta)
+			tail.rotation.x = lerp(tail.rotation.x, 0.9, 2.0 * delta)
+		"stretch":
+			# Front paws forward, bottom up, then back to standing.
+			var k: float = clamp(sin(clamp(_pose_t / 2.4, 0.0, 1.0) * PI) * 1.4, 0.0, 1.0)
+			model.rotation.x = lerp(model.rotation.x, -0.35 * k, 8.0 * delta)
+			model.position.y = lerp(model.position.y, -0.06 * k, 8.0 * delta)
+			for i in legs.size():
+				legs[i].rotation.x = lerp(legs[i].rotation.x, (-1.0 if i < 2 else 0.2) * k, 8.0 * delta)
+			head.rotation.x = lerp(head.rotation.x, -0.3 * k, 6.0 * delta)
+			tail.rotation.x = lerp(tail.rotation.x, -0.6 * k, 6.0 * delta)
+			if _pose_t > 2.6:
+				_idle_pose = ""
+				_idle_t = 1.0
+		"groom":
+			# Lick a front paw: lift it to the mouth and bob the head.
+			var lift := legs[0]
+			lift.rotation.x = lerp(lift.rotation.x, -1.6, 8.0 * delta)
+			head.rotation.x = lerp(head.rotation.x, 0.35 + sin(t * 10.0) * 0.12, 8.0 * delta)
+			head.rotation.y = lerp(head.rotation.y, 0.35, 6.0 * delta)
+			if _pose_t > 2.2:
+				head.rotation.y = 0.0
+				_idle_pose = ""
+				_idle_t = 2.0
+	tail.rotation.z = sin(t * 2.0) * 0.25
 
 func try_grab() -> void:
 	var best: RigidBody3D = null
@@ -225,6 +360,8 @@ func meow() -> void:
 	_meow_cd = 0.6
 	Sfx.play("meow", randf_range(0.9, 1.15))
 	head.rotation.x = -0.35
+	_squish(Vector3(1.12, 0.9, 1.12), 0.3)
+	Fx.word(main.get_node("World"), head.global_position + Vector3(0, 0.55, 0), "MEOW!", Color(1.0, 0.6, 0.85), 0.8)
 	# Expanding sound ring.
 	var ring := MeshInstance3D.new()
 	var t := TorusMesh.new()

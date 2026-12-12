@@ -8,10 +8,19 @@ const PigeonScript := preload("res://scripts/pigeons.gd")
 const HudScript := preload("res://scripts/hud.gd")
 const ChickenScript := preload("res://scripts/chickens.gd")
 const Save := preload("res://scripts/save.gd")
-const AREA := "town"
+const PawsScript := preload("res://scripts/paws.gd")
+const WindScript := preload("res://scripts/wind.gd")
+const GardenScript := preload("res://scripts/garden.gd")
+const MarketScript := preload("res://scripts/market.gd")
 
 ## Task ids in display order. "nap" unlocks once the rest are done.
-const TASKS := ["cans", "fish", "birds", "bell", "pot", "paint", "nap"]
+const TOWN_TASKS := ["cans", "fish", "birds", "bell", "pot", "paint", "nap"]
+
+## Set before reloading the scene to jump straight into an area (skips the title page).
+static var next_area := ""
+var area := "town"
+var TASKS: Array = TOWN_TASKS
+var place: Node3D  # the garden or market builder when not in the town
 
 const CAT_COLORS := [
 	[Color(0.95, 0.6, 0.25), Color(1.0, 0.95, 0.88)],   # orange
@@ -35,6 +44,12 @@ var pot: RigidBody3D
 var canvas_node: Node3D
 var nap_spot: Node3D
 var playing := false
+var paws: Node3D
+var wind: Node
+var sun: DirectionalLight3D
+var tilt_layer: CanvasLayer
+var pot_hint_spot := Vector3.ZERO
+var basket_spot := Vector3.ZERO
 var won := false
 
 func _ready() -> void:
@@ -44,7 +59,78 @@ func _ready() -> void:
 	world.name = "World"
 	world.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(world)
+	wind = WindScript.new()
+	wind.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(wind)
 	_environment()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--area="):
+			next_area = a.substr(7)
+		if a == "--autotest" or a.begins_with("--shots="):
+			Save.path = "user://dev_save.cfg"  # never touch the real save from dev runs
+	var direct := next_area
+	next_area = ""
+	if direct == "garden" or direct == "market":
+		# Other places are built by their own script.
+		area = direct
+		var script: GDScript = GardenScript if direct == "garden" else MarketScript
+		TASKS = script.TASKS
+		place = script.new()
+		place.main = self
+		world.add_child(place)
+		place.build()
+	else:
+		_build_town()
+
+	cat = CatScript.new()
+	cat.main = self
+	world.add_child(cat)
+	cat.global_position = place.SPAWN if place else Vector3(2, 0.2, 8)
+	cat.meowed.connect(_on_meow)
+	cat.dropped.connect(_on_cat_dropped)
+
+	paws = PawsScript.new()
+	paws.main = self
+	paws.cat = cat
+	world.add_child(paws)
+	if place:
+		place.after_cat(cat)
+	else:
+		pigeons.cat = cat
+		chickens = ChickenScript.new()
+		world.add_child(chickens)
+		chickens.setup(3, Vector3(10, 0, 2), 2.5)
+		chickens.cat = cat
+		for n in [fish_seller, painter]:
+			n.cat = cat
+		_paint_splats(Vector3(-9, 0, 3))
+		paws.add_splat(Vector3.ZERO, 2.1, Color(0.35, 0.6, 0.95))  # wet paws from the fountain
+
+	cam = CamScript.new()
+	cam.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(cam)
+	cam.target = cat
+	cat.cam = cam
+	cam.global_position = cat.global_position
+	cam.yaw = 0.0
+
+	_tilt_shift()
+	apply_settings()
+
+	hud = HudScript.new()
+	hud.main = self
+	add_child(hud)
+	hud.build(TASKS)
+	if direct != "":
+		hud._begin(Save.get_color(), true, area)
+	else:
+		hud.show_start(CAT_COLORS)
+
+	var dev := preload("res://scripts/devtest.gd").new()
+	dev.main = self
+	add_child(dev)
+
+func _build_town() -> void:
 	_ground_and_walls()
 	_buildings()
 	_fountain(Vector3(0, 0, 0))
@@ -57,45 +143,12 @@ func _ready() -> void:
 	_nap_spot(Vector3(-1.5, 0, 11.5))
 	_decor()
 	_ball(Vector3(3, 0.5, 5))
-
 	pigeons = PigeonScript.new()
 	world.add_child(pigeons)
 	pigeons.position = Vector3(-3.5, 0, 6)
 	pigeons.setup(6, [Vector3(-3.5, 0, 6), Vector3(4, 0, 3.5), Vector3(-4, 0, -6), Vector3(9, 0, 1)] as Array[Vector3])
 	pigeons.scattered.connect(func(): complete("birds"))
 	markers["birds"] = _marker(pigeons, Vector3(0, 1.4, 0))
-
-	cat = CatScript.new()
-	cat.main = self
-	world.add_child(cat)
-	cat.global_position = Vector3(2, 0.2, 8)
-	cat.meowed.connect(_on_meow)
-	cat.dropped.connect(_on_cat_dropped)
-	pigeons.cat = cat
-	chickens = ChickenScript.new()
-	world.add_child(chickens)
-	chickens.setup(3, Vector3(10, 0, 2), 2.5)
-	chickens.cat = cat
-	for n in [fish_seller, painter]:
-		n.cat = cat
-
-	cam = CamScript.new()
-	cam.process_mode = Node.PROCESS_MODE_PAUSABLE
-	add_child(cam)
-	cam.target = cat
-	cat.cam = cam
-	cam.global_position = cat.global_position
-	cam.yaw = 0.0
-
-	hud = HudScript.new()
-	hud.main = self
-	add_child(hud)
-	hud.build(TASKS)
-	hud.show_start(CAT_COLORS)
-
-	var dev := preload("res://scripts/devtest.gd").new()
-	dev.main = self
-	add_child(dev)
 
 func _setup_input() -> void:
 	if InputMap.has_action("meow"):
@@ -144,13 +197,46 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif e.is_action_pressed("pause") and playing and not won:
 		if hud.notepad_panel:
 			hud.toggle_notepad()
+		elif hud.settings_panel:
+			hud.close_settings()
 		else:
 			hud.toggle_pause()
-	elif e.is_action_pressed("notepad") and playing and not won and hud.pause_panel == null:
+	elif e.is_action_pressed("notepad") and playing and not won and hud.pause_panel == null and hud.settings_panel == null:
 		hud.toggle_notepad()
+
+func _tilt_shift() -> void:
+	tilt_layer = CanvasLayer.new()
+	tilt_layer.layer = 0  # under the HUD (layer 5)
+	add_child(tilt_layer)
+	var r := ColorRect.new()
+	r.set_anchors_preset(Control.PRESET_FULL_RECT)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sm := ShaderMaterial.new()
+	sm.shader = preload("res://scripts/tiltshift.gdshader")
+	r.material = sm
+	tilt_layer.add_child(r)
+
+func set_tilt_shift(on: bool) -> void:
+	if tilt_layer:
+		tilt_layer.visible = on
+
+## Volumes and graphics quality from the save file (Settings page in the pause book).
+func apply_settings() -> void:
+	Sfx.set_volume("Music", Save.get_setting("music", 1.0))
+	Sfx.set_volume("SFX", Save.get_setting("sfx", 1.0))
+	set_fast_graphics(Save.get_setting("fast", false))
+
+## "Fast" mode for slower laptops: no ink outlines, no shadows, no MSAA.
+func set_fast_graphics(fast: bool) -> void:
+	B.set_outlines(not fast)
+	if sun:
+		sun.shadow_enabled = not fast
+	get_viewport().msaa_3d = Viewport.MSAA_DISABLED if fast else Viewport.MSAA_2X
+	set_tilt_shift(not fast and Save.get_setting("tilt", true))
 
 func start_game(color_idx: int) -> void:
 	var c: Array = CAT_COLORS[color_idx]
+	cat.outfit = Save.get_setting("outfit", "")
 	cat.set_colors(c[0], c[1])
 	cat.controls_enabled = true
 	playing = true
@@ -158,9 +244,30 @@ func start_game(color_idx: int) -> void:
 	Sfx.start_music()
 	Sfx.play("meow")
 
+## Start this area over (pause and win pages): fresh round, same place, same cat.
 func restart() -> void:
+	Save.clear_progress(area)
+	next_area = area
 	get_tree().paused = false
 	get_tree().reload_current_scene()
+
+## Back to the title page.
+func go_home() -> void:
+	next_area = ""
+	get_tree().paused = false
+	get_tree().reload_current_scene()
+
+## Picked another place on the "Where to?" page: rebuild the world there.
+func enter_area(a: String, color_idx: int) -> void:
+	Save.set_color(color_idx)
+	if a == area:
+		return
+	next_area = a
+	get_tree().paused = false
+	get_tree().reload_current_scene()
+
+func chasers() -> Array:
+	return place.chasers() if place else [fish_seller]
 
 # ---------------------------------------------------------------- tasks
 
@@ -173,11 +280,16 @@ func complete(id: String) -> void:
 	if markers.has(id) and is_instance_valid(markers[id]):
 		markers[id].queue_free()
 	Sfx.play("chime")
+	Sfx.play("cheer", 1.0, -4.0)
+	Sfx.duck()
+	Fx.confetti(world, cat.global_position + Vector3(0, 0.8, 0))
+	paws.task_done()
 	hud.mark_done(id)
+	Save.add_trophy(area + ":" + id)
 	if id == "nap":
-		Save.add_win(AREA)
+		Save.add_win(area)
 	else:
-		Save.set_done(AREA, done.keys())
+		Save.set_done(area, done.keys())
 	if id == "nap":
 		won = true
 		get_tree().create_timer(2.5).timeout.connect(func(): hud.show_win())
@@ -195,11 +307,20 @@ func resume(ids: Array) -> void:
 			markers[id].queue_free()
 		hud.done_ids[id] = true
 		hud.icons[id].set_done(true)
+		Save.add_trophy(area + ":" + id)
 	if done.size() == TASKS.size() - 1:
 		_reveal_nap_spot()
 
 func _process(_delta: float) -> void:
 	if not playing:
+		return
+	# Tiptoe music while carrying something or while a townsperson is after the cat.
+	var sneaky: bool = not won and cat.carrying != null
+	for n in chasers():
+		if n.state in [NpcScript.S.ALERT, NpcScript.S.CHASE]:
+			sneaky = true
+	Sfx.set_sneaky(sneaky)
+	if area != "town":
 		return
 	if not done.has("cans"):
 		var moved := 0
@@ -208,14 +329,19 @@ func _process(_delta: float) -> void:
 				moved += 1
 		if moved >= 4:
 			Sfx.play("clatter")
+			Fx.word(world, cans[0].get_meta("home_pos") + Vector3(0, 1.6, 0), "CRASH!", Color(1.0, 0.45, 0.25))
 			complete("cans")
 			_startle_near(cans[0].global_position, 9.0)
 	if not done.has("pot") and pot and pot.global_position.y < 0.6:
 		Sfx.play("bonk", 0.7)
+		Fx.word(world, pot.global_position + Vector3(0, 1.0, 0), "BONK!", Color(1.0, 0.8, 0.2))
 		complete("pot")
 		_startle_near(pot.global_position, 9.0)
 
 func _on_meow(pos: Vector3) -> void:
+	if place:
+		place.hear_meow(pos)
+		return
 	pigeons.hear_meow(pos)
 	chickens.hear_meow(pos)
 	for n in [fish_seller, painter]:
@@ -235,6 +361,7 @@ func _startle_near(pos: Vector3, radius: float) -> void:
 
 func _startle_painter(from: Vector3) -> void:
 	painter.startle(from)
+	Fx.word(world, painter.global_position + Vector3(0, 2.6, 0), "EEK!", Color(0.85, 0.55, 1.0))
 	# The brush slips: a fresh blob of paint lands on the canvas.
 	var cols := [Color(0.9, 0.2, 0.25), Color(0.2, 0.45, 0.95), Color(0.98, 0.8, 0.1), Color(0.2, 0.75, 0.35), Color(0.7, 0.3, 0.85)]
 	var blob := B.sphere(canvas_node, randf_range(0.06, 0.12), cols[randi() % cols.size()], Vector3(randf_range(-0.35, 0.35), randf_range(-0.25, 0.3), -0.03), Vector3(1, 1, 0.15))
@@ -301,7 +428,7 @@ func _environment() -> void:
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
-	var sun := DirectionalLight3D.new()
+	sun = DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-55, -35, 0)
 	sun.light_energy = 0.7
 	sun.light_color = Color(1.0, 0.96, 0.88)
@@ -328,6 +455,24 @@ func _ground_and_walls() -> void:
 		sb.collision_layer = 1
 		world.add_child(sb)
 		B.add_box_shape(sb, w[0], w[1])
+	# Grass tufts that sway in the breeze.
+	var grng := RandomNumberGenerator.new()
+	grng.seed = 11
+	var tree_spots := [Vector3(-11.5, 0, -11), Vector3(11.5, 0, -11.5), Vector3(-11.5, 0, 12.5), Vector3(11.5, 0, 12.5), Vector3(-11.8, 0, 0.5)]
+	for i in 50:
+		# Along the inside of the hedge, and in little clumps around tree trunks.
+		var gp := Vector3(grng.randf_range(-13.5, 13.5), 0.02, grng.randf_range(13.7, 14.4))
+		if i >= 30:
+			var a := grng.randf() * TAU
+			gp = tree_spots[i % tree_spots.size()] + Vector3(cos(a), 0.02, sin(a)) * grng.randf_range(0.6, 1.1)
+		var tuft := Node3D.new()
+		tuft.position = gp
+		tuft.rotation.y = grng.randf() * TAU
+		world.add_child(tuft)
+		var gc := Color(0.35, 0.85, 0.25).lightened(grng.randf_range(0.0, 0.2))
+		for k in 3:
+			B.prism(tuft, Vector3(0.12, 0.42 + k * 0.08, 0.03), gc, Vector3(-0.08 + k * 0.08, 0.2, 0), Vector3(0, k * 50.0, (k - 1) * 18.0))
+		wind.add(tuft, Vector3(0.18, 0.0, 0.25), 2.0)
 	# Low hedge along the open south side.
 	for x in range(-13, 14, 2):
 		B.sphere(world, 0.8, Color(0.2, 0.7, 0.25), Vector3(x, 0.5, 15.0), Vector3(1.3, 0.9, 1.0))
@@ -418,7 +563,9 @@ func _fountain(c: Vector3) -> void:
 	area.position = c + Vector3(0, 0.3, 0)
 	world.add_child(area)
 	B.add_cyl_shape(area, 2.1, 0.4, Vector3.ZERO)
-	area.body_entered.connect(func(b): Sfx.play("splash", 1.0 if b is CharacterBody3D else 1.3))
+	area.body_entered.connect(func(b):
+		Sfx.play("splash", 1.0 if b is CharacterBody3D else 1.3)
+		Fx.word(world, b.global_position + Vector3(0, 1.2, 0), "SPLASH!", Color(0.4, 0.8, 1.0), 1.0 if b is CharacterBody3D else 0.7))
 
 func _awning(parent: Node3D, width: float, depth: float, h: float, c1: Color, c2: Color) -> void:
 	var stripes := 6
@@ -427,6 +574,14 @@ func _awning(parent: Node3D, width: float, depth: float, h: float, c1: Color, c2
 		B.box(parent, Vector3(w, 0.06, depth), c1 if i % 2 == 0 else c2, Vector3(-width / 2 + w * (i + 0.5), h, 0), Vector3(12, 0, 0))
 	for x in [-width / 2 + 0.08, width / 2 - 0.08]:
 		B.cyl(parent, 0.04, 0.04, h, Color(0.5, 0.35, 0.25), Vector3(x, h / 2, -depth / 2 + 0.1))
+	# Flappy scalloped edge along the front that flutters in the breeze.
+	var flap := Node3D.new()
+	flap.position = Vector3(0, h - sin(deg_to_rad(12.0)) * depth / 2.0 - 0.02, depth / 2.0 * cos(deg_to_rad(12.0)))
+	parent.add_child(flap)
+	for i in stripes:
+		var w := width / stripes
+		B.prism(flap, Vector3(w * 0.95, 0.2, 0.03), c1 if i % 2 == 0 else c2, Vector3(-width / 2 + w * (i + 0.5), -0.1, 0), Vector3(180, 0, 0))
+	wind.add(flap, Vector3(0.3, 0.0, 0.02), 2.6)
 
 func _fish_cart(p: Vector3) -> void:
 	var sb := B.solid_box(world, Vector3(2.6, 0.85, 1.1), Color(0.4, 0.6, 0.85), p + Vector3(0, 0.425, 0))
@@ -462,6 +617,7 @@ func _fish_cart(p: Vector3) -> void:
 		B.add_box_shape(f, Vector3(0.55, 0.16, 0.16), Vector3.ZERO)
 		f.set_meta("hold_offset", Vector3(0, 0, -0.05))
 		f.set_meta("hold_rot", Vector3(0, 0, 0))
+		Fx.accent(f)
 		fish_seller.guarded.append(f)
 	markers["fish"] = _marker(sb, Vector3(0, 1.4, 0))
 
@@ -506,6 +662,7 @@ func _ledge_and_pot(wall: Vector3) -> void:
 		for lz in [-0.38, 0.38]:
 			B.box(ledge, Vector3(0.1, ledge_y, 0.1), Color(0.5, 0.33, 0.25), Vector3(lx, -ledge_y / 2.0, lz))
 	var crate_col := Color(0.72, 0.55, 0.32)
+	pot_hint_spot = Vector3(wall.x + 2.3, 0, wall.z + 2.2)
 	var c1 := B.solid_box(world, Vector3(0.9, 0.55, 0.9), crate_col, Vector3(wall.x + 2.3, 0.275, wall.z + 1.4))
 	var c2 := B.solid_box(world, Vector3(0.9, 1.05, 0.9), crate_col, Vector3(wall.x + 1.9, 0.525, wall.z + 0.5))
 	for c in [c1, c2]:
@@ -521,6 +678,7 @@ func _ledge_and_pot(wall: Vector3) -> void:
 		B.sphere(pot, 0.06, Color(0.95, 0.35, 0.55), Vector3(cos(ang) * 0.08, 0.46, sin(ang) * 0.08))
 	B.sphere(pot, 0.05, Color(1, 0.85, 0.2), Vector3(0, 0.47, 0))
 	B.add_cyl_shape(pot, 0.2, 0.36, Vector3.ZERO)
+	Fx.accent(pot)
 	markers["pot"] = _marker(pot, Vector3(0, 0.95, 0))
 	# Some stay-put flower boxes for decoration.
 	for x in [0.5, 1.0]:
@@ -545,11 +703,13 @@ func _bike(p: Vector3) -> void:
 	bell.position = Vector3(0.2, 1.08, -0.62)
 	sb.add_child(bell)
 	B.sphere(bell, 0.07, Color(0.95, 0.8, 0.2), Vector3.ZERO, Vector3(1, 0.7, 1))
+	Fx.accent(bell)  # the bell is the bit you poke
 	B.add_box_shape(sb, Vector3(0.3, 1.0, 1.5), Vector3(0, 0.5, 0))
 	sb.add_to_group("pokeable")
 	sb.set_script(preload("res://scripts/pokeable.gd"))
 	sb.poked.connect(func():
 		Sfx.play("ding")
+		Fx.word(world, bell.global_position + Vector3(0, 0.7, 0), "DING!", Color(1.0, 0.9, 0.3))
 		var tw := bell.create_tween()
 		tw.tween_property(bell, "rotation:z", 0.6, 0.06)
 		tw.tween_property(bell, "rotation:z", -0.6, 0.08)
@@ -589,7 +749,33 @@ func _painter_spot(p: Vector3) -> void:
 	B.add_box_shape(easel, Vector3(0.9, 1.7, 0.5), Vector3(0, 0.85, 0.1))
 	markers["paint"] = _marker(painter, Vector3(0, 2.9, 0))
 
+## Bright paint drips beside the easel. Walking through them gives the cat painty paws.
+func _paint_splats(p: Vector3) -> void:
+	var cols := [Color(0.95, 0.25, 0.35), Color(0.25, 0.5, 1.0), Color(1.0, 0.8, 0.15)]
+	var spots := [Vector3(1.5, 0, 0.9), Vector3(0.4, 0, 1.4), Vector3(1.9, 0, -0.6)]
+	for i in 3:
+		var c: Vector3 = p + spots[i]
+		var col: Color = cols[i]
+		var splat := MeshInstance3D.new()
+		var m := CylinderMesh.new()
+		m.top_radius = 0.42
+		m.bottom_radius = 0.42
+		m.height = 0.012
+		m.radial_segments = 14
+		m.rings = 1
+		splat.mesh = m
+		splat.material_override = B.mat(col, 0.0)
+		splat.scale = Vector3(1.0, 1.0, 0.7)
+		world.add_child(splat)
+		splat.position = c + Vector3(0, 0.012, 0)
+		splat.rotation.y = i * 1.1
+		for k in 3:
+			var a := i * 2.0 + k * 2.1
+			B.sphere(world, 0.08, col, c + Vector3(cos(a) * 0.5, 0.0, sin(a) * 0.45), Vector3(1, 0.12, 1))
+		paws.add_splat(c, 0.45, col)
+
 func _basket(p: Vector3) -> void:
+	basket_spot = p
 	var sb := StaticBody3D.new()
 	sb.position = p
 	world.add_child(sb)
@@ -659,9 +845,13 @@ func _tree(p: Vector3, s := 1.0) -> void:
 	B.cyl(sb, 0.28 * s, 0.4 * s, 1.6 * s, Color(0.6, 0.38, 0.2), Vector3(0, 0.8 * s, 0))
 	B.add_cyl_shape(sb, 0.4 * s, 1.6 * s, Vector3(0, 0.8 * s, 0))
 	var g := Color(0.25, 0.78, 0.22)
-	B.sphere(sb, 1.3 * s, g, Vector3(0, 2.6 * s, 0))
-	B.sphere(sb, 0.85 * s, g.lightened(0.15), Vector3(0.7 * s, 2.2 * s, 0.3 * s))
-	B.sphere(sb, 0.8 * s, g.darkened(0.1), Vector3(-0.65 * s, 2.3 * s, -0.25 * s))
+	var top := Node3D.new()  # canopy sways from the top of the trunk
+	top.position = Vector3(0, 1.6 * s, 0)
+	sb.add_child(top)
+	B.sphere(top, 1.3 * s, g, Vector3(0, 1.0 * s, 0))
+	B.sphere(top, 0.85 * s, g.lightened(0.15), Vector3(0.7 * s, 0.6 * s, 0.3 * s))
+	B.sphere(top, 0.8 * s, g.darkened(0.1), Vector3(-0.65 * s, 0.7 * s, -0.25 * s))
+	wind.add(top, Vector3(0.025, 0.0, 0.045), 1.1)
 
 func _bench(p: Vector3, yaw: float) -> void:
 	var sb := StaticBody3D.new()
@@ -691,8 +881,12 @@ func _flowerbed(p: Vector3, w: float) -> void:
 	var n := int(w * 3)
 	for i in n:
 		var x := -w / 2 + 0.2 + i * (w - 0.4) / maxi(1, n - 1)
-		B.cyl(sb, 0.015, 0.015, 0.25, Color(0.25, 0.6, 0.25), Vector3(x, 0.3, (i % 2) * 0.3 - 0.15))
-		B.sphere(sb, 0.08, cols[i % cols.size()], Vector3(x, 0.45, (i % 2) * 0.3 - 0.15))
+		var stem := Node3D.new()
+		stem.position = Vector3(x, 0.18, (i % 2) * 0.3 - 0.15)
+		sb.add_child(stem)
+		B.cyl(stem, 0.015, 0.015, 0.25, Color(0.25, 0.6, 0.25), Vector3(0, 0.12, 0))
+		B.sphere(stem, 0.08, cols[i % cols.size()], Vector3(0, 0.27, 0))
+		wind.add(stem, Vector3(0.12, 0.0, 0.22), 2.2)
 
 func _decor() -> void:
 	for t in [Vector3(-11.5, 0, -11), Vector3(11.5, 0, -11.5), Vector3(-11.5, 0, 12.5), Vector3(11.5, 0, 12.5), Vector3(-11.8, 0, 0.5)]:
