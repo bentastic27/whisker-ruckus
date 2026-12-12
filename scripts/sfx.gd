@@ -39,6 +39,7 @@ func _ready() -> void:
 	_streams["page"] = _make(_page, 0.3)
 	_streams["chirp"] = _make(_chirp, 0.45)
 	_streams["cricket"] = _make(_cricket, 0.5)
+	_streams["shutter"] = _make(_shutter, 0.32)
 	for i in 8:
 		var p := AudioStreamPlayer.new()
 		p.bus = "SFX"
@@ -230,6 +231,17 @@ func _cricket(t: float, d: float) -> float:
 		return 0.0
 	var am := 0.5 + 0.5 * sin(TAU * 60.0 * t)
 	return sin(TAU * 4600.0 * t) * am * 0.25
+
+## Camera shutter: two crisp clicks with a tiny whirr between them.
+func _shutter(t: float, d: float) -> float:
+	var v := 0.0
+	for k in [0.0, 0.18]:
+		var tt: float = t - k
+		if tt > 0.0 and tt < 0.04:
+			v += randf_range(-1, 1) * exp(-tt * 120.0) * 0.8
+	if t > 0.04 and t < 0.18:
+		v += sin(TAU * (900.0 + t * 2000.0) * t) * 0.08
+	return v
 
 ## Springy cartoon boing for landings from a big jump.
 func _boing(t: float, d: float) -> float:

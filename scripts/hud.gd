@@ -89,7 +89,7 @@ func build(tasks: Array) -> void:
 	top.visible = false
 	top.name = "Top"
 	help = Label.new()
-	help.text = "Notepad: Tab / Back    Move: WASD / arrows / stick    Jump: Space / A    Grab: E / X    Meow: Q / Y    Camera: Z C / right stick / right-drag    Pause: Esc"
+	help.text = "Notepad: Tab / Back    Move: WASD / arrows / stick    Jump: Space / A    Grab: E / X    Meow: Q / Y    Camera: Z C / right stick / right-drag    Photo: F    Pause: Esc"
 	help.add_theme_font_size_override("font_size", 16)
 	help.add_theme_color_override("font_outline_color", Color(0.1, 0.05, 0.15))
 	help.add_theme_constant_override("outline_size", 6)
@@ -519,6 +519,13 @@ func toggle_pause() -> void:
 	home.tooltip_text = "Back to the storybook"
 	home.pressed.connect(main.go_home)
 	row.add_child(home)
+	var snapb := _icon_button("camera")
+	snapb.tooltip_text = "Photo mode"
+	snapb.pressed.connect(func():
+		pause_panel.queue_free()
+		pause_panel = null
+		main.photo.enter())
+	row.add_child(snapb)
 	var gear := _icon_button("gear")
 	gear.tooltip_text = "Settings"
 	gear.pressed.connect(open_settings)

@@ -50,6 +50,8 @@ func _draw() -> void:
 		"fast": _fast(c, u)
 		"tilt": _tilt(c, u)
 		"home": _home(c, u)
+		"camera": _camera(c, u)
+		"frame": _frame(c, u)
 		"bed": _bed(c, u)
 		"wear_none": _wear(c, u, "")
 		"wear_bow": _wear(c, u, "bow")
@@ -237,6 +239,27 @@ func _tilt(c: Vector2, u: float) -> void:
 	draw_rect(Rect2(c + Vector2(-12, -4) * u, Vector2(24, 18) * u), Color(1.0, 0.7, 0.4))
 	draw_colored_polygon(PackedVector2Array([c + Vector2(-16, -4) * u, c + Vector2(0, -18) * u, c + Vector2(16, -4) * u]), Color(0.95, 0.25, 0.2))
 	draw_rect(Rect2(c + Vector2(-3, 4) * u, Vector2(6, 10) * u), Color(0.45, 0.3, 0.2))
+
+func _camera(c: Vector2, u: float) -> void:
+	# A chunky toy camera with a big lens and a flash bulb.
+	var body := Color(0.95, 0.4, 0.45)
+	draw_rect(Rect2(c + Vector2(-32, -16) * u, Vector2(64, 40) * u), body)
+	draw_rect(Rect2(c + Vector2(-14, -26) * u, Vector2(26, 12) * u), body.darkened(0.15))
+	draw_rect(Rect2(c + Vector2(18, -24) * u, Vector2(10, 8) * u), Color(1.0, 0.95, 0.5))
+	draw_circle(c + Vector2(0, 4) * u, 16 * u, Color(0.25, 0.22, 0.35))
+	draw_circle(c + Vector2(0, 4) * u, 10 * u, Color(0.45, 0.7, 0.95))
+	draw_circle(c + Vector2(-4, 0) * u, 3.5 * u, Color(1, 1, 1, 0.9))
+
+func _frame(c: Vector2, u: float) -> void:
+	# A picture frame with a little star in it.
+	draw_rect(Rect2(c + Vector2(-30, -24) * u, Vector2(60, 48) * u), Color(1.0, 0.7, 0.3))
+	draw_rect(Rect2(c + Vector2(-20, -14) * u, Vector2(40, 28) * u), Color(0.6, 0.85, 1.0))
+	var poly := PackedVector2Array()
+	for k in 10:
+		var a := -PI * 0.5 + k * PI / 5.0
+		var r := 11.0 if k % 2 == 0 else 5.0
+		poly.append(c + Vector2(cos(a), sin(a)) * r * u)
+	draw_colored_polygon(poly, Color(1.0, 0.9, 0.3))
 
 func _home(c: Vector2, u: float) -> void:
 	# An open storybook: back to the title page.

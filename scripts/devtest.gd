@@ -4,6 +4,7 @@ extends Node
 ##   godot --path . -- --autotest              plays through every task by script and prints results
 
 const Save := preload("res://scripts/save.gd")
+const Photo := preload("res://scripts/photo.gd")
 
 var main: Node
 var shots_dir := ""
@@ -36,6 +37,7 @@ func _shot(name: String) -> void:
 func _run() -> void:
 	# Never touch the kids' real save file from dev runs.
 	Save.path = "user://dev_save.cfg"
+	Photo.dir_override = ProjectSettings.globalize_path("user://dev_photos")
 	if main.area == "market":
 		await _market_run()
 		get_tree().quit()
@@ -85,6 +87,22 @@ func _run() -> void:
 		main.hud.toggle_pause()
 		await _wait(0.2)
 		print("[shots] paused after settings closed: ", get_tree().paused)
+		# Photo mode: fly up a little, pick the paw frame and snap.
+		main.photo.enter()
+		Input.action_press("jump")
+		Input.action_press("move_back")
+		await _wait(0.6)
+		Input.action_release("jump")
+		Input.action_release("move_back")
+		main.photo.next_frame()
+		await _wait(0.2)
+		await _shot("01e_photo_mode")
+		await main.photo.snap()
+		await _wait(0.4)
+		await _shot("01f_photo_snapped")
+		main.photo.frame = 0
+		main.photo.leave()
+		await _wait(0.3)
 		var cam: Node3D = main.cam
 		var views := [["02_fish", Vector3(-6, 0, -1.5), PI * 0.1], ["03_cans", Vector3(5, 0, -2), -0.3], ["04_ledge", Vector3(9.5, 0, -10.5), 0.6], ["05_painter", Vector3(-6, 0, 5), -1.4], ["05b_chickens", Vector3(8.5, 0, 5.5), -0.4], ["05c_portrait", Vector3(1, 0, 8), PI], ["06_overview", Vector3(0, 0, 4), 0.0]]
 		for v in views:
@@ -191,6 +209,14 @@ func _report(label: String) -> void:
 
 func _autotest() -> void:
 	var cat: CharacterBody3D = main.cat
+	# Photo mode: freezes the game, saves a PNG, then hands the camera back.
+	main.photo.enter()
+	var frozen := get_tree().paused
+	await main.photo.snap()
+	var saved := FileAccess.file_exists(main.photo.last_path)
+	main.photo.leave()
+	await _wait(0.2)
+	print("[autotest] photo frozen=", frozen, " saved=", saved, " back=", (not get_tree().paused) and main.cam.camera.current)
 	# 0. Smart camera: run forward-right for a while; the camera should swing round behind.
 	cat.global_position = Vector3(-6, 0.1, 12)
 	main.cam.yaw = 0.0

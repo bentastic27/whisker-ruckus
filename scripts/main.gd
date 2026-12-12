@@ -13,6 +13,7 @@ const WindScript := preload("res://scripts/wind.gd")
 const GardenScript := preload("res://scripts/garden.gd")
 const MarketScript := preload("res://scripts/market.gd")
 const DayNightScript := preload("res://scripts/daynight.gd")
+const PhotoScript := preload("res://scripts/photo.gd")
 
 ## Task ids in display order. "nap" unlocks once the rest are done.
 const TOWN_TASKS := ["cans", "fish", "birds", "bell", "pot", "paint", "nap"]
@@ -51,6 +52,7 @@ var sun: DirectionalLight3D
 var tilt_layer: CanvasLayer
 var env: Environment
 var daynight: Node
+var photo: Node
 var pot_hint_spot := Vector3.ZERO
 var basket_spot := Vector3.ZERO
 var won := false
@@ -129,6 +131,9 @@ func _ready() -> void:
 	hud.main = self
 	add_child(hud)
 	hud.build(TASKS)
+	photo = PhotoScript.new()
+	add_child(photo)
+	photo.setup(self)
 	if direct != "":
 		hud._begin(Save.get_color(), true, area)
 	else:
@@ -166,11 +171,11 @@ func _setup_input() -> void:
 		"move_fwd": [KEY_W, KEY_UP], "move_back": [KEY_S, KEY_DOWN],
 		"jump": [KEY_SPACE], "grab": [KEY_E, KEY_SHIFT, KEY_ENTER], "meow": [KEY_Q, KEY_M],
 		"cam_left": [KEY_Z], "cam_right": [KEY_C], "cam_up": [], "cam_down": [],
-		"pause": [KEY_ESCAPE, KEY_P], "fullscreen": [KEY_F11], "notepad": [KEY_TAB, KEY_N],
+		"pause": [KEY_ESCAPE, KEY_P], "fullscreen": [KEY_F11], "notepad": [KEY_TAB, KEY_N], "photo": [KEY_F],
 	}
 	var buttons := {
 		"jump": [JOY_BUTTON_A], "grab": [JOY_BUTTON_X, JOY_BUTTON_B], "meow": [JOY_BUTTON_Y],
-		"pause": [JOY_BUTTON_START], "notepad": [JOY_BUTTON_BACK],
+		"pause": [JOY_BUTTON_START], "notepad": [JOY_BUTTON_BACK], "photo": [JOY_BUTTON_RIGHT_STICK],
 		"move_left": [JOY_BUTTON_DPAD_LEFT], "move_right": [JOY_BUTTON_DPAD_RIGHT],
 		"move_fwd": [JOY_BUTTON_DPAD_UP], "move_back": [JOY_BUTTON_DPAD_DOWN],
 	}
@@ -199,6 +204,8 @@ func _setup_input() -> void:
 		InputMap.action_add_event(a, e)
 
 func _unhandled_input(e: InputEvent) -> void:
+	if photo and photo.active:
+		return
 	if e.is_action_pressed("fullscreen"):
 		var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
@@ -209,6 +216,8 @@ func _unhandled_input(e: InputEvent) -> void:
 			hud.close_settings()
 		else:
 			hud.toggle_pause()
+	elif e.is_action_pressed("photo") and playing and not won and hud.pause_panel == null and hud.settings_panel == null and hud.notepad_panel == null:
+		photo.enter()
 	elif e.is_action_pressed("notepad") and playing and not won and hud.pause_panel == null and hud.settings_panel == null:
 		hud.toggle_notepad()
 

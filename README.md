@@ -78,6 +78,7 @@ Pick the garden on the "Where to?" page. Its picture list:
 | Turn camera | Z / C, or hold right mouse and drag, wheel to zoom | Right stick |
 | Notepad (to-do list, read aloud) | Tab or N | Back / Select |
 | Pause (resume / restart / quit) | Esc or P | Start |
+| Photo mode (fly, frame, snap) | F | Right stick click |
 | Fullscreen | F11 | |
 
 ## Running the prebuilt game

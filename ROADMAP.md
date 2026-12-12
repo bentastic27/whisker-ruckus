@@ -81,6 +81,7 @@ Run the autotest (see README) before pushing; it must end with `won=true`.
   behind the cat when running roughly forward and the camera hasn't been touched for
   2.5 s. Spring arm still keeps it out of walls. Mouse wheel sets `cam.zoom`.
 - **Day and night cycle**: a gentle seven-minute day in every area. Morning, bright noon and a golden afternoon, then a soft blue evening (never fully dark) where lamp bulbs glow and crickets take over from the birds' chirps.
+- **Photo mode**: F, right-stick click or the camera button on the pause book. The world freezes and a free camera flies around the cat (kept near it and above the ground). Pick a paw, star or heart frame, then snap: a shutter click, a flash, and an instant-photo pops up. PNGs are saved to Pictures/Whisker Ruckus (or the game's own folder if Pictures isn't there).
 
 ## Next
 Work roughly top to bottom; one item (or a coherent slice of a big one) per nightly run.
@@ -96,7 +97,6 @@ Work roughly top to bottom; one item (or a coherent slice of a big one) per nigh
     don't type IP addresses, each player picks a cat colour, shared task list, synced
     NPCs/props (host authoritative). Needs a Windows firewall allow on first run;
     document it in the README.
-4. **Photo mode**: freeze, free camera, snap and save PNGs to the user's Pictures folder.
 - Ongoing: tune fish seller sight range/speed and camera from the kids' play.
 
 ## Ideas
