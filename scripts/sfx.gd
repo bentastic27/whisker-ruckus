@@ -37,6 +37,8 @@ func _ready() -> void:
 	_streams["cheer"] = _make(_cheer, 1.0)
 	_streams["boing"] = _make(_boing, 0.35)
 	_streams["page"] = _make(_page, 0.3)
+	_streams["chirp"] = _make(_chirp, 0.45)
+	_streams["cricket"] = _make(_cricket, 0.5)
 	for i in 8:
 		var p := AudioStreamPlayer.new()
 		p.bus = "SFX"
@@ -210,6 +212,24 @@ func _page(t: float, d: float) -> float:
 	var n := randf_range(-1, 1)
 	_page_lp = lerp(_page_lp, n, 0.25 + 0.5 * sin(PI * t / d))
 	return _page_lp * sin(PI * t / d) * 0.7
+
+## A little two-note bird chirp (fast downward sweeps).
+func _chirp(t: float, d: float) -> float:
+	var v := 0.0
+	for k in 2:
+		var tt := t - k * 0.16
+		if tt > 0.0 and tt < 0.12:
+			var f := 4200.0 - tt * 14000.0
+			v += sin(TAU * f * tt) * sin(PI * tt / 0.12) * 0.4
+	return v
+
+## Cricket: a high trill pulsed in three quick bursts.
+func _cricket(t: float, d: float) -> float:
+	var burst := fmod(t, 0.16) < 0.09 and t < 0.48
+	if not burst:
+		return 0.0
+	var am := 0.5 + 0.5 * sin(TAU * 60.0 * t)
+	return sin(TAU * 4600.0 * t) * am * 0.25
 
 ## Springy cartoon boing for landings from a big jump.
 func _boing(t: float, d: float) -> float:

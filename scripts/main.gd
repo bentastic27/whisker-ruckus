@@ -12,6 +12,7 @@ const PawsScript := preload("res://scripts/paws.gd")
 const WindScript := preload("res://scripts/wind.gd")
 const GardenScript := preload("res://scripts/garden.gd")
 const MarketScript := preload("res://scripts/market.gd")
+const DayNightScript := preload("res://scripts/daynight.gd")
 
 ## Task ids in display order. "nap" unlocks once the rest are done.
 const TOWN_TASKS := ["cans", "fish", "birds", "bell", "pot", "paint", "nap"]
@@ -48,6 +49,8 @@ var paws: Node3D
 var wind: Node
 var sun: DirectionalLight3D
 var tilt_layer: CanvasLayer
+var env: Environment
+var daynight: Node
 var pot_hint_spot := Vector3.ZERO
 var basket_spot := Vector3.ZERO
 var won := false
@@ -113,6 +116,11 @@ func _ready() -> void:
 	cat.cam = cam
 	cam.global_position = cat.global_position
 	cam.yaw = 0.0
+
+	daynight = DayNightScript.new()
+	daynight.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(daynight)
+	daynight.setup(self, env, sun)
 
 	_tilt_shift()
 	apply_settings()
@@ -409,7 +417,7 @@ func _prop(pos: Vector3, mass: float) -> RigidBody3D:
 	return rb
 
 func _environment() -> void:
-	var env := Environment.new()
+	env = Environment.new()
 	var sky := Sky.new()
 	var sm := ProceduralSkyMaterial.new()
 	sm.sky_top_color = Color(0.2, 0.5, 1.0)
@@ -871,7 +879,13 @@ func _lamp(p: Vector3) -> void:
 	world.add_child(sb)
 	B.cyl(sb, 0.1, 0.16, 2.6, Color(0.15, 0.3, 0.55), Vector3(0, 1.3, 0))
 	B.cyl(sb, 0.28, 0.3, 0.2, Color(0.15, 0.3, 0.55), Vector3(0, 0.1, 0))
-	B.sphere(sb, 0.36, Color(1.0, 0.92, 0.5), Vector3(0, 2.85, 0))
+	var bulb := B.sphere(sb, 0.36, Color(1.0, 0.92, 0.5), Vector3(0, 2.85, 0))
+	var bm: StandardMaterial3D = bulb.material_override.duplicate()
+	bm.emission_enabled = true
+	bm.emission = Color(1.0, 0.85, 0.45)
+	bm.emission_energy_multiplier = 0.0
+	bulb.material_override = bm
+	bulb.add_to_group("lamp_bulb")
 	B.add_cyl_shape(sb, 0.1, 3.0, Vector3(0, 1.5, 0))
 
 func _flowerbed(p: Vector3, w: float) -> void:

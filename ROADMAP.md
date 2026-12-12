@@ -80,6 +80,7 @@ Run the autotest (see README) before pushing; it must end with `won=true`.
   carrying something or while a townsperson is after the cat, and slowly swings back
   behind the cat when running roughly forward and the camera hasn't been touched for
   2.5 s. Spring arm still keeps it out of walls. Mouse wheel sets `cam.zoom`.
+- **Day and night cycle**: a gentle seven-minute day in every area. Morning, bright noon and a golden afternoon, then a soft blue evening (never fully dark) where lamp bulbs glow and crickets take over from the birds' chirps.
 
 ## Next
 Work roughly top to bottom; one item (or a coherent slice of a big one) per nightly run.
@@ -95,9 +96,7 @@ Work roughly top to bottom; one item (or a coherent slice of a big one) per nigh
     don't type IP addresses, each player picks a cat colour, shared task list, synced
     NPCs/props (host authoritative). Needs a Windows firewall allow on first run;
     document it in the README.
-4. **Day and night cycle** with ambient sounds (birds by day, crickets at night) and
-    seasonal decorations.
-5. **Photo mode**: freeze, free camera, snap and save PNGs to the user's Pictures folder.
+4. **Photo mode**: freeze, free camera, snap and save PNGs to the user's Pictures folder.
 - Ongoing: tune fish seller sight range/speed and camera from the kids' play.
 
 ## Ideas

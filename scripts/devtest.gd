@@ -102,6 +102,17 @@ func _run() -> void:
 			await _shot(v[0])
 		cam.snap_zoom(5.0)
 		cam.pitch = -0.42
+		# Day and night: golden afternoon and blue evening.
+		main.cat.global_position = Vector3(0, 0.1, 9)
+		cam.global_position = main.cat.global_position
+		cam.yaw = 0.0
+		for tt in [0.66, 0.85]:
+			main.daynight.t = tt
+			main.daynight._apply()
+			await _wait(0.3)
+			await _shot("05f_time_%d" % int(tt * 100))
+		main.daynight.t = 0.2
+		main.daynight._apply()
 		# Idle poses, seen from the side.
 		main.cat.global_position = Vector3(1, 0.1, 8)
 		main.cat.rotation.y = PI / 2.0
