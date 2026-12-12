@@ -122,15 +122,94 @@ func _icon_button(kind: String, size := 130.0) -> Button:
 	b.focus_entered.connect(func(): Sfx.play("pop", 1.4, -8.0))
 	return b
 
+## Menus are pages of a little storybook: a cream double page with a stitched spine,
+## a cover border and doodles in the margins. The book flips open when shown.
 func _center_box(parent: Control) -> VBoxContainer:
 	var cc := CenterContainer.new()
 	cc.set_anchors_preset(Control.PRESET_FULL_RECT)
 	parent.add_child(cc)
+	var book := PanelContainer.new()
+	var ps := StyleBoxFlat.new()
+	ps.bg_color = Color(1.0, 0.97, 0.86)
+	ps.border_color = Color(0.55, 0.25, 0.4)  # the book's cover peeking out
+	ps.set_border_width_all(10)
+	ps.set_corner_radius_all(18)
+	ps.shadow_color = Color(0, 0, 0, 0.35)
+	ps.shadow_size = 14
+	ps.shadow_offset = Vector2(6, 10)
+	ps.content_margin_left = 70
+	ps.content_margin_right = 70
+	ps.content_margin_top = 34
+	ps.content_margin_bottom = 34
+	book.add_theme_stylebox_override("panel", ps)
+	book.name = "Book"
+	cc.add_child(book)
+	var deco := Control.new()
+	deco.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	book.add_child(deco)
+	deco.draw.connect(func(): _draw_book_deco(deco, book.size, ps))
+	book.resized.connect(deco.queue_redraw)
 	var v := VBoxContainer.new()
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.add_theme_constant_override("separation", 28)
-	cc.add_child(v)
+	v.add_theme_constant_override("separation", 24)
+	book.add_child(v)
+	# Flip open from the spine.
+	book.resized.connect(func(): book.pivot_offset = book.size / 2.0)
+	book.scale = Vector2(0.02, 0.96)
+	book.modulate.a = 0.0
+	var tw := book.create_tween().set_parallel()
+	tw.tween_property(book, "scale", Vector2.ONE, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(book, "modulate:a", 1.0, 0.12)
+	Sfx.play("page", randf_range(0.95, 1.1), -4.0)
 	return v
+
+func _draw_book_deco(c: Control, size: Vector2, ps: StyleBoxFlat) -> void:
+	var o := Vector2(-ps.content_margin_left, -ps.content_margin_top)
+	var mid := o.x + size.x / 2.0
+	# Spine: soft fold shadow and stitches.
+	for i in 6:
+		c.draw_line(Vector2(mid - 3 + i, o.y + 10), Vector2(mid - 3 + i, o.y + size.y - 10), Color(0.6, 0.5, 0.4, 0.06 * (3 - abs(i - 2.5))), 1.0)
+	var y := o.y + 26
+	while y < o.y + size.y - 20:
+		c.draw_line(Vector2(mid, y), Vector2(mid, y + 9), Color(0.55, 0.25, 0.4, 0.5), 2.0)
+		y += 20
+	# Doodles in the corners: paw prints, little stars and a ball of yarn.
+	var ink := Color(0.55, 0.45, 0.6, 0.45)
+	_doodle_paw(c, o + Vector2(30, size.y - 40), 0.9, ink)
+	_doodle_paw(c, o + Vector2(58, size.y - 62), 0.9, ink)
+	_doodle_paw(c, o + Vector2(size.x - 40, 34), 0.8, ink)
+	for p in [o + Vector2(size.x - 34, size.y - 34), o + Vector2(30, 30)]:
+		var pts := PackedVector2Array()
+		for i in 11:
+			var a := -PI / 2 + i * PI / 5
+			pts.append(p + Vector2(cos(a), sin(a)) * (11.0 if i % 2 == 0 else 5.0))
+		c.draw_polyline(pts, Color(0.95, 0.7, 0.2, 0.7), 2.0, true)
+	var yarn := o + Vector2(size.x - 70, size.y - 30)
+	c.draw_arc(yarn, 12, 0, TAU, 20, Color(0.9, 0.4, 0.55, 0.6), 2.0, true)
+	c.draw_arc(yarn + Vector2(-3, 2), 7, 0.4, 3.6, 12, Color(0.9, 0.4, 0.55, 0.6), 2.0, true)
+	c.draw_polyline(PackedVector2Array([yarn + Vector2(-12, 4), yarn + Vector2(-30, 10), yarn + Vector2(-44, 2)]), Color(0.9, 0.4, 0.55, 0.6), 2.0, true)
+
+func _doodle_paw(c: Control, p: Vector2, s: float, col: Color) -> void:
+	c.draw_circle(p, 7 * s, col)
+	for i in 4:
+		var a := -2.4 + i * 0.6
+		c.draw_circle(p + Vector2(cos(a), sin(a)) * 11 * s, 3.2 * s, col)
+
+## Turn the current page: the old book folds shut, then next() builds the new one.
+func _turn_page(panel: Control, next: Callable) -> void:
+	var book := panel.find_child("Book", true, false) as Control
+	if book == null:
+		panel.queue_free()
+		next.call()
+		return
+	for b in panel.find_children("*", "Button", true, false):
+		(b as Button).disabled = true
+	var tw := book.create_tween().set_parallel()
+	tw.tween_property(book, "scale:x", 0.02, 0.18).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tw.tween_property(book, "modulate:a", 0.0, 0.18)
+	tw.chain().tween_callback(func():
+		panel.queue_free()
+		next.call())
 
 # ------------------------------------------------------------ start
 
@@ -150,14 +229,15 @@ func show_start(colors: Array) -> void:
 		ic.tint = colors[i][0]
 		ic.tint2 = colors[i][1]
 		var idx := i
-		b.pressed.connect(func(): pick_cat(idx))
+		b.pressed.connect(func(): _turn_page(start_panel, func(): pick_cat(idx)))
 		row.add_child(b)
 		if i == saved or focus_btn == null:
 			focus_btn = b
 	var hint := Label.new()
 	hint.text = "Pick your cat!"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.add_theme_font_size_override("font_size", 28)
+	hint.add_theme_font_size_override("font_size", 34)
+	hint.add_theme_color_override("font_color", Color(0.15, 0.2, 0.55))
 	v.add_child(hint)
 	focus_btn.call_deferred("grab_focus")
 
@@ -165,9 +245,9 @@ func show_start(colors: Array) -> void:
 ## (green when done in the saved round) and a gold star for every finished round.
 func pick_cat(idx: int) -> void:
 	Sfx.play("meow")
-	if start_panel:
+	if start_panel and is_instance_valid(start_panel):
 		start_panel.queue_free()
-		start_panel = null
+	start_panel = null
 	area_panel = _overlay()
 	var v := _center_box(area_panel)
 	_title(v, "Where to?", 64)
@@ -216,7 +296,7 @@ func _progress_strip(area: String) -> Control:
 	strip.draw.connect(func():
 		var x0 := (strip.size.x - n * 22) / 2.0 + 11
 		for i in n:
-			var c := Color(0.3, 0.85, 0.35) if done.has(task_order[i]) else Color(1, 1, 1, 0.35)
+			var c := Color(0.3, 0.85, 0.35) if done.has(task_order[i]) else Color(0.88, 0.84, 0.78)
 			strip.draw_circle(Vector2(x0 + i * 22, 10), 8, c)
 			strip.draw_arc(Vector2(x0 + i * 22, 10), 8, 0, TAU, 16, Color(0.2, 0.15, 0.3), 2, true)
 		var shown := mini(wins, 5)

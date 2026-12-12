@@ -24,6 +24,7 @@ func _ready() -> void:
 	_streams["cluck"] = _make(_cluck, 0.35)
 	_streams["cheer"] = _make(_cheer, 1.0)
 	_streams["boing"] = _make(_boing, 0.35)
+	_streams["page"] = _make(_page, 0.3)
 	for i in 8:
 		var p := AudioStreamPlayer.new()
 		add_child(p)
@@ -147,6 +148,13 @@ func _cheer(t: float, d: float) -> float:
 	var saw := fmod(horn_f * t, 1.0) * 2.0 - 1.0
 	v += saw * 0.18 * exp(-t * 5.0) * min(t / 0.02, 1.0)
 	return v
+
+## Paper page flip: a filtered noise swish that rises then falls.
+var _page_lp := 0.0
+func _page(t: float, d: float) -> float:
+	var n := randf_range(-1, 1)
+	_page_lp = lerp(_page_lp, n, 0.25 + 0.5 * sin(PI * t / d))
+	return _page_lp * sin(PI * t / d) * 0.7
 
 ## Springy cartoon boing for landings from a big jump.
 func _boing(t: float, d: float) -> float:
