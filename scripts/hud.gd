@@ -2,11 +2,13 @@ extends CanvasLayer
 ## On-screen picture list of mischief, plus the start, pause and win screens.
 
 const Icon := preload("res://scripts/icon.gd")
+const Save := preload("res://scripts/save.gd")
 
 var main: Node
 var icons := {}
 var bar: HBoxContainer
 var start_panel: Control
+var area_panel: Control
 var pause_panel: Control
 var win_panel: Control
 var help: Label
@@ -140,32 +142,112 @@ func show_start(colors: Array) -> void:
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 24)
 	v.add_child(row)
-	var first: Button = null
+	var focus_btn: Button = null
+	var saved := Save.get_color()
 	for i in colors.size():
 		var b := _icon_button("cat", 150)
 		var ic: Control = b.get_child(0)
 		ic.tint = colors[i][0]
 		ic.tint2 = colors[i][1]
 		var idx := i
-		b.pressed.connect(func(): _begin(idx))
+		b.pressed.connect(func(): pick_cat(idx))
 		row.add_child(b)
-		if first == null:
-			first = b
+		if i == saved or focus_btn == null:
+			focus_btn = b
 	var hint := Label.new()
 	hint.text = "Pick your cat!"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.add_theme_font_size_override("font_size", 28)
 	v.add_child(hint)
-	first.call_deferred("grab_focus")
+	focus_btn.call_deferred("grab_focus")
 
-func _begin(idx: int) -> void:
-	start_panel.queue_free()
+## Second start screen: where to play. Each area card shows a dot per task
+## (green when done in the saved round) and a gold star for every finished round.
+func pick_cat(idx: int) -> void:
+	Sfx.play("meow")
+	if start_panel:
+		start_panel.queue_free()
+		start_panel = null
+	area_panel = _overlay()
+	var v := _center_box(area_panel)
+	_title(v, "Where to?", 64)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 30)
+	v.add_child(row)
+	var town_btn: Button = null
+	for area in Save.AREAS:
+		var col := VBoxContainer.new()
+		col.add_theme_constant_override("separation", 10)
+		col.alignment = BoxContainer.ALIGNMENT_CENTER
+		row.add_child(col)
+		var open: bool = Save.PLAYABLE.has(area)
+		var b := _icon_button(area if open else "lock", 170 if open else 120)
+		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		col.add_child(b)
+		if not open:
+			b.modulate = Color(1, 1, 1, 0.55)
+			b.tooltip_text = "Coming soon"
+			b.pressed.connect(func():
+				Sfx.play("pop", 0.6)
+				speak("Coming soon!"))
+			continue
+		town_btn = b
+		var a: String = area
+		b.pressed.connect(func(): _begin(idx, true, a))
+		col.add_child(_progress_strip(area))
+		if not Save.get_done(area).is_empty():
+			# Small "start over" button, for a brand new round in this area.
+			var fresh := _icon_button("restart", 72)
+			fresh.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			fresh.tooltip_text = "Start this place over"
+			fresh.pressed.connect(func():
+				Save.clear_progress(a)
+				_begin(idx, false, a))
+			col.add_child(fresh)
+	town_btn.call_deferred("grab_focus")
+
+func _progress_strip(area: String) -> Control:
+	var done: Array = Save.get_done(area)
+	var wins := Save.get_wins(area)
+	var strip := Control.new()
+	var n := task_order.size()
+	strip.custom_minimum_size = Vector2(max(n * 22, 170), 54)
+	strip.draw.connect(func():
+		var x0 := (strip.size.x - n * 22) / 2.0 + 11
+		for i in n:
+			var c := Color(0.3, 0.85, 0.35) if done.has(task_order[i]) else Color(1, 1, 1, 0.35)
+			strip.draw_circle(Vector2(x0 + i * 22, 10), 8, c)
+			strip.draw_arc(Vector2(x0 + i * 22, 10), 8, 0, TAU, 16, Color(0.2, 0.15, 0.3), 2, true)
+		var shown := mini(wins, 5)
+		var sx := (strip.size.x - shown * 26) / 2.0 + 13
+		for i in shown:
+			_star(strip, Vector2(sx + i * 26, 38), 11)
+		if wins > 5:
+			strip.draw_string(ThemeDB.fallback_font, Vector2(sx + shown * 26 - 4, 46), "+", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1, 0.85, 0.3)))
+	return strip
+
+func _star(ci: CanvasItem, c: Vector2, r: float) -> void:
+	var pts := PackedVector2Array()
+	for i in 10:
+		var a := -PI / 2 + i * PI / 5
+		pts.append(c + Vector2(cos(a), sin(a)) * (r if i % 2 == 0 else r * 0.45))
+	ci.draw_colored_polygon(pts, Color(1.0, 0.82, 0.2))
+
+func _begin(idx: int, resume := false, area := "town") -> void:
+	for p in [start_panel, area_panel]:
+		if p and is_instance_valid(p):
+			p.queue_free()
+	start_panel = null
+	area_panel = null
 	get_node("Top").visible = true
 	help.visible = true
 	get_tree().create_timer(25.0).timeout.connect(func():
 		var tw := help.create_tween()
 		tw.tween_property(help, "modulate:a", 0.0, 2.0))
 	main.start_game(idx)
+	if resume:
+		main.resume(Save.get_done(area))
 
 # ------------------------------------------------------------ tasks
 

@@ -7,6 +7,8 @@ const CamScript := preload("res://scripts/cam.gd")
 const PigeonScript := preload("res://scripts/pigeons.gd")
 const HudScript := preload("res://scripts/hud.gd")
 const ChickenScript := preload("res://scripts/chickens.gd")
+const Save := preload("res://scripts/save.gd")
+const AREA := "town"
 
 ## Task ids in display order. "nap" unlocks once the rest are done.
 const TASKS := ["cans", "fish", "birds", "bell", "pot", "paint", "nap"]
@@ -152,6 +154,7 @@ func start_game(color_idx: int) -> void:
 	cat.set_colors(c[0], c[1])
 	cat.controls_enabled = true
 	playing = true
+	Save.set_color(color_idx)
 	Sfx.start_music()
 	Sfx.play("meow")
 
@@ -172,10 +175,27 @@ func complete(id: String) -> void:
 	Sfx.play("chime")
 	hud.mark_done(id)
 	if id == "nap":
+		Save.add_win(AREA)
+	else:
+		Save.set_done(AREA, done.keys())
+	if id == "nap":
 		won = true
 		get_tree().create_timer(2.5).timeout.connect(func(): hud.show_win())
 		Sfx.play("win")
 	elif done.size() == TASKS.size() - 1:
+		_reveal_nap_spot()
+
+## Picks up a saved round: ticks off finished tasks quietly (no chimes or pop-ups).
+func resume(ids: Array) -> void:
+	for id in ids:
+		if id == "nap" or not TASKS.has(id) or done.has(id):
+			continue
+		done[id] = true
+		if markers.has(id) and is_instance_valid(markers[id]):
+			markers[id].queue_free()
+		hud.done_ids[id] = true
+		hud.icons[id].set_done(true)
+	if done.size() == TASKS.size() - 1:
 		_reveal_nap_spot()
 
 func _process(_delta: float) -> void:
