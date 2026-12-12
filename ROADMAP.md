@@ -53,6 +53,13 @@ Run the autotest (see README) before pushing; it must end with `won=true`.
   screen plus a touch of saturation (`scripts/tiltshift.gdshader`, its own CanvasLayer
   under the HUD), works in the Compatibility renderer. Toggle on the settings page; off
   in fast graphics.
+- Garden area (2026-12-12): second playable area, picked on the "Where to?" page (the
+  scene reloads into it). Cool greens, picket fence, back of the house, shed, veg patch.
+  Tasks: steal a sock off the washing line (the gardener hangs it back), turn the garden
+  tap to start the sprinkler, chase the butterflies, roll the pumpkin into the pond, jump
+  into the leaf pile, knock over the gnome, then nap by the hay barrow. `scripts/garden.gd`.
+  Pause and win pages gained a storybook button back to the title. Restart now restarts
+  the current area. Garden autotest: `-- --area=garden --autotest` ends `garden won=true`.
 
 ## Next
 Work roughly top to bottom; one item (or a coherent slice of a big one) per nightly run.
@@ -60,9 +67,8 @@ Work roughly top to bottom; one item (or a coherent slice of a big one) per nigh
 1. **Controller remapping + laptop performance check**: icon-based button remapping on the
    settings page; check frame rate on the Windows laptop and merge static decor into fewer
    meshes if slow (the fast graphics switch already exists).
-2. **More areas**, each with its own picture task list and its own colour palette
-    (e.g. warm oranges for the market, cool greens for the garden, cosy indoor tones for
-    the house interior), reached through the archway / doors.
+2. **More areas**: the market (warm oranges) and the house interior (cosy indoor
+    tones), each with its own picture task list, built like `scripts/garden.gd`.
 3. **Cozy home base**: a cat bed corner that fills up with little trophies from
     finished pranks (a can, a fish bone, a feather...), persists via the save file.
 4. **LAN multiplayer** (Ben's request: one cat per computer, Ubuntu desktop + Windows

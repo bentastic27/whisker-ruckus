@@ -26,6 +26,16 @@ const LINES := {
 	"pot": "Push the flower pot off the shelf",
 	"paint": "Give the painter a big surprise",
 	"nap": "Last of all, take a nap in the sunny spot",
+	"sock": "Steal a sock from the washing line",
+	"hose": "Turn the garden tap to start the sprinkler",
+	"butterflies": "Chase the butterflies",
+	"pumpkin": "Roll the big pumpkin into the pond",
+	"leaves": "Jump into the pile of leaves",
+	"gnome": "Knock over the garden gnome",
+}
+const AREA_TASKS := {
+	"town": ["cans", "fish", "birds", "bell", "pot", "paint", "nap"],
+	"garden": ["sock", "hose", "butterflies", "pumpkin", "leaves", "gnome", "nap"],
 }
 var task_order: Array = []
 
@@ -257,7 +267,7 @@ func pick_cat(idx: int) -> void:
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 30)
 	v.add_child(row)
-	var town_btn: Button = null
+	var first_btn: Button = null
 	for area in Save.AREAS:
 		var col := VBoxContainer.new()
 		col.add_theme_constant_override("separation", 10)
@@ -274,9 +284,10 @@ func pick_cat(idx: int) -> void:
 				Sfx.play("pop", 0.6)
 				speak("Coming soon!"))
 			continue
-		town_btn = b
+		if first_btn == null or area == main.area:
+			first_btn = b
 		var a: String = area
-		b.pressed.connect(func(): _begin(idx, true, a))
+		b.pressed.connect(func(): _go_area(idx, a, true))
 		col.add_child(_progress_strip(area))
 		if not Save.get_done(area).is_empty():
 			# Small "start over" button, for a brand new round in this area.
@@ -285,20 +296,28 @@ func pick_cat(idx: int) -> void:
 			fresh.tooltip_text = "Start this place over"
 			fresh.pressed.connect(func():
 				Save.clear_progress(a)
-				_begin(idx, false, a))
+				_go_area(idx, a, false))
 			col.add_child(fresh)
-	town_btn.call_deferred("grab_focus")
+	first_btn.call_deferred("grab_focus")
+
+## The town is already built behind the title page; other places rebuild the world.
+func _go_area(idx: int, a: String, resume: bool) -> void:
+	if a == main.area:
+		_begin(idx, resume, a)
+	else:
+		main.enter_area(a, idx)
 
 func _progress_strip(area: String) -> Control:
 	var done: Array = Save.get_done(area)
 	var wins := Save.get_wins(area)
 	var strip := Control.new()
-	var n := task_order.size()
+	var order: Array = AREA_TASKS.get(area, task_order)
+	var n := order.size()
 	strip.custom_minimum_size = Vector2(max(n * 22, 170), 54)
 	strip.draw.connect(func():
 		var x0 := (strip.size.x - n * 22) / 2.0 + 11
 		for i in n:
-			var c := Color(0.3, 0.85, 0.35) if done.has(task_order[i]) else Color(0.88, 0.84, 0.78)
+			var c := Color(0.3, 0.85, 0.35) if done.has(order[i]) else Color(0.88, 0.84, 0.78)
 			strip.draw_circle(Vector2(x0 + i * 22, 10), 8, c)
 			strip.draw_arc(Vector2(x0 + i * 22, 10), 8, 0, TAU, 16, Color(0.2, 0.15, 0.3), 2, true)
 		var shown := mini(wins, 5)
@@ -391,6 +410,10 @@ func toggle_pause() -> void:
 	var again := _icon_button("restart")
 	again.pressed.connect(main.restart)
 	row.add_child(again)
+	var home := _icon_button("home")
+	home.tooltip_text = "Back to the storybook"
+	home.pressed.connect(main.go_home)
+	row.add_child(home)
 	var gear := _icon_button("gear")
 	gear.tooltip_text = "Settings"
 	gear.pressed.connect(open_settings)
@@ -546,8 +569,13 @@ func show_win() -> void:
 	_title(v, "Purr-fect!", 80)
 	var again := _icon_button("restart")
 	again.pressed.connect(main.restart)
-	var cc := CenterContainer.new()
+	var home := _icon_button("home")
+	home.pressed.connect(main.go_home)
+	var cc := HBoxContainer.new()
+	cc.alignment = BoxContainer.ALIGNMENT_CENTER
+	cc.add_theme_constant_override("separation", 40)
 	cc.add_child(again)
+	cc.add_child(home)
 	v.add_child(cc)
 	again.call_deferred("grab_focus")
 	star.scale = Vector2.ZERO

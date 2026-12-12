@@ -36,6 +36,10 @@ func _shot(name: String) -> void:
 func _run() -> void:
 	# Never touch the kids' real save file from dev runs.
 	Save.path = "user://dev_save.cfg"
+	if main.area == "garden":
+		await _garden_run()
+		get_tree().quit()
+		return
 	Save.wipe()
 	await _wait(0.8)
 	await _shot("00_start")
@@ -210,3 +214,89 @@ func _autotest() -> void:
 	print("[autotest] save after win: wins=", Save.get_wins("town"), " done=", Save.get_done("town"), " color=", Save.get_color())
 	Save.wipe()
 	print("[autotest] won=", main.won)
+
+# ---------------------------------------------------------------- garden
+
+func _garden_run() -> void:
+	var g: Node = main.garden
+	var cam: Node3D = main.cam
+	var cat: CharacterBody3D = main.cat
+	await _wait(1.0)
+	await _shot("g00_start")
+	if shots_dir != "":
+		var views := [["g01_washing", Vector3(-4, 0, -4.5), 0.0], ["g02_pond", Vector3(2, 0, 6.5), -0.7], ["g03_leaves", Vector3(-5, 0, 8.5), 0.4], ["g04_gnome", Vector3(6.5, 0, -3.5), -0.5], ["g05_bed", Vector3(-6, 0, 2), 0.0]]
+		for v in views:
+			cat.global_position = v[1]
+			cam.global_position = v[1]
+			cam.yaw = v[2]
+			await _wait(0.7)
+			await _shot(v[0])
+		cat.global_position = Vector3(0, 0.1, 8)
+		cam.global_position = cat.global_position
+		cam.yaw = 0.0
+		cam.arm.spring_length = 18.0
+		cam.pitch = -0.75
+		await _wait(0.8)
+		await _shot("g06_overview")
+		cam.arm.spring_length = 5.0
+		cam.pitch = -0.42
+	if not autotest:
+		return
+	Save.wipe()
+	# 1. Sock: stand under the line and grab.
+	var sock: RigidBody3D = g.socks[1]
+	cat.global_position = Vector3(sock.global_position.x, 0.1, sock.global_position.z + 0.5)
+	cat.rotation.y = 0.0
+	await _wait(0.3)
+	cat.try_grab()
+	await _wait(0.2)
+	print("[autotest] garden sock carrying=", cat.carrying == sock, " done=", main.done.keys())
+	# Gardener should come for it; drop it and step away.
+	cat.drop()
+	cat.global_position = Vector3(3, 0.1, 6)
+	await _wait(10.0)
+	print("[autotest] garden sock back on line? ", sock.freeze and sock.global_position.distance_to(sock.get_meta("home_pos")) < 0.3)
+	# 2. Tap.
+	cat.global_position = Vector3(3.2, 0.1, -10.0)
+	await _wait(0.3)
+	cat.try_grab()
+	await _wait(0.5)
+	print("[autotest] garden hose done=", main.done.has("hose"))
+	# 3. Butterflies.
+	cat.global_position = g._bf_home + Vector3(0, 0.1, 1.5)
+	await _wait(0.5)
+	print("[autotest] garden butterflies done=", main.done.has("butterflies"))
+	# 4. Pumpkin: roll it toward the pond.
+	var pk: RigidBody3D = g.pumpkin
+	var to: Vector3 = (Vector3(6.5, 0.5, 4.5) - pk.global_position)
+	to.y = 0
+	pk.sleeping = false
+	pk.apply_central_impulse(to.normalized() * 4.0)
+	await _wait(3.0)
+	print("[autotest] garden pumpkin done=", main.done.has("pumpkin"), " at=", pk.global_position)
+	# 5. Leaves.
+	cat.global_position = Vector3(-7, 0.1, 7.5)
+	Input.action_press("move_fwd")
+	cam.yaw = 0.0
+	await _wait(0.8)
+	Input.action_release("move_fwd")
+	await _wait(0.3)
+	print("[autotest] garden leaves done=", main.done.has("leaves"))
+	# 6. Gnome: run into it.
+	cat.global_position = g.gnome.global_position + Vector3(0, -0.35, 2.0)
+	cam.yaw = 0.0
+	await _wait(0.2)
+	Input.action_press("move_fwd")
+	await _wait(0.8)
+	Input.action_release("move_fwd")
+	await _wait(2.0)
+	print("[autotest] garden gnome done=", main.done.has("gnome"))
+	await _shot("g07_after_tasks")
+	# 7. Nap.
+	await _wait(0.5)
+	cat.global_position = main.nap_spot.global_position + Vector3(0, 0.3, 0)
+	await _wait(3.5)
+	print("[autotest] garden done=", main.done.keys())
+	print("[autotest] save garden wins=", Save.get_wins("garden"))
+	Save.wipe()
+	print("[autotest] garden won=", main.won)

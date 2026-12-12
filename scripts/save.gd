@@ -1,10 +1,10 @@
 extends RefCounted
 ## Remembers progress between play sessions (user://save.cfg), so the kids can stop
-## and pick up where they left off. Only the town square is playable so far; the other
-## areas show as locked cards on the area picker until they are built.
+## and pick up where they left off. Areas not built yet show as locked cards on the
+## area picker.
 
 const AREAS := ["town", "garden", "market", "house"]
-const PLAYABLE := ["town"]
+const PLAYABLE := ["town", "garden"]
 
 static var path := "user://save.cfg"
 

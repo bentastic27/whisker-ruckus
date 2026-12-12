@@ -49,6 +49,14 @@ func _draw() -> void:
 		"pretty": _pretty(c, u)
 		"fast": _fast(c, u)
 		"tilt": _tilt(c, u)
+		"home": _home(c, u)
+		"garden": _garden(c, u)
+		"sock": _sock(c, u)
+		"hose": _hose(c, u)
+		"butterflies": _butterflies(c, u)
+		"pumpkin": _pumpkin(c, u)
+		"leaves": _leaves(c, u)
+		"gnome": _gnome(c, u)
 	if done:
 		var pts := PackedVector2Array([c + Vector2(4, 22) * u, c + Vector2(16, 34) * u, c + Vector2(40, 8) * u])
 		draw_polyline(pts, Color(0.1, 0.55, 0.15), 9 * u, true)
@@ -215,3 +223,76 @@ func _tilt(c: Vector2, u: float) -> void:
 	draw_rect(Rect2(c + Vector2(-12, -4) * u, Vector2(24, 18) * u), Color(1.0, 0.7, 0.4))
 	draw_colored_polygon(PackedVector2Array([c + Vector2(-16, -4) * u, c + Vector2(0, -18) * u, c + Vector2(16, -4) * u]), Color(0.95, 0.25, 0.2))
 	draw_rect(Rect2(c + Vector2(-3, 4) * u, Vector2(6, 10) * u), Color(0.45, 0.3, 0.2))
+
+func _home(c: Vector2, u: float) -> void:
+	# An open storybook: back to the title page.
+	var col := Color(0.55, 0.25, 0.4)
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-30, -16) * u, c + Vector2(0, -10) * u, c + Vector2(0, 24) * u, c + Vector2(-30, 18) * u]), Color(1.0, 0.97, 0.86))
+	draw_colored_polygon(PackedVector2Array([c + Vector2(30, -16) * u, c + Vector2(0, -10) * u, c + Vector2(0, 24) * u, c + Vector2(30, 18) * u]), Color(1.0, 0.94, 0.8))
+	draw_polyline(PackedVector2Array([c + Vector2(-30, -16) * u, c + Vector2(0, -10) * u, c + Vector2(30, -16) * u, c + Vector2(30, 18) * u, c + Vector2(0, 24) * u, c + Vector2(-30, 18) * u, c + Vector2(-30, -16) * u]), col, 3 * u, true)
+	draw_line(c + Vector2(0, -10) * u, c + Vector2(0, 24) * u, col, 3 * u)
+	for i in 3:
+		draw_line(c + Vector2(-24, -6 + i * 8) * u, c + Vector2(-6, -3 + i * 8) * u, Color(0.4, 0.55, 0.85), 2 * u)
+
+func _garden(c: Vector2, u: float) -> void:
+	draw_rect(Rect2(c + Vector2(-38, 8) * u, Vector2(76, 20) * u), Color(0.36, 0.78, 0.45))
+	for i in 6:
+		var x := -34 + i * 13
+		draw_rect(Rect2(c + Vector2(x, -4) * u, Vector2(8, 24) * u), Color(0.35, 0.72, 0.7))
+		draw_colored_polygon(PackedVector2Array([c + Vector2(x, -4) * u, c + Vector2(x + 4, -10) * u, c + Vector2(x + 8, -4) * u]), Color(0.35, 0.72, 0.7))
+	draw_line(c + Vector2(-8, 10) * u, c + Vector2(-8, -18) * u, Color(0.25, 0.6, 0.3), 4 * u)
+	for i in 5:
+		var a := i * TAU / 5.0
+		draw_circle(c + Vector2(-8, -24) * u + Vector2(cos(a), sin(a)) * 8 * u, 6 * u, Color(0.75, 0.55, 1.0))
+	draw_circle(c + Vector2(-8, -24) * u, 5 * u, Color(1, 0.85, 0.3))
+	draw_circle(c + Vector2(20, 2) * u, 11 * u, Color(1.0, 0.55, 0.12))
+	draw_line(c + Vector2(20, -9) * u, c + Vector2(22, -14) * u, Color(0.35, 0.6, 0.25), 3 * u)
+
+func _sock(c: Vector2, u: float) -> void:
+	draw_line(c + Vector2(-36, -24) * u, c + Vector2(36, -24) * u, Color(0.6, 0.6, 0.65), 2 * u)
+	var col := Color(0.6, 0.5, 1.0)
+	draw_rect(Rect2(c + Vector2(-8, -24) * u, Vector2(16, 34) * u), col)
+	draw_circle(c + Vector2(4, 14) * u, 12 * u, col)
+	draw_rect(Rect2(c + Vector2(-8, 10) * u, Vector2(26, 12) * u), col)
+	draw_rect(Rect2(c + Vector2(-8, -20) * u, Vector2(16, 6) * u), Color.WHITE)
+	draw_rect(Rect2(c + Vector2(-3, -30) * u, Vector2(6, 10) * u), Color(0.9, 0.3, 0.3))
+
+func _hose(c: Vector2, u: float) -> void:
+	draw_circle(c + Vector2(-14, -8) * u, 11 * u, Color(0.9, 0.25, 0.3))
+	draw_circle(c + Vector2(-14, -8) * u, 4 * u, Color(1, 1, 1, 0.9))
+	draw_rect(Rect2(c + Vector2(-18, 2) * u, Vector2(8, 10) * u), Color(0.6, 0.6, 0.65))
+	for i in 7:
+		var a := -0.6 + i * 0.25
+		var p := c + Vector2(10, 14) * u + Vector2(sin(a), -cos(a)) * (14 + (i % 3) * 7) * u
+		draw_circle(p, 3.5 * u, Color(0.35, 0.65, 1.0))
+	draw_rect(Rect2(c + Vector2(4, 14) * u, Vector2(12, 6) * u), Color(0.95, 0.8, 0.2))
+
+func _butterflies(c: Vector2, u: float) -> void:
+	for b in [[Vector2(-10, 4), 1.0, Color(1.0, 0.6, 0.15)], [Vector2(16, -14), 0.65, Color(0.5, 0.75, 1.0)]]:
+		var p: Vector2 = c + b[0] * u
+		var s: float = b[1] * u
+		draw_circle(p + Vector2(-10, -6) * s, 10 * s, b[2])
+		draw_circle(p + Vector2(10, -6) * s, 10 * s, b[2])
+		draw_circle(p + Vector2(-7, 8) * s, 7 * s, b[2].lightened(0.3))
+		draw_circle(p + Vector2(7, 8) * s, 7 * s, b[2].lightened(0.3))
+		draw_line(p + Vector2(0, -12) * s, p + Vector2(0, 14) * s, Color(0.2, 0.15, 0.2), 4 * s)
+
+func _pumpkin(c: Vector2, u: float) -> void:
+	draw_rect(Rect2(c + Vector2(-36, 14) * u, Vector2(72, 14) * u), Color(0.35, 0.65, 1.0))
+	for o in [-10, 0, 10]:
+		draw_circle(c + Vector2(o, 0) * u, 16 * u, Color(1.0, 0.55, 0.12) if o != 0 else Color(1.0, 0.62, 0.2))
+	draw_line(c + Vector2(0, -16) * u, c + Vector2(4, -26) * u, Color(0.35, 0.6, 0.25), 5 * u)
+
+func _leaves(c: Vector2, u: float) -> void:
+	var cols := [Color(1.0, 0.55, 0.15), Color(0.95, 0.3, 0.2), Color(1.0, 0.8, 0.2)]
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-30, 22) * u, c + Vector2(-14, 0) * u, c + Vector2(0, -8) * u, c + Vector2(14, 0) * u, c + Vector2(30, 22) * u]), Color(0.85, 0.45, 0.15))
+	for i in 7:
+		var p := c + Vector2(-24 + i * 8, -14 - (i % 3) * 8) * u
+		draw_colored_polygon(PackedVector2Array([p + Vector2(-6, 0) * u, p + Vector2(0, -4) * u, p + Vector2(6, 0) * u, p + Vector2(0, 4) * u]), cols[i % 3])
+
+func _gnome(c: Vector2, u: float) -> void:
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-14, 28) * u, c + Vector2(14, 28) * u, c + Vector2(10, 0) * u, c + Vector2(-10, 0) * u]), Color(0.3, 0.5, 0.95))
+	draw_circle(c + Vector2(0, -4) * u, 10 * u, Color(0.98, 0.82, 0.7))
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-10, 0) * u, c + Vector2(10, 0) * u, c + Vector2(0, 18) * u]), Color.WHITE)
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-12, -8) * u, c + Vector2(12, -8) * u, c + Vector2(2, -36) * u]), Color(0.95, 0.25, 0.3))
+	draw_circle(c + Vector2(0, -2) * u, 3 * u, Color(1.0, 0.6, 0.55))

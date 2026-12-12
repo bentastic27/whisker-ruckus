@@ -10,10 +10,16 @@ const ChickenScript := preload("res://scripts/chickens.gd")
 const Save := preload("res://scripts/save.gd")
 const PawsScript := preload("res://scripts/paws.gd")
 const WindScript := preload("res://scripts/wind.gd")
-const AREA := "town"
+const GardenScript := preload("res://scripts/garden.gd")
 
 ## Task ids in display order. "nap" unlocks once the rest are done.
-const TASKS := ["cans", "fish", "birds", "bell", "pot", "paint", "nap"]
+const TOWN_TASKS := ["cans", "fish", "birds", "bell", "pot", "paint", "nap"]
+
+## Set before reloading the scene to jump straight into an area (skips the title page).
+static var next_area := ""
+var area := "town"
+var TASKS: Array = TOWN_TASKS
+var garden: Node3D
 
 const CAT_COLORS := [
 	[Color(0.95, 0.6, 0.25), Color(1.0, 0.95, 0.88)],   # orange
@@ -56,46 +62,46 @@ func _ready() -> void:
 	wind.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(wind)
 	_environment()
-	_ground_and_walls()
-	_buildings()
-	_fountain(Vector3(0, 0, 0))
-	_fish_cart(Vector3(-7, 0, -5))
-	_grocer(Vector3(7, 0, -6))
-	_ledge_and_pot(Vector3(6.5, 0, -13.6))
-	_bike(Vector3(-5.5, 0, 9.5))
-	_painter_spot(Vector3(-9, 0, 3))
-	_basket(Vector3(7, 0, 9))
-	_nap_spot(Vector3(-1.5, 0, 11.5))
-	_decor()
-	_ball(Vector3(3, 0.5, 5))
-
-	pigeons = PigeonScript.new()
-	world.add_child(pigeons)
-	pigeons.position = Vector3(-3.5, 0, 6)
-	pigeons.setup(6, [Vector3(-3.5, 0, 6), Vector3(4, 0, 3.5), Vector3(-4, 0, -6), Vector3(9, 0, 1)] as Array[Vector3])
-	pigeons.scattered.connect(func(): complete("birds"))
-	markers["birds"] = _marker(pigeons, Vector3(0, 1.4, 0))
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--area="):
+			next_area = a.substr(7)
+		if a == "--autotest" or a.begins_with("--shots="):
+			Save.path = "user://dev_save.cfg"  # never touch the real save from dev runs
+	var direct := next_area
+	next_area = ""
+	if direct == "garden":
+		area = "garden"
+		TASKS = GardenScript.TASKS
+		garden = GardenScript.new()
+		garden.main = self
+		world.add_child(garden)
+		garden.build()
+	else:
+		_build_town()
 
 	cat = CatScript.new()
 	cat.main = self
 	world.add_child(cat)
-	cat.global_position = Vector3(2, 0.2, 8)
+	cat.global_position = GardenScript.SPAWN if area == "garden" else Vector3(2, 0.2, 8)
 	cat.meowed.connect(_on_meow)
 	cat.dropped.connect(_on_cat_dropped)
-	pigeons.cat = cat
-	chickens = ChickenScript.new()
-	world.add_child(chickens)
-	chickens.setup(3, Vector3(10, 0, 2), 2.5)
-	chickens.cat = cat
-	for n in [fish_seller, painter]:
-		n.cat = cat
 
 	paws = PawsScript.new()
 	paws.main = self
 	paws.cat = cat
 	world.add_child(paws)
-	_paint_splats(Vector3(-9, 0, 3))
-	paws.add_splat(Vector3.ZERO, 2.1, Color(0.35, 0.6, 0.95))  # wet paws from the fountain
+	if area == "garden":
+		garden.after_cat(cat)
+	else:
+		pigeons.cat = cat
+		chickens = ChickenScript.new()
+		world.add_child(chickens)
+		chickens.setup(3, Vector3(10, 0, 2), 2.5)
+		chickens.cat = cat
+		for n in [fish_seller, painter]:
+			n.cat = cat
+		_paint_splats(Vector3(-9, 0, 3))
+		paws.add_splat(Vector3.ZERO, 2.1, Color(0.35, 0.6, 0.95))  # wet paws from the fountain
 
 	cam = CamScript.new()
 	cam.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -112,11 +118,34 @@ func _ready() -> void:
 	hud.main = self
 	add_child(hud)
 	hud.build(TASKS)
-	hud.show_start(CAT_COLORS)
+	if direct != "":
+		hud._begin(Save.get_color(), true, area)
+	else:
+		hud.show_start(CAT_COLORS)
 
 	var dev := preload("res://scripts/devtest.gd").new()
 	dev.main = self
 	add_child(dev)
+
+func _build_town() -> void:
+	_ground_and_walls()
+	_buildings()
+	_fountain(Vector3(0, 0, 0))
+	_fish_cart(Vector3(-7, 0, -5))
+	_grocer(Vector3(7, 0, -6))
+	_ledge_and_pot(Vector3(6.5, 0, -13.6))
+	_bike(Vector3(-5.5, 0, 9.5))
+	_painter_spot(Vector3(-9, 0, 3))
+	_basket(Vector3(7, 0, 9))
+	_nap_spot(Vector3(-1.5, 0, 11.5))
+	_decor()
+	_ball(Vector3(3, 0.5, 5))
+	pigeons = PigeonScript.new()
+	world.add_child(pigeons)
+	pigeons.position = Vector3(-3.5, 0, 6)
+	pigeons.setup(6, [Vector3(-3.5, 0, 6), Vector3(4, 0, 3.5), Vector3(-4, 0, -6), Vector3(9, 0, 1)] as Array[Vector3])
+	pigeons.scattered.connect(func(): complete("birds"))
+	markers["birds"] = _marker(pigeons, Vector3(0, 1.4, 0))
 
 func _setup_input() -> void:
 	if InputMap.has_action("meow"):
@@ -211,9 +240,30 @@ func start_game(color_idx: int) -> void:
 	Sfx.start_music()
 	Sfx.play("meow")
 
+## Start this area over (pause and win pages): fresh round, same place, same cat.
 func restart() -> void:
+	Save.clear_progress(area)
+	next_area = area
 	get_tree().paused = false
 	get_tree().reload_current_scene()
+
+## Back to the title page.
+func go_home() -> void:
+	next_area = ""
+	get_tree().paused = false
+	get_tree().reload_current_scene()
+
+## Picked another place on the "Where to?" page: rebuild the world there.
+func enter_area(a: String, color_idx: int) -> void:
+	Save.set_color(color_idx)
+	if a == area:
+		return
+	next_area = a
+	get_tree().paused = false
+	get_tree().reload_current_scene()
+
+func chasers() -> Array:
+	return garden.chasers() if area == "garden" else [fish_seller]
 
 # ---------------------------------------------------------------- tasks
 
@@ -232,9 +282,9 @@ func complete(id: String) -> void:
 	paws.task_done()
 	hud.mark_done(id)
 	if id == "nap":
-		Save.add_win(AREA)
+		Save.add_win(area)
 	else:
-		Save.set_done(AREA, done.keys())
+		Save.set_done(area, done.keys())
 	if id == "nap":
 		won = true
 		get_tree().create_timer(2.5).timeout.connect(func(): hud.show_win())
@@ -259,8 +309,13 @@ func _process(_delta: float) -> void:
 	if not playing:
 		return
 	# Tiptoe music while carrying something or while a townsperson is after the cat.
-	var sneaky: bool = not won and (cat.carrying != null or fish_seller.state in [NpcScript.S.ALERT, NpcScript.S.CHASE])
+	var sneaky: bool = not won and cat.carrying != null
+	for n in chasers():
+		if n.state in [NpcScript.S.ALERT, NpcScript.S.CHASE]:
+			sneaky = true
 	Sfx.set_sneaky(sneaky)
+	if area != "town":
+		return
 	if not done.has("cans"):
 		var moved := 0
 		for c in cans:
@@ -278,6 +333,9 @@ func _process(_delta: float) -> void:
 		_startle_near(pot.global_position, 9.0)
 
 func _on_meow(pos: Vector3) -> void:
+	if area == "garden":
+		garden.hear_meow(pos)
+		return
 	pigeons.hear_meow(pos)
 	chickens.hear_meow(pos)
 	for n in [fish_seller, painter]:

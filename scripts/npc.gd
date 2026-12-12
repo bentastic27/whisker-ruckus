@@ -101,6 +101,10 @@ func _build() -> void:
 		"beret":
 			B.sphere(head, 0.27, hat_color, Vector3(0.04, 0.2, 0), Vector3(1.0, 0.35, 1.0))
 			B.sphere(head, 0.035, hat_color, Vector3(0.04, 0.3, 0))
+		"straw":
+			B.cyl(head, 0.42, 0.42, 0.03, hat_color, Vector3(0, 0.17, 0), Vector3.ZERO, 16)
+			B.cyl(head, 0.2, 0.24, 0.16, hat_color, Vector3(0, 0.25, 0))
+			B.cyl(head, 0.245, 0.245, 0.04, Color(0.4, 0.7, 0.45), Vector3(0, 0.2, 0))
 
 ## Swappable faces: normal, surprised (big eyes, open "O" mouth), grumpy (cross brows,
 ## frown) and happy (squinty ^ ^ eyes and a smile). Only one is visible at a time.
@@ -304,7 +308,9 @@ func _check_guarded() -> void:
 		for g in guarded:
 			if is_instance_valid(g) and not g.has_meta("delivered") and g.get_parent() == main.get_node("World") and not g.freeze:
 				var hp: Vector3 = g.get_meta("home_pos")
-				if g.global_position.distance_to(hp) > 1.2 and g.linear_velocity.length() < 0.2:
+				# Things that hang (socks on the line) go back even if dropped close by.
+				var far := 0.3 if g.get_meta("keep_frozen", false) else 1.2
+				if g.global_position.distance_to(hp) > far and g.linear_velocity.length() < 0.2:
 					fetch_target = g
 					_set_state(S.FETCH)
 					return
@@ -331,7 +337,8 @@ func _put_back() -> void:
 	item.collision_layer = 2
 	item.collision_mask = 7
 	item.freeze = true
-	item.set_deferred("freeze", false)
+	if not item.get_meta("keep_frozen", false):
+		item.set_deferred("freeze", false)
 	_cooldown = 1.0
 
 ## Something surprising happened nearby.
