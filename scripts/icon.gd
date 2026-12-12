@@ -42,6 +42,8 @@ func _draw() -> void:
 		"cat": _cat(c, u)
 		"speaker": _speaker(c, u)
 		"notepad": _notepad(c, u)
+		"town": _town(c, u)
+		"lock": _lock(c, u)
 	if done:
 		var pts := PackedVector2Array([c + Vector2(4, 22) * u, c + Vector2(16, 34) * u, c + Vector2(40, 8) * u])
 		draw_polyline(pts, Color(0.1, 0.55, 0.15), 9 * u, true)
@@ -150,3 +152,23 @@ func _notepad(c: Vector2, u: float) -> void:
 	draw_line(c + Vector2(-10, -26) * u, c + Vector2(-10, 28) * u, Color(0.9, 0.4, 0.4), 2 * u)
 	for i in 4:
 		draw_circle(c + Vector2(-15 + i * 10, -28) * u, 3.5 * u, Color(0.55, 0.55, 0.6))
+
+func _town(c: Vector2, u: float) -> void:
+	# Two chunky houses and the fountain: the town square.
+	draw_rect(Rect2(c + Vector2(-32, -6) * u, Vector2(28, 30) * u), Color(1.0, 0.7, 0.4))
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-36, -6) * u, c + Vector2(-18, -26) * u, c + Vector2(0, -6) * u]), Color(0.95, 0.22, 0.18))
+	draw_rect(Rect2(c + Vector2(4, -14) * u, Vector2(28, 38) * u), Color(0.45, 0.72, 1.0))
+	draw_colored_polygon(PackedVector2Array([c + Vector2(0, -14) * u, c + Vector2(18, -34) * u, c + Vector2(36, -14) * u]), Color(0.6, 0.28, 0.88))
+	draw_rect(Rect2(c + Vector2(-23, 8) * u, Vector2(10, 16) * u), Color(0.45, 0.3, 0.2))
+	draw_rect(Rect2(c + Vector2(13, 10) * u, Vector2(10, 14) * u), Color(0.25, 0.3, 0.5))
+	draw_rect(Rect2(c + Vector2(10, -6) * u, Vector2(16, 10) * u), Color(0.9, 0.95, 1.0))
+	draw_rect(Rect2(c + Vector2(-38, 24) * u, Vector2(76, 4) * u), Color(0.8, 0.6, 0.46))
+
+func _lock(c: Vector2, u: float) -> void:
+	var col := Color(0.55, 0.5, 0.6)
+	draw_arc(c + Vector2(0, -6) * u, 14 * u, PI, TAU, 16, col, 7 * u, true)
+	draw_line(c + Vector2(-14, -6) * u, c + Vector2(-14, 4) * u, col, 7 * u)
+	draw_line(c + Vector2(14, -6) * u, c + Vector2(14, 4) * u, col, 7 * u)
+	draw_rect(Rect2(c + Vector2(-22, 2) * u, Vector2(44, 32) * u), Color(0.95, 0.75, 0.25))
+	draw_circle(c + Vector2(0, 14) * u, 5 * u, Color(0.35, 0.25, 0.2))
+	draw_rect(Rect2(c + Vector2(-2, 14) * u, Vector2(4, 10) * u), Color(0.35, 0.25, 0.2))

@@ -17,6 +17,13 @@ generated in code, so there are no asset files and no text a young reader needs.
 | Palette | Startle the painter (meow close by, or ring the bell) |
 | Moon | After everything else: nap on the sunny cushion |
 
+**Saving:** progress saves by itself after every task. After picking a cat, the "Where to?"
+screen shows the town square with a dot per task (green = done) and a gold star for every
+finished round. Pick the town to carry on, or the small round-arrow button under it to start
+that place over. Locked cards are places still being built. The save file lives in Godot's
+user folder (`~/.local/share/godot/app_userdata/Whisker Ruckus/save.cfg` on Linux,
+`%APPDATA%\Godot\app_userdata\Whisker Ruckus\save.cfg` on Windows); delete it to reset.
+
 Yellow gems float over anything still to do. Chickens potter about by the east houses just for fun.
 
 **Notepad:** press Tab (or N, or Back on a gamepad), or click the notepad icon at the top
@@ -75,6 +82,7 @@ xvfb-run -a godot --path . --rendering-driver opengl3 -- --shots=/tmp/shots
 - `scripts/main.gd` builds the town square, props and tasks
 - `scripts/cat.gd` player cat; `scripts/npc.gd` townspeople; `scripts/pigeons.gd` the flock
 - `scripts/hud.gd` + `scripts/icon.gd` picture-only UI drawn in code
+- `scripts/save.gd` save file (progress, stars, cat colour)
 - `scripts/sfx.gd` synthesized sounds and music loop
 - `scripts/build.gd` low-poly mesh helpers with toon materials; `scripts/outline.gdshader` ink outlines; `scripts/devtest.gd` autotest/screenshots
 

@@ -3,6 +3,8 @@ extends Node
 ##   godot --path . -- --shots=/tmp/shots     saves screenshots from a few viewpoints
 ##   godot --path . -- --autotest              plays through every task by script and prints results
 
+const Save := preload("res://scripts/save.gd")
+
 var main: Node
 var shots_dir := ""
 var autotest := false
@@ -32,9 +34,20 @@ func _shot(name: String) -> void:
 	print("shot ", name)
 
 func _run() -> void:
+	# Never touch the kids' real save file from dev runs.
+	Save.path = "user://dev_save.cfg"
+	Save.wipe()
 	await _wait(0.8)
 	await _shot("00_start")
-	main.hud._begin(0)
+	if autotest:
+		# Pretend an earlier session already scattered the pigeons, then resume it.
+		Save.set_done("town", ["birds"])
+	main.hud.pick_cat(0)
+	await _wait(0.4)
+	await _shot("00b_areas")
+	main.hud._begin(0, autotest)
+	if autotest:
+		print("[autotest] resumed done=", main.done.keys(), " birds_marker_gone=", not is_instance_valid(main.markers.get("birds")) or main.markers["birds"].is_queued_for_deletion())
 	await _wait(1.0)
 	await _shot("01_play")
 	main.hud.toggle_notepad()
@@ -86,6 +99,7 @@ func _autotest() -> void:
 	cat.try_grab()
 	await _wait(0.5)
 	_report("bell")
+	print("[autotest] saved so far=", Save.get_done("town"))
 	# 3. Painter: meow beside them.
 	await _wait(2.0)
 	cat.global_position = main.painter.global_position + Vector3(-1.5, 0.1, 0)
@@ -137,4 +151,6 @@ func _autotest() -> void:
 	await _wait(3.5)
 	_report("nap")
 	await _shot("08_win")
+	print("[autotest] save after win: wins=", Save.get_wins("town"), " done=", Save.get_done("town"), " color=", Save.get_color())
+	Save.wipe()
 	print("[autotest] won=", main.won)
