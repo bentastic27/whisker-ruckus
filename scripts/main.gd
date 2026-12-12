@@ -208,6 +208,7 @@ func complete(id: String) -> void:
 		markers[id].queue_free()
 	Sfx.play("chime")
 	Sfx.play("cheer", 1.0, -4.0)
+	Sfx.duck()
 	Fx.confetti(world, cat.global_position + Vector3(0, 0.8, 0))
 	paws.task_done()
 	hud.mark_done(id)
@@ -238,6 +239,9 @@ func resume(ids: Array) -> void:
 func _process(_delta: float) -> void:
 	if not playing:
 		return
+	# Tiptoe music while carrying something or while a townsperson is after the cat.
+	var sneaky: bool = not won and (cat.carrying != null or fish_seller.state in [NpcScript.S.ALERT, NpcScript.S.CHASE])
+	Sfx.set_sneaky(sneaky)
 	if not done.has("cans"):
 		var moved := 0
 		for c in cans:

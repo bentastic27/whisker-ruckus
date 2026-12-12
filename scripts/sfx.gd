@@ -6,15 +6,21 @@ const RATE := 22050
 var _streams := {}
 var _players: Array[AudioStreamPlayer] = []
 var music: AudioStreamPlayer
+var music_sneak: AudioStreamPlayer
+var _sneaky := false
+var _mix_tw: Tween
+const CALM_DB := -14.0
+const SNEAK_DB := -11.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	for bus in ["Music", "SFX"]:
-		if AudioServer.get_bus_index(bus) == -1:
+	# Music -> MusicDuck -> Master (the duck bus only dips under fanfares); SFX -> Master.
+	for bd in [["MusicDuck", "Master"], ["Music", "MusicDuck"], ["SFX", "Master"]]:
+		if AudioServer.get_bus_index(bd[0]) == -1:
 			AudioServer.add_bus()
 			var i := AudioServer.bus_count - 1
-			AudioServer.set_bus_name(i, bus)
-			AudioServer.set_bus_send(i, "Master")
+			AudioServer.set_bus_name(i, bd[0])
+			AudioServer.set_bus_send(i, bd[1])
 	_streams["meow"] = _make(_meow, 0.45)
 	_streams["bonk"] = _make(_bonk, 0.18)
 	_streams["clatter"] = _make(_clatter, 0.5)
@@ -38,9 +44,16 @@ func _ready() -> void:
 		_players.append(p)
 	music = AudioStreamPlayer.new()
 	music.stream = _make_music()
-	music.volume_db = -14.0
+	music.volume_db = CALM_DB
 	music.bus = "Music"
 	add_child(music)
+	# Sneaky tiptoe layer: same tempo and length, so it stays in step with the main loop
+	# and we only crossfade between them.
+	music_sneak = AudioStreamPlayer.new()
+	music_sneak.stream = _make_sneak()
+	music_sneak.volume_db = -60.0
+	music_sneak.bus = "Music"
+	add_child(music_sneak)
 
 func play(name: String, pitch: float = 1.0, vol_db: float = 0.0) -> void:
 	if not _streams.has(name):
@@ -64,6 +77,32 @@ func set_volume(bus: String, v: float) -> void:
 func start_music() -> void:
 	if not music.playing:
 		music.play()
+		music_sneak.play()
+
+## Crossfade to the tiptoe layer while the cat is up to something.
+func set_sneaky(on: bool) -> void:
+	if on == _sneaky:
+		return
+	_sneaky = on
+	if _mix_tw and _mix_tw.is_valid():
+		_mix_tw.kill()
+	_mix_tw = create_tween().set_parallel()
+	_mix_tw.tween_property(music, "volume_db", CALM_DB - 12.0 if on else CALM_DB, 0.6)
+	_mix_tw.tween_property(music_sneak, "volume_db", SNEAK_DB if on else -60.0, 0.6)
+
+## Short duck of the music so a prank's fanfare stands out.
+var _duck_tw: Tween
+func duck(t := 1.2) -> void:
+	var bus := AudioServer.get_bus_index("MusicDuck")
+	if bus == -1:
+		return
+	if _duck_tw and _duck_tw.is_valid():
+		_duck_tw.kill()
+	var now := AudioServer.get_bus_volume_db(bus)
+	_duck_tw = create_tween()
+	_duck_tw.tween_method(func(v): AudioServer.set_bus_volume_db(bus, v), now, -9.0, 0.08)
+	_duck_tw.tween_interval(t)
+	_duck_tw.tween_method(func(v): AudioServer.set_bus_volume_db(bus, v), -9.0, 0.0, 0.5)
 
 func _make(fn: Callable, dur: float) -> AudioStreamWAV:
 	var n := int(dur * RATE)
@@ -176,6 +215,39 @@ func _page(t: float, d: float) -> float:
 func _boing(t: float, d: float) -> float:
 	var f := 180.0 + 120.0 * sin(TAU * 9.0 * t) * exp(-t * 6.0) + 200.0 * t
 	return sin(TAU * f * t) * _env(t, d, 0.004) * 0.5
+
+## Tiptoe layer: staccato low plucks creeping up and down, soft ticks on the off-beats.
+## Original pattern, same 32 eighth-note length and tempo as the main loop.
+func _make_sneak() -> AudioStreamWAV:
+	var bpm := 112.0
+	var beat := 60.0 / bpm
+	var steps_seq := [45, 0, 48, 0, 50, 0, 48, 0, 45, 0, 43, 0, 45, 0, 0, 0,
+		45, 0, 48, 0, 51, 0, 50, 0, 48, 0, 45, 0, 43, 0, 40, 0]
+	var steps := steps_seq.size()
+	var step_len := beat / 2.0
+	var n := int(steps * step_len * RATE)
+	var data := PackedByteArray()
+	data.resize(n * 2)
+	for i in n:
+		var t := float(i) / RATE
+		var step := int(t / step_len)
+		var st := t - step * step_len
+		var v := 0.0
+		var m: int = steps_seq[step % steps]
+		if m > 0:
+			var f := 440.0 * pow(2.0, (m - 69) / 12.0)
+			# Plucky, very short notes: tiptoe.
+			v += (sin(TAU * f * st) + 0.5 * sin(TAU * 2.0 * f * st) + 0.25 * sin(TAU * 3.0 * f * st)) * exp(-st * 22.0) * 0.45
+		elif step % 2 == 1:
+			v += randf_range(-1, 1) * exp(-st * 90.0) * 0.12  # soft tick
+		data.encode_s16(i * 2, int(clamp(v, -1.0, 1.0) * 30000.0))
+	var s := AudioStreamWAV.new()
+	s.format = AudioStreamWAV.FORMAT_16_BITS
+	s.mix_rate = RATE
+	s.data = data
+	s.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	s.loop_end = n
+	return s
 
 ## A short, original, bouncy loop: plucked melody over a bass line.
 func _make_music() -> AudioStreamWAV:
