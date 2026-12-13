@@ -612,7 +612,20 @@ func _net_run() -> void:
 		print("[nettest] host friend_push_moved=", main.net_props[pi].global_position.distance_to(home1) > 0.2, " still_low=", main.net_props[pi].global_position.y < 2.0, " friend_grab_seen=", grabbed_ok, " dropped_back=", main.net_props[2].get_parent() == main.world)
 		print("[nettest] host puppets=", main.puppets.size(), " puppet_moved=", p != null and p.global_position.distance_to(p0) > 1.0)
 		print("[nettest] host done=", main.done.keys())
+		if main.area != "town":
+			await _wait(8.0)
+			return
+		# Chase: the friend grabs the fish seller's fish; the seller should take it back.
+		var fish: RigidBody3D = main.fish_seller.guarded[0]
+		var chased := false
+		for k in 40:
+			await _wait(0.25)
+			if main.fish_seller.cat != main.cat:
+				chased = true
 		await _wait(2.0)
+		print("[nettest] host pigeons_flew_from_friend=", main.pigeons.flying)
+		print("[nettest] host seller_chased_friend=", chased, " fish_back_with_seller=", fish.get_parent() == main.fish_seller.hands or fish.global_position.distance_to(fish.get_meta("home_pos")) < 0.5)
+		await _wait(1.0)
 	else:
 		if not Net.active():
 			Net.listen()
@@ -645,6 +658,22 @@ func _net_run() -> void:
 		Net.drop_prop(2, Vector3(1, 0.8, 7), Vector3.ZERO)
 		await _wait(3.0)
 		print("[nettest] client puppets=", main.puppets.size(), " done=", main.done.keys())
+		await _wait(2.0)
+		if main.area != "town":
+			await _wait(3.0)
+			return
+		var seller: Node3D = main.fish_seller
+		var fish: RigidBody3D = seller.guarded[0]
+		cat.global_position = seller.global_position - seller.global_transform.basis.z * 1.8 + Vector3(0, 0.1, 0)
+		Net.grab_prop(fish.get_meta("net_idx"))
+		var hopped := false
+		for k in 30:
+			await _wait(0.2)
+			if cat.velocity.y > 3.0:
+				hopped = true
+		print("[nettest] client got_shooed=", hopped)
+		if main.area == "town":
+			main.pigeons.scatter()  # the host's pigeons should take off too
 		await _wait(2.0)
 
 func _nearest_prop(at: Vector3) -> int:

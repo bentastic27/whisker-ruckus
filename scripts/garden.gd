@@ -11,6 +11,7 @@ const TASKS := ["sock", "hose", "butterflies", "pumpkin", "leaves", "gnome", "na
 const SPAWN := Vector3(0, 0.2, 9)
 
 var main: Node
+var _tap: StaticBody3D
 var world: Node3D
 var gardener: CharacterBody3D
 var socks: Array[RigidBody3D] = []
@@ -47,6 +48,18 @@ func build() -> void:
 	main._nap_spot(Vector3(-2.5, 0, 10.5))
 	_hay_barrow(Vector3(-2.5, 0, 10.5))
 	_gardener(Vector3(-1.5, 0, -1.2))
+
+## LAN play: a friend did this task, show it here too.
+func net_effect(id: String) -> void:
+	match id:
+		"hose":
+			if _tap:
+				_tap.poked.emit()
+		"butterflies":
+			_scatter_butterflies()
+		"leaves":
+			if not _leaves_done:
+				_burst_leaves()
 
 func after_cat(cat: CharacterBody3D) -> void:
 	gardener.cat = cat
@@ -253,6 +266,7 @@ func _tap_and_sprinkler(tap_pos: Vector3, spr_pos: Vector3) -> void:
 	spr.add_child(_spray)
 	tap.add_to_group("pokeable")
 	tap.set_script(preload("res://scripts/pokeable.gd"))
+	_tap = tap
 	tap.poked.connect(func():
 		Sfx.play("splash", 1.4)
 		var tw := handle.create_tween()

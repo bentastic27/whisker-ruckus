@@ -318,6 +318,8 @@ func complete(id: String, from_net := false) -> void:
 	done[id] = true
 	if not from_net:
 		Net.task_done(area, id)
+	else:
+		_net_effect(id)
 	if markers.has(id) and is_instance_valid(markers[id]):
 		markers[id].queue_free()
 	Sfx.play("chime")
@@ -341,6 +343,7 @@ func complete(id: String, from_net := false) -> void:
 # ---------------------------------------------------------------- friends (LAN play)
 
 var puppets := {}
+var _bell_body: StaticBody3D
 var net_props: Array[RigidBody3D] = []
 var net_npcs: Array = []
 var _net_targets := {}  # prop index -> [position, rotation] from the host
@@ -436,12 +439,45 @@ func puppet_state(id: int, pos: Vector3, yaw: float, spd: float, nap: bool) -> v
 		p.main = self
 		world.add_child(p)
 		p.global_position = pos
+		p.set_meta("peer", id)
 		puppets[id] = p
 		dress_puppet(id)
 	p.net_pos = pos
 	p.net_yaw = yaw
 	p.net_spd = spd
 	p.napping = nap
+
+## A friend did a task over there: play its one-off effect here too (balloons flying off,
+## pigeons scattering...). Each effect's own complete() call is a harmless repeat.
+func _net_effect(id: String) -> void:
+	if place:
+		if place.has_method("net_effect"):
+			place.net_effect(id)
+		return
+	match id:
+		"birds":
+			pigeons.scatter()
+		"bell":
+			if _bell_body:
+				_bell_body.poked.emit()
+		"paint":
+			_startle_painter(painter.global_position - painter.global_transform.basis.z)
+
+## Every cat in this place: ours plus friends' (LAN play).
+func all_cats() -> Array:
+	var out: Array = [cat]
+	for p in puppets.values():
+		if is_instance_valid(p):
+			out.append(p)
+	return out
+
+## Host side: a grown-up caught a friend's cat. Take the item out of the puppet's mouth
+## (the grown-up picks it up next) and tell that friend's game to do the shoo hop.
+func net_shoo(pup: CharacterBody3D, item: RigidBody3D, from: Vector3) -> void:
+	if item and is_instance_valid(item):
+		item.remove_meta("held_by")
+		item.reparent(world, true)
+	Net.shoo(pup.get_meta("peer"), from)
 
 func dress_puppet(id: int) -> void:
 	var p: CharacterBody3D = puppets.get(id)
@@ -902,6 +938,7 @@ func _bike(p: Vector3) -> void:
 	B.add_box_shape(sb, Vector3(0.3, 1.0, 1.5), Vector3(0, 0.5, 0))
 	sb.add_to_group("pokeable")
 	sb.set_script(preload("res://scripts/pokeable.gd"))
+	_bell_body = sb
 	sb.poked.connect(func():
 		Sfx.play("ding")
 		Fx.word(world, bell.global_position + Vector3(0, 0.7, 0), "DING!", Color(1.0, 0.9, 0.3))

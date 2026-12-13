@@ -324,3 +324,14 @@ func _drop(i: int, pos: Vector3, vel: Vector3) -> void:
 	var m := main_node()
 	if mode == "host" and m:
 		m.net_friend_drop(i, pos, vel)
+
+## A grown-up on the host caught this friend's cat.
+func shoo(peer: int, from: Vector3) -> void:
+	if mode == "host":
+		rpc_id(peer, "_shooed", from)
+
+@rpc("authority", "reliable")
+func _shooed(from: Vector3) -> void:
+	var m := main_node()
+	if m and m.cat and m.playing:
+		m.cat.get_shooed(from)

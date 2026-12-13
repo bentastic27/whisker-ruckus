@@ -165,10 +165,14 @@ func _say(t: String, col := Color(1, 0.85, 0.2)) -> void:
 	tw.tween_property(bubble, "scale", Vector3.ONE, 0.15).set_trans(Tween.TRANS_BACK)
 
 func _set_state(s: S) -> void:
+	if s == S.WORK:
+		cat = main.cat  # stop watching a friend's cat once things are back to normal
 	state = s
 	state_t = 0.0
 
 func _physics_process(delta: float) -> void:
+	if cat == null or not is_instance_valid(cat):
+		cat = main.cat
 	if puppet:
 		if net_pos != Vector3.ZERO:
 			global_position = global_position.lerp(net_pos, min(1.0, 12.0 * delta))
@@ -196,8 +200,11 @@ func _physics_process(delta: float) -> void:
 				_say("?", Color(0.8, 0.9, 1.0))
 				_set_state(S.CONFUSED)
 			elif _flat_dist(cat.global_position) < 1.1:
-				var item: RigidBody3D = cat.carrying
-				cat.get_shooed(global_position)
+				var item: RigidBody3D = _carried_guarded(cat)
+				if cat.has_meta("peer"):
+					main.net_shoo(cat, item, global_position)
+				else:
+					cat.get_shooed(global_position)
 				Sfx.play("hey", 1.1)
 				if item:
 					_pick_up(item)
@@ -304,17 +311,33 @@ func _face_point(p: Vector3, delta: float) -> void:
 	_face(atan2(-d.x, -d.z), delta)
 
 func _cat_has_guarded() -> bool:
-	return cat.carrying != null and guarded.has(cat.carrying)
+	return _carried_guarded(cat) != null
+
+## The guarded thing this cat has in its mouth, if any. A friend's cat (LAN play) is a
+## puppet here, so we look for props the host marked as held by that friend.
+func _carried_guarded(c: CharacterBody3D) -> RigidBody3D:
+	if c == null or not is_instance_valid(c):
+		return null
+	if c.has_meta("peer"):
+		for g in guarded:
+			if is_instance_valid(g) and g.get_meta("held_by", -1) == c.get_meta("peer"):
+				return g
+		return null
+	return c.carrying if c.carrying != null and guarded.has(c.carrying) else null
 
 func _check_guarded() -> void:
 	if held != null or _cooldown > 0.0:
 		return
-	if _cat_has_guarded():
-		var to := cat.global_position - global_position
+	# Any cat will do: ours, or a friend's cat in LAN play.
+	for c in main.all_cats():
+		if _carried_guarded(c) == null:
+			continue
+		var to: Vector3 = c.global_position - global_position
 		to.y = 0
 		var fwd := -global_transform.basis.z
 		var dist := to.length()
 		if dist < 2.2 or (dist < 7.5 and fwd.dot(to.normalized()) > 0.3):
+			cat = c
 			_say("!")
 			Sfx.play("hey")
 			_set_state(S.ALERT)

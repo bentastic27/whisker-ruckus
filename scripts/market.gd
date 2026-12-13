@@ -10,6 +10,7 @@ const TASKS := ["yarn", "balloons", "melon", "hats", "drum", "box", "nap"]
 const SPAWN := Vector3(0, 0.2, 9)
 
 var main: Node
+var _cart: StaticBody3D
 var world: Node3D
 var knitter: CharacterBody3D
 var seller: CharacterBody3D
@@ -38,6 +39,11 @@ func build() -> void:
 	_box_at(Vector3(-3.5, 0, 6.5))
 	_rugs_and_nap(Vector3(3.5, 0, 9.5))
 	_crates_and_barrels()
+
+## LAN play: a friend did this task, show it here too.
+func net_effect(id: String) -> void:
+	if id == "balloons" and _cart:
+		_cart.poked.emit()
 
 func after_cat(cat: CharacterBody3D) -> void:
 	knitter.cat = cat
@@ -206,6 +212,7 @@ func _balloon_cart(p: Vector3) -> void:
 		_balloons.append(bal)
 	cart.add_to_group("pokeable")
 	cart.set_script(preload("res://scripts/pokeable.gd"))
+	_cart = cart
 	cart.poked.connect(func():
 		if _balloons_free:
 			return
