@@ -423,6 +423,8 @@ func pick_cat(idx: int, quiet := false) -> void:
 				Save.clear_progress(a)
 				_go_area(idx, a, false))
 			col.add_child(fresh)
+	if pages > 1:
+		v.add_child(_page_dots(pages, _area_page))
 	# The cat's cosy corner, where trophies from finished pranks collect.
 	var bed := _icon_button("bed", 96)
 	bed.tooltip_text = "My treasures"
@@ -445,6 +447,20 @@ func pick_cat(idx: int, quiet := false) -> void:
 			_turn_page(area_panel, func(): pick_cat(idx, true))))
 	if first_btn:
 		first_btn.call_deferred("grab_focus")
+
+## A row of little dots under the cards: which page of the book we're on.
+func _page_dots(pages: int, current: int) -> Control:
+	var d := Control.new()
+	d.custom_minimum_size = Vector2(pages * 30, 22)
+	d.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	d.draw.connect(func():
+		for i in pages:
+			var c := Vector2(15 + i * 30, 11)
+			if i == current:
+				d.draw_circle(c, 9, Color(0.55, 0.45, 0.8))
+			else:
+				d.draw_circle(c, 6, Color(0.55, 0.45, 0.8, 0.3)))
+	return d
 
 ## A page-turn arrow for books with more than one page. Faint (and silent) when there
 ## is no page that way.

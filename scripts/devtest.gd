@@ -111,12 +111,21 @@ func _run() -> void:
 		main.hud._turn_page(main.hud.area_panel, func(): main.hud._show_treasures(0))
 		await _wait(0.8)
 		await _shot("00c2_treasures_page2")
+		main.hud._treasure_page = 2
+		main.hud._turn_page(main.hud.area_panel, func(): main.hud._show_treasures(0))
+		await _wait(0.8)
+		await _shot("00c3_treasures_page3")
 		main.hud._treasure_page = 0
 		main.hud.area_panel.queue_free()
 		main.hud._area_page = 1
 		main.hud.pick_cat(0)
 		await _wait(0.4)
 		await _shot("00b2_areas_page2")
+		main.hud.area_panel.queue_free()
+		main.hud._area_page = 2
+		main.hud.pick_cat(0)
+		await _wait(0.4)
+		await _shot("00b3_areas_page3")
 		main.hud._area_page = 0
 		main.hud.area_panel.queue_free()
 		main.hud.pick_cat(0)
