@@ -274,6 +274,19 @@ func _autotest() -> void:
 	Input.action_release("move_fwd")
 	await _shot("07_cans_hit")
 	await _wait(1.5)
+	if not main.done.has("cans"):
+		# Jolt sometimes lets the tower shrug off a glancing run (only two cans fall), so
+		# do what a kid would: run at it again, aimed at a can that is still standing.
+		var standing: Array = main.cans.filter(func(c): return c.global_position.distance_to(c.get_meta("home_pos")) <= 0.3)
+		if not standing.is_empty():
+			print("[autotest] cans: second run (", standing.size(), " still standing)")
+			cat.global_position = standing[0].global_position * Vector3(1, 0, 1) + Vector3(0, 0.1, 2.0)
+			main.cam.yaw = 0.0
+			await _wait(0.2)
+			Input.action_press("move_fwd")
+			await _wait(1.0)
+			Input.action_release("move_fwd")
+			await _wait(1.5)
 	_report("cans")
 	# 2. Bell: poke the bike.
 	cat.global_position = Vector3(-5.5, 0.1, 10.6)
@@ -335,7 +348,40 @@ func _autotest() -> void:
 	await _shot("08_win")
 	print("[autotest] save after win: wins=", Save.get_wins("town"), " done=", Save.get_done("town"), " color=", Save.get_color())
 	Save.wipe()
-	print("[autotest] won=", main.won)
+	var save_ok := _save_safety()
+	print("[autotest] save safety ok=", save_ok)
+	print("[autotest] won=", main.won and save_ok)
+
+## The save file must survive a save that was cut off: a damaged file falls back to the
+## backup, a missing one (stopped between renames) too, and a damaged file never
+## replaces the good backup.
+func _save_safety() -> bool:
+	var keep := Save.path
+	Save.path = "user://dev_save_safety.cfg"
+	Save.wipe()
+	Save.set_color(3)
+	Save.set_color(4)  # save.cfg says 4, save.cfg.bak says 3
+	var ok := Save.get_color() == 4
+	var f := FileAccess.open(Save.path, FileAccess.WRITE)
+	f.store_string("[cat]\ncolor=\"half writ")  # power went out mid-save
+	f.close()
+	Save._cache = null  # as if the game started again
+	ok = ok and Save.get_color() == 3
+	Save.set_color(5)  # the damaged file is dropped, not kept as the backup
+	Save._cache = null
+	ok = ok and Save.get_color() == 5
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Save.path))  # stopped between renames
+	Save._cache = null
+	var from_bak := Save.get_color()
+	ok = ok and from_bak == 3
+	Save.add_trophy("town:test")
+	var got: Array = Save.get_trophies()
+	got.append("not saved")  # callers' arrays must not change the cache
+	ok = ok and Save.get_trophies() == ["town:test"]
+	Save.wipe()
+	ok = ok and not FileAccess.file_exists(Save.path + ".bak") and Save.get_color() == 0
+	Save.path = keep
+	return ok
 
 # ---------------------------------------------------------------- garden
 
