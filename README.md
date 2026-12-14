@@ -141,9 +141,7 @@ gh workflow run release.yml --repo bentastic27/whisker-ruckus --ref claude/proje
 ```
 
 `--ref` picks the branch to build from. The latest game work lives on
-`claude/project-thread-anltvl`; use `--ref main` to build main instead. Note that
-GitHub only lists a manual workflow once the file exists on the default branch
-(main), so merge this file into main first if `gh` says the workflow isn't found.
+`claude/project-thread-anltvl`; use `--ref main` to build main instead.
 
 Then watch it and open the release when it finishes (about 5 to 10 minutes):
 
