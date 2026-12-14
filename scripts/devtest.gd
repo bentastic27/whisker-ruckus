@@ -1157,6 +1157,16 @@ func _snow_run() -> void:
 	if not autotest:
 		return
 	Save.wipe()
+	# 0. Paw prints: a short walk across the snow leaves a few.
+	var before: int = main.paws.get_child_count()
+	cat.global_position = Vector3(-1.0, 0.1, 9.0)
+	cam.yaw = 0.0
+	await _wait(0.3)
+	Input.action_press("move_fwd")
+	await _wait(0.8)
+	Input.action_release("move_fwd")
+	print("[autotest] snow paw_prints=", main.paws.get_child_count() - before > 3)
+	await _shot("s00b_prints")
 	# 1. Snowman: bat him so his head rolls off.
 	cat.global_position = k.snowman.global_position + Vector3(0, -0.4, 1.0)
 	cat.rotation.y = 0.0

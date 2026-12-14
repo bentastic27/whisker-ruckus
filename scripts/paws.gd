@@ -23,6 +23,8 @@ var _mats := {}
 var _pad_mesh: CylinderMesh
 var _toe_mesh: CylinderMesh
 var _splats: Array = []  # [center: Vector3, radius: float, color: Color]
+## Soft ground (sand, snow) that always takes a paw print; transparent means none.
+var ground_col := Color.TRANSPARENT
 
 func _ready() -> void:
 	_pad_mesh = CylinderMesh.new()
@@ -155,9 +157,13 @@ func _paint_steps(delta: float) -> void:
 			if Vector2(pos.x - s[0].x, pos.z - s[0].z).length() < s[1]:
 				_paint_col = s[2]
 				_paint_left = 5.0
+	var soft := false
 	if _paint_left <= 0.0:
-		return
-	_paint_left -= delta
+		if ground_col.a <= 0.0:
+			return
+		soft = true
+	else:
+		_paint_left -= delta
 	if not cat.is_on_floor() or pos.y > 0.3:
 		return
 	var flat := Vector3(pos.x, 0, pos.z)
@@ -170,5 +176,7 @@ func _paint_steps(delta: float) -> void:
 		_left_foot = not _left_foot
 		var c := _paint_col
 		c.a = clampf(_paint_left / 5.0, 0.25, 0.9)
-		print_at(flat + side * (0.09 if _left_foot else -0.09), dir, c)
+		if soft:
+			c = ground_col
+		print_at(flat + side * (0.09 if _left_foot else -0.09), dir, c, false, 12.0 if soft else PRINT_LIFE)
 		_last_print = flat

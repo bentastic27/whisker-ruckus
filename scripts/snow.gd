@@ -50,6 +50,7 @@ func build() -> void:
 
 func after_cat(cat: CharacterBody3D) -> void:
 	walker.cat = cat
+	main.paws.ground_col = Color(0.5, 0.56, 0.7, 0.55)  # little prints in the snow
 
 func chasers() -> Array:
 	return [walker]

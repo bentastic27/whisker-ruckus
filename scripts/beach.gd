@@ -47,6 +47,7 @@ func build() -> void:
 func after_cat(cat: CharacterBody3D) -> void:
 	sunbather.cat = cat
 	cat.collision_mask |= CAT_WALL
+	main.paws.ground_col = Color(0.66, 0.54, 0.38, 0.55)  # little prints in the sand
 
 func chasers() -> Array:
 	return [sunbather]
