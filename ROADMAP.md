@@ -98,8 +98,25 @@ Work roughly top to bottom; one item (or a coherent slice of a big one) per nigh
 2. **LAN play on the real computers** (needs Ben): try the Ubuntu desktop + Windows laptop
    (and the Mac) together and fix whatever turns up; then maybe a little colour tag over
    friends' cats.
+3. **Next-task pointer** (polish): a soft paw arrow at the screen edge pointing toward the
+   nearest unfinished task's gem, fading when the gem is on screen.
+4. **New area: the park** (Ben asked for more levels): a pond with ducks, a playground and a
+   bandstand. Seven picture tasks (e.g. ride the slide, set the swing going, ring the
+   bandstand chime, nab a picnic sandwich from a watchful picnicker, splash the ducks,
+   roll a ball down the hill, then nap). Built like `scripts/house.gd`, with its own
+   `--area=park --autotest`, icons, treasures shelf and LAN effects.
+5. **Smarter grown-ups** (polish): NavigationRegion3D per area so chasers walk around
+   stalls, tables and sofas instead of bumping into them.
+6. **New area: the harbour**: boardwalk, fishing boats, gulls and nets. Seven tasks (e.g.
+   tip a bucket of fish, ring the boat bell, untie a balloon buoy, steal a fisher's hat,
+   scatter the gulls, splash off the jetty step, nap on the warm coiled rope).
+7. **New area: the bakery and café**: counters, a flour sack, cake stand and a café
+   terrace. Seven tasks (e.g. paw prints in spilled flour, topple the bread tower, sneak a
+   croissant from the baker, spin the café umbrella, push a cup off a table, ring the shop
+   bell, nap in the window display).
+8. **Area picker for more places** (polish): once there are more than four places, let the
+   "Where to?" page show two pages of places (turning like the storybook).
 - Ongoing: tune fish seller sight range/speed and camera from the kids' play.
 
 ## Ideas
-- Mini map or arrow pointing toward the nearest gem.
-- Simple NPC navigation (NavigationRegion3D) so chasers path around stalls.
+- (moved into Next: task pointer, NPC navigation)
