@@ -86,6 +86,13 @@ func _draw() -> void:
 		"blocks": _blocks(c, u)
 		"piano": _piano(c, u)
 		"mouse": _mouse(c, u)
+		"park": _park(c, u)
+		"slide": _slide(c, u)
+		"swing": _swing(c, u)
+		"chime": _chime(c, u)
+		"sandwich": _sandwich(c, u)
+		"ducks": _ducks(c, u)
+		"ball": _ball(c, u)
 	if done:
 		var pts := PackedVector2Array([c + Vector2(4, 22) * u, c + Vector2(16, 34) * u, c + Vector2(40, 8) * u])
 		draw_polyline(pts, Color(0.1, 0.55, 0.15), 9 * u, true)
@@ -566,3 +573,96 @@ func _host(c: Vector2, u: float) -> void:
 	_cat_head(c + Vector2(-12, 10) * u, u)
 	for k in 3:
 		draw_arc(c + Vector2(-12, 0) * u, (22 + k * 8) * u, -1.2, -0.2, 8, Color(0.4, 0.7, 0.5), 3 * u, true)
+
+func _park(c: Vector2, u: float) -> void:
+	# A round tree, a little pond with a duck and a bench on green grass.
+	draw_rect(Rect2(c + Vector2(-34, 6) * u, Vector2(68, 24) * u), Color(0.5, 0.78, 0.45))
+	draw_rect(Rect2(c + Vector2(-20, -10) * u, Vector2(6, 22) * u), Color(0.6, 0.42, 0.3))
+	draw_circle(c + Vector2(-17, -18) * u, 15 * u, Color(0.35, 0.65, 0.38))
+	var pond := PackedVector2Array()
+	for i in 20:
+		var a := TAU * i / 20.0
+		pond.append(c + Vector2(14 + cos(a) * 18, 18 + sin(a) * 7) * u)
+	draw_colored_polygon(pond, Color(0.45, 0.72, 0.95))
+	draw_circle(c + Vector2(12, 12) * u, 5 * u, Color(1, 1, 1))
+	draw_circle(c + Vector2(8, 7) * u, 3.5 * u, Color(0.45, 0.65, 0.5))
+	draw_colored_polygon(PackedVector2Array([c + Vector2(4, 6) * u, c + Vector2(0, 8) * u, c + Vector2(4, 9) * u]), Color(0.95, 0.65, 0.3))
+	draw_rect(Rect2(c + Vector2(4, -8) * u, Vector2(28, 4) * u), Color(0.72, 0.52, 0.36))
+	draw_rect(Rect2(c + Vector2(4, -16) * u, Vector2(28, 4) * u), Color(0.72, 0.52, 0.36))
+	draw_line(c + Vector2(7, -4) * u, c + Vector2(7, 4) * u, Color(0.4, 0.4, 0.45), 2.5 * u)
+	draw_line(c + Vector2(29, -4) * u, c + Vector2(29, 4) * u, Color(0.4, 0.4, 0.45), 2.5 * u)
+
+func _slide(c: Vector2, u: float) -> void:
+	# Ladder on the left, a long chute down to the right, and a whoosh line.
+	var metal := Color(0.5, 0.55, 0.65)
+	draw_line(c + Vector2(-28, 30) * u, c + Vector2(-28, -22) * u, metal, 3 * u)
+	draw_line(c + Vector2(-16, 30) * u, c + Vector2(-16, -22) * u, metal, 3 * u)
+	for k in 4:
+		draw_line(c + Vector2(-28, 20 - k * 12) * u, c + Vector2(-16, 20 - k * 12) * u, metal, 2.5 * u)
+	draw_rect(Rect2(c + Vector2(-30, -26) * u, Vector2(18, 5) * u), Color(0.72, 0.52, 0.36))
+	draw_line(c + Vector2(-12, -22) * u, c + Vector2(30, 26) * u, Color(0.95, 0.8, 0.35), 9 * u)
+	draw_line(c + Vector2(-12, -28) * u, c + Vector2(30, 20) * u, Color(0.95, 0.55, 0.5), 3 * u)
+	draw_arc(c + Vector2(20, -10) * u, 10 * u, 0.2, 1.6, 8, Color(0.3, 0.3, 0.4), 2.5 * u)
+
+func _swing(c: Vector2, u: float) -> void:
+	var metal := Color(0.5, 0.55, 0.65)
+	draw_line(c + Vector2(-30, 30) * u, c + Vector2(-20, -26) * u, metal, 4 * u)
+	draw_line(c + Vector2(30, 30) * u, c + Vector2(20, -26) * u, metal, 4 * u)
+	draw_line(c + Vector2(-22, -26) * u, c + Vector2(22, -26) * u, metal, 4 * u)
+	# The seat, swung out to one side.
+	var a := 0.45
+	var piv := c + Vector2(0, -26) * u
+	var seat := piv + Vector2(sin(a), cos(a)) * 44 * u
+	draw_line(piv + Vector2(-6, 0) * u, seat + Vector2(-8, 0) * u, Color(0.6, 0.6, 0.65), 2 * u)
+	draw_line(piv + Vector2(6, 0) * u, seat + Vector2(8, 0) * u, Color(0.6, 0.6, 0.65), 2 * u)
+	draw_rect(Rect2(seat + Vector2(-11, -2) * u, Vector2(22, 6) * u), Color(0.95, 0.55, 0.5))
+	draw_arc(piv, 34 * u, 0.9, 1.9, 10, Color(0.3, 0.3, 0.4, 0.6), 2.5 * u)
+
+func _chime(c: Vector2, u: float) -> void:
+	var cols := [Color(1.0, 0.6, 0.6), Color(1.0, 0.8, 0.5), Color(0.75, 0.9, 0.6), Color(0.6, 0.8, 1.0), Color(0.8, 0.65, 1.0)]
+	draw_line(c + Vector2(-28, -30) * u, c + Vector2(28, -30) * u, Color(0.6, 0.5, 0.45), 4 * u)
+	for i in 5:
+		var x := -20 + i * 10
+		var tip := 24 - i * 5
+		draw_line(c + Vector2(x, -30) * u, c + Vector2(x, -24) * u, Color(0.5, 0.5, 0.55), 1.5 * u)
+		draw_line(c + Vector2(x, -24) * u, c + Vector2(x, tip) * u, cols[i], 6 * u)
+	draw_arc(c + Vector2(30, 6) * u, 8 * u, -1.0, 1.0, 8, Color(0.3, 0.3, 0.4), 2.5 * u)
+	draw_arc(c + Vector2(-30, 6) * u, 8 * u, PI - 1.0, PI + 1.0, 8, Color(0.3, 0.3, 0.4), 2.5 * u)
+
+func _sandwich(c: Vector2, u: float) -> void:
+	# A triangle sandwich seen from the side: bread, lettuce, filling, bread.
+	var bread := Color(0.98, 0.88, 0.65)
+	var crust := Color(0.8, 0.6, 0.38)
+	var t := PackedVector2Array([c + Vector2(-30, 20) * u, c + Vector2(30, 20) * u, c + Vector2(-30, -24) * u])
+	draw_colored_polygon(t, crust)
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-27, 17) * u, c + Vector2(22, 17) * u, c + Vector2(-27, -18) * u]), bread)
+	draw_line(c + Vector2(-27, 4) * u, c + Vector2(4, 4) * u, Color(0.55, 0.78, 0.4), 6 * u)
+	draw_line(c + Vector2(-27, 10) * u, c + Vector2(12, 10) * u, Color(1.0, 0.7, 0.65), 5 * u)
+
+func _ducks(c: Vector2, u: float) -> void:
+	# Water with a mother duck and a duckling, and a splash.
+	draw_rect(Rect2(c + Vector2(-36, 12) * u, Vector2(72, 18) * u), Color(0.45, 0.72, 0.95))
+	for d in [[Vector2(-8, 4), 1.0, Color(0.95, 0.93, 0.88), Color(0.4, 0.62, 0.48)], [Vector2(18, 10), 0.6, Color(1.0, 0.88, 0.5), Color(1.0, 0.88, 0.5)]]:
+		var p: Vector2 = c + d[0] * u
+		var s: float = d[1]
+		var body := PackedVector2Array()
+		for i in 18:
+			var a := PI + PI * i / 17.0
+			body.append(p + Vector2(cos(a) * 18 * s, -sin(a) * 9 * s + 0) * u)
+		draw_colored_polygon(body, d[2])
+		draw_circle(p + Vector2(-12, -14) * s * u, 7 * s * u, d[3])
+		draw_colored_polygon(PackedVector2Array([p + Vector2(-18, -15) * s * u, p + Vector2(-26, -12) * s * u, p + Vector2(-18, -10) * s * u]), Color(0.95, 0.65, 0.3))
+		draw_circle(p + Vector2(-13, -16) * s * u, 1.6 * u, Color(0.1, 0.1, 0.12))
+	for k in 3:
+		draw_circle(c + Vector2(-28 + k * 6, 6 - (k % 2) * 6) * u, 3 * u, Color(0.55, 0.8, 1.0))
+
+func _ball(c: Vector2, u: float) -> void:
+	# A striped ball rolling down a green slope.
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-36, -6) * u, c + Vector2(36, 30) * u, c + Vector2(-36, 30) * u]), Color(0.5, 0.78, 0.45))
+	var b := c + Vector2(6, -8) * u
+	draw_circle(b, 15 * u, Color(1.0, 0.96, 0.9))
+	draw_arc(b, 15 * u, 0, TAU, 24, Color(0.3, 0.25, 0.4), 2 * u, true)
+	draw_line(b + Vector2(-10, -11) * u, b + Vector2(10, 11) * u, Color(1.0, 0.55, 0.5), 5 * u)
+	draw_line(b + Vector2(-13, 4) * u, b + Vector2(4, -13) * u, Color(0.5, 0.7, 1.0), 4 * u)
+	for k in 2:
+		draw_arc(b, (20 + k * 6) * u, -2.6, -1.6, 6, Color(0.3, 0.3, 0.4, 0.6), 2 * u)

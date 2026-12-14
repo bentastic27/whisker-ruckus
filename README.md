@@ -81,6 +81,20 @@ A cosy living room and kitchen with the roof left off, like a doll's house.
 | Mouse | Catch the wind-up mouse (pounce when it stops to wind down) |
 | Moon | After everything else: nap on the window seat |
 
+## The park (fifth place)
+
+A green park with a duck pond, a little playground, a grassy hill and an open bandstand.
+
+| Icon | Task |
+| --- | --- |
+| Slide | Climb up the steps and whizz down the slide |
+| Swing | Push the swing two times (grab button next to the seat) |
+| Chimes | Hop on the bandstand and ring the chimes (grab button) |
+| Sandwich | Sneak the sandwich off the picnic blanket (the picnicker wants it back) |
+| Ducks | Splash into the pond by the ducks |
+| Ball | Roll the big striped ball off the hill (up the gentle slope from the west) |
+| Moon | After everything else: nap on the cushion by the flower bed |
+
 ## Playing together (LAN)
 
 Two computers on the same home network can each have a cat in the same place.
@@ -166,6 +180,7 @@ xvfb-run -a godot --path . --rendering-driver opengl3 -- --autotest
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=garden --autotest
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=market --autotest
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=house --autotest
+xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=park --autotest
 # LAN play: run a host and a client side by side (prints [nettest] lines)
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --nettest=host &
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --nettest=client
@@ -186,6 +201,8 @@ xvfb-run -a godot --path . --rendering-driver opengl3 -- --shots=/tmp/shots
 - `scripts/net.gd` LAN play (autoload `Net`: ENet host/join, UDP discovery, puppet cats, shared tasks)
 - `scripts/controls.gd` button remapping
 - `scripts/house.gd` the house area (kitchen, living room, piano mat, wind-up mouse)
+- `scripts/park.gd` the park area (pond and ducks, slide, swing, hill, bandstand, picnic)
+- `scripts/pointer.gd` the paw arrow that points to the nearest unfinished task
 - `scripts/photo.gd` photo mode; `scripts/daynight.gd` day and night cycle
 - `scripts/save.gd` save file (progress, stars, cat colour)
 - `scripts/sfx.gd` synthesized sounds and music loop

@@ -49,6 +49,10 @@ func _run() -> void:
 	# Never touch the kids' real save file from dev runs.
 	Save.path = "user://dev_save.cfg"
 	Photo.dir_override = ProjectSettings.globalize_path("user://dev_photos")
+	if main.area == "park":
+		await _park_run()
+		get_tree().quit()
+		return
 	if main.area == "house":
 		await _house_run()
 		get_tree().quit()
@@ -657,6 +661,91 @@ func _house_run() -> void:
 	print("[autotest] house done=", main.done.keys())
 	Save.wipe()
 	print("[autotest] house won=", main.won)
+
+# ---------------------------------------------------------------- park
+
+func _park_run() -> void:
+	var k: Node = main.place
+	var cam: Node3D = main.cam
+	var cat: CharacterBody3D = main.cat
+	await _wait(1.0)
+	await _shot("k00_start")
+	if shots_dir != "":
+		var views := [["k01_pond", Vector3(-7, 0, -1.5), 0.0], ["k02_playground", Vector3(5, 0, -3), 0.0], ["k03_hill", Vector3(6, 0, 5), -1.2], ["k04_bandstand", Vector3(3, 0, 12.5), 0.0], ["k05_picnic", Vector3(-6, 0, 8.5), 0.3]]
+		for v in views:
+			cat.global_position = v[1]
+			cam.global_position = v[1]
+			cam.yaw = v[2]
+			await _wait(0.7)
+			await _shot(v[0])
+		cat.global_position = Vector3(0, 0.1, 6)
+		cam.global_position = cat.global_position
+		cam.yaw = 0.0
+		cam.snap_zoom(22.0)
+		cam.pitch = -0.85
+		await _wait(0.8)
+		await _shot("k06_overview")
+		cam.snap_zoom(7.5)
+		cam.pitch = -0.68
+	if not autotest:
+		return
+	Save.wipe()
+	# 1. Slide: stand on the platform, then walk off down the chute.
+	cat.global_position = k.slide_top.get_child(0).global_position + Vector3(0, -0.4, 0)
+	cat.velocity = Vector3.ZERO
+	cam.yaw = 0.0
+	cam._manual_t = 10.0
+	await _wait(0.4)
+	Input.action_press("move_back")
+	await _wait(1.8)
+	Input.action_release("move_back")
+	await _wait(0.3)
+	print("[autotest] park slide done=", main.done.has("slide"), " at=", cat.global_position.snapped(Vector3.ONE * 0.1))
+	# 2. Swing: bat the seat twice.
+	cat.global_position = k.swing_seat.get_child(0).global_position + Vector3(0, -0.4, 0.9)
+	cat.rotation.y = 0.0
+	cat.velocity = Vector3.ZERO
+	await _wait(0.3)
+	for i in 2:
+		cat.try_grab()
+		await _wait(0.7)
+	print("[autotest] park swing done=", main.done.has("swing"))
+	# 3. Chimes: hop on the bandstand and bat them.
+	cat.global_position = k.chimes.global_position + Vector3(0, 0.1, 0.9)
+	cat.rotation.y = 0.0
+	cat.velocity = Vector3.ZERO
+	await _wait(0.4)
+	cat.try_grab()
+	await _wait(0.3)
+	print("[autotest] park chime done=", main.done.has("chime"))
+	# 4. Sandwich: grab it and run.
+	cat.global_position = k.sandwich.global_position + Vector3(0, -0.05, 0.7)
+	cat.rotation.y = 0.0
+	await _wait(0.3)
+	cat.try_grab()
+	print("[autotest] park sandwich carrying=", cat.carrying == k.sandwich)
+	cat.global_position = Vector3(-3, 0.1, 6)
+	await _wait(0.3)
+	print("[autotest] park sandwich done=", main.done.has("sandwich"))
+	cat.drop()
+	await _wait(0.3)
+	# 5. Ducks: splash into the pond.
+	cat.global_position = k.POND + Vector3(0, 0.1, 1.0)
+	await _wait(0.5)
+	print("[autotest] park ducks done=", main.done.has("ducks"))
+	# 6. Ball: give it a shove off the hill.
+	k.ball.sleeping = false
+	k.ball.apply_central_impulse(Vector3(-2.0, 0.3, 0) * k.ball.mass)
+	await _wait(3.0)
+	print("[autotest] park ball done=", main.done.has("ball"), " at=", k.ball.global_position.snapped(Vector3.ONE * 0.1))
+	await _shot("k07_after_tasks")
+	# 7. Nap.
+	await _wait(0.5)
+	cat.global_position = main.nap_spot.global_position + Vector3(0, 0.3, 0)
+	await _wait(3.5)
+	print("[autotest] park done=", main.done.keys())
+	Save.wipe()
+	print("[autotest] park won=", main.won)
 
 # ---------------------------------------------------------------- LAN play (two instances)
 
