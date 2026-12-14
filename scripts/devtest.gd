@@ -49,6 +49,10 @@ func _run() -> void:
 	# Never touch the kids' real save file from dev runs.
 	Save.path = "user://dev_save.cfg"
 	Photo.dir_override = ProjectSettings.globalize_path("user://dev_photos")
+	if main.area == "bakery":
+		await _bakery_run()
+		get_tree().quit()
+		return
 	if main.area == "harbour":
 		await _harbour_run()
 		get_tree().quit()
@@ -862,6 +866,102 @@ func _harbour_run() -> void:
 	print("[autotest] harbour done=", main.done.keys())
 	Save.wipe()
 	print("[autotest] harbour won=", main.won)
+
+# ---------------------------------------------------------------- bakery
+
+func _bakery_run() -> void:
+	var k: Node = main.place
+	var cam: Node3D = main.cam
+	var cat: CharacterBody3D = main.cat
+	await _wait(1.0)
+	await _shot("c00_start")
+	if shots_dir != "":
+		var views := [["c01_counter", Vector3(0, 0, -3), 0.0], ["c02_flour", Vector3(6.5, 0, -5), 0.4], ["c03_bread", Vector3(-6, 0, -2.5), 0.4], ["c04_terrace", Vector3(0, 0, 6.5), 0.0], ["c05_door", Vector3(0, 0, 2.0), 0.0]]
+		for v in views:
+			cat.global_position = v[1]
+			cam.global_position = v[1]
+			cam.yaw = v[2]
+			await _wait(0.7)
+			await _shot(v[0])
+		cat.global_position = Vector3(0, 0.1, 3)
+		cam.global_position = cat.global_position
+		cam.yaw = 0.0
+		cam.snap_zoom(22.0)
+		cam.pitch = -0.85
+		await _wait(0.8)
+		await _shot("c06_overview")
+		cam.snap_zoom(7.5)
+		cam.pitch = -0.68
+	if not autotest:
+		return
+	Save.wipe()
+	# 1. Flour: bat the sack, then walk through the spill.
+	cat.global_position = k.sack.global_position + Vector3(-0.3, -0.35, 1.0)
+	cat.rotation.y = 0.0
+	cat.velocity = Vector3.ZERO
+	await _wait(0.3)
+	cat.try_grab()
+	await _wait(0.6)
+	var spilled: bool = k.flour_patch.visible
+	cat.global_position = k.flour_patch.global_position + Vector3(0, 0.1, 0)
+	await _wait(0.5)
+	print("[autotest] bakery flour spilled=", spilled, " done=", main.done.has("flour"))
+	# 2. Bread: run into the tower.
+	cat.global_position = k.loaves[0].global_position + Vector3(0, -0.1, 2.0)
+	cat.velocity = Vector3.ZERO
+	cam.yaw = 0.0
+	cam._manual_t = 10.0
+	await _wait(0.2)
+	Input.action_press("move_fwd")
+	await _wait(0.8)
+	Input.action_release("move_fwd")
+	await _wait(2.0)
+	print("[autotest] bakery bread done=", main.done.has("bread"))
+	# 3. Shop bell (before the croissant, so the baker is still at the counter): hop on the crate and bat it; first check it's out of reach from the floor.
+	cat.global_position = Vector3(0, 0.1, 0.5)
+	cat.velocity = Vector3.ZERO
+	await _wait(0.4)
+	cat.try_grab()
+	await _wait(0.6)
+	var from_floor: bool = main.done.has("shopbell")
+	cat.global_position = Vector3(-1.1, 0.75, k.FRONT_Z + 0.65)
+	cat.velocity = Vector3.ZERO
+	await _wait(0.4)
+	cat.try_grab()
+	await _wait(0.3)
+	print("[autotest] bakery shopbell from_floor=", from_floor, " done=", main.done.has("shopbell"))
+	# 3. Croissant: grab it and run.
+	cat.global_position = k.croissant.global_position + Vector3(0, -0.15, 0.6)
+	cat.rotation.y = 0.0
+	await _wait(0.3)
+	cat.try_grab()
+	print("[autotest] bakery croissant carrying=", cat.carrying == k.croissant)
+	cat.global_position = Vector3(0, 0.1, 3)
+	await _wait(0.3)
+	print("[autotest] bakery croissant done=", main.done.has("croissant"))
+	cat.drop()
+	await _wait(0.3)
+	# 4. Umbrella: bat the pole from beside the table.
+	cat.global_position = k.umbrella.global_position + Vector3(0.95, -0.8, 0)
+	cat.rotation.y = PI / 2.0
+	cat.velocity = Vector3.ZERO
+	await _wait(0.3)
+	cat.try_grab()
+	await _wait(0.3)
+	print("[autotest] bakery umbrella done=", main.done.has("umbrella"))
+	# 5. Cup: nudge it off the table.
+	k.cup.sleeping = false
+	k.cup.apply_central_impulse(Vector3(2.5, 0.4, 0) * k.cup.mass)
+	await _wait(2.0)
+	print("[autotest] bakery cup done=", main.done.has("cup"), " y=", snappedf(k.cup.global_position.y, 0.01))
+	await _shot("c07_after_tasks")
+	# 7. Nap in the window.
+	await _wait(0.5)
+	cat.global_position = main.nap_spot.global_position + Vector3(0, 0.3, 0)
+	await _wait(3.5)
+	print("[autotest] bakery done=", main.done.keys())
+	Save.wipe()
+	print("[autotest] bakery won=", main.won)
 
 # ---------------------------------------------------------------- LAN play (two instances)
 

@@ -110,6 +110,20 @@ a flock of gulls. Things can be pushed into the sea, but the cat can't fall in.
 | Float | Push the red float off the end of the jetty into the sea |
 | Moon | After everything else: nap on the coil of rope at the end of the jetty |
 
+## The bakery and café (seventh place)
+
+A bakery with the roof left off and a sunny café terrace out front.
+
+| Icon | Task |
+| --- | --- |
+| Flour | Bat the flour sack in the corner, then walk through the spill for white paw prints |
+| Bread | Knock over the tower of loaves |
+| Croissant | Sneak the croissant off the counter (hop up the stool; the baker wants it back) |
+| Umbrella | Spin the striped umbrella at the café table (grab button by the table) |
+| Cup | Push a cup off a café table (hop up a chair first) |
+| Shop bell | Hop on the crate by the door and ring the bell over it |
+| Moon | After everything else: nap in the sunny window display |
+
 With more than four places, the "Where to?" book and the treasures page turn pages with
 the purple arrows.
 
@@ -200,6 +214,7 @@ xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=market --autotes
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=house --autotest
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=park --autotest
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=harbour --autotest
+xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=bakery --autotest
 # LAN play: run a host and a client side by side (prints [nettest] lines)
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --nettest=host &
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --nettest=client
@@ -222,6 +237,7 @@ xvfb-run -a godot --path . --rendering-driver opengl3 -- --shots=/tmp/shots
 - `scripts/house.gd` the house area (kitchen, living room, piano mat, wind-up mouse)
 - `scripts/park.gd` the park area (pond and ducks, slide, swing, hill, bandstand, picnic)
 - `scripts/harbour.gd` the harbour area (quay, jetty, boat, fisher); `scripts/gulls.gd` its seagulls
+- `scripts/bakery.gd` the bakery and café area (counter, baker, flour, terrace tables)
 - `scripts/pointer.gd` the paw arrow that points to the nearest unfinished task
 - `scripts/photo.gd` photo mode; `scripts/daynight.gd` day and night cycle
 - `scripts/save.gd` save file (progress, stars, cat colour)

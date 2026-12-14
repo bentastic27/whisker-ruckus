@@ -95,6 +95,13 @@ func _draw() -> void:
 		"ball": _ball(c, u)
 		"harbour": _harbour(c, u)
 		"next": _arrow(c, u, 1.0)
+		"bakery": _bakery(c, u)
+		"flour": _flour(c, u)
+		"bread": _bread(c, u)
+		"croissant": _croissant(c, u)
+		"umbrella": _umbrella(c, u)
+		"cup": _cup(c, u)
+		"shopbell": _shopbell(c, u)
 		"prev": _arrow(c, u, -1.0)
 		"bucket": _bucket(c, u)
 		"boatbell": _boatbell(c, u)
@@ -762,3 +769,84 @@ func _arrow(c: Vector2, u: float, dir: float) -> void:
 	for p in [Vector2(-24, -8), Vector2(2, -8), Vector2(2, -22), Vector2(26, 0), Vector2(2, 22), Vector2(2, 8), Vector2(-24, 8)]:
 		pts.append(c + Vector2(p.x * dir, p.y) * u)
 	draw_colored_polygon(pts, col)
+
+func _croissant_shape(p: Vector2, u: float, s: float) -> void:
+	var gold := Color(0.95, 0.72, 0.4)
+	for k in 5:
+		var a := -1.0 + k * 0.5
+		var r := (7.0 if k in [0, 4] else 10.0) * s
+		draw_circle(p + Vector2(sin(a) * 16, cos(a) * 7 - 4) * s * u, r * u, gold.darkened(0.08 * (k % 2)))
+
+func _bakery(c: Vector2, u: float) -> void:
+	# A shop front with a striped awning, a window with a loaf and a door.
+	draw_rect(Rect2(c + Vector2(-30, -16) * u, Vector2(60, 46) * u), Color(1.0, 0.92, 0.84))
+	for k in 6:
+		draw_rect(Rect2(c + Vector2(-32 + k * 10.7, -24) * u, Vector2(10.7, 12) * u), Color(0.95, 0.6, 0.6) if k % 2 == 0 else Color(1, 1, 1))
+	draw_rect(Rect2(c + Vector2(-24, -4) * u, Vector2(24, 18) * u), Color(0.75, 0.88, 1.0))
+	draw_circle(c + Vector2(-12, 8) * u, 6 * u, Color(0.92, 0.68, 0.42))
+	draw_rect(Rect2(c + Vector2(8, -2) * u, Vector2(14, 32) * u), Color(0.85, 0.55, 0.5))
+	draw_circle(c + Vector2(19, 14) * u, 1.8 * u, Color(1.0, 0.85, 0.4))
+
+func _flour(c: Vector2, u: float) -> void:
+	# A flour sack and white paw prints.
+	var sack := PackedVector2Array()
+	for i in 20:
+		var a := TAU * i / 20.0
+		sack.append(c + Vector2(-12 + cos(a) * 16, 2 + sin(a) * 18) * u)
+	draw_colored_polygon(sack, Color(0.95, 0.92, 0.85))
+	draw_rect(Rect2(c + Vector2(-17, -22) * u, Vector2(10, 8) * u), Color(0.95, 0.92, 0.85))
+	draw_rect(Rect2(c + Vector2(-18, -16) * u, Vector2(12, 3) * u), Color(0.85, 0.55, 0.5))
+	draw_rect(Rect2(c + Vector2(-20, -2) * u, Vector2(16, 10) * u), Color(0.75, 0.82, 0.95))
+	for k in 3:
+		var p := c + Vector2(14 + (k % 2) * 8, 22 - k * 14) * u
+		draw_circle(p, 4 * u, Color(0.75, 0.72, 0.68))
+		for t in [Vector2(-4, -5), Vector2(0, -7), Vector2(4, -5)]:
+			draw_circle(p + t * u, 1.8 * u, Color(0.75, 0.72, 0.68))
+
+func _bread(c: Vector2, u: float) -> void:
+	var cols := [Color(0.85, 0.6, 0.38), Color(0.95, 0.75, 0.48), Color(0.8, 0.55, 0.35)]
+	for k in 3:
+		var p := c + Vector2(-6 + k * 4, 18 - k * 15) * u
+		var loaf := PackedVector2Array()
+		for i in 16:
+			var a := PI + PI * i / 15.0
+			loaf.append(p + Vector2(cos(a) * 20, sin(a) * 9) * u)
+		loaf.append(p + Vector2(20, 3) * u)
+		loaf.append(p + Vector2(-20, 3) * u)
+		draw_colored_polygon(loaf, cols[k])
+		for s in 3:
+			draw_line(p + Vector2(-8 + s * 8, -6) * u, p + Vector2(-5 + s * 8, -2) * u, cols[k].lightened(0.3), 2 * u)
+	draw_arc(c + Vector2(26, -20) * u, 8 * u, -0.5, 1.2, 8, Color(0.3, 0.3, 0.4), 2.5 * u)
+
+func _croissant(c: Vector2, u: float) -> void:
+	_croissant_shape(c + Vector2(0, 4) * u, u, 1.3)
+	draw_arc(c + Vector2(0, 14) * u, 24 * u, 0.3, PI - 0.3, 12, Color(1, 1, 1), 3 * u)
+
+func _umbrella(c: Vector2, u: float) -> void:
+	draw_line(c + Vector2(0, -20) * u, c + Vector2(0, 30) * u, Color(0.6, 0.6, 0.65), 3 * u)
+	var cols := [Color(0.95, 0.6, 0.6), Color(1, 0.98, 0.94)]
+	for k in 4:
+		var x0 := -30 + k * 15
+		draw_colored_polygon(PackedVector2Array([c + Vector2(0, -26) * u, c + Vector2(x0, -4) * u, c + Vector2(x0 + 15, -4) * u]), cols[k % 2])
+	draw_polyline(PackedVector2Array([c + Vector2(0, -26) * u, c + Vector2(-30, -4) * u, c + Vector2(30, -4) * u, c + Vector2(0, -26) * u]), Color(0.75, 0.45, 0.45), 2 * u)
+	draw_arc(c + Vector2(0, -12) * u, 34 * u, 3.6, 5.8, 12, Color(0.3, 0.3, 0.4, 0.6), 2.5 * u)
+	draw_rect(Rect2(c + Vector2(-18, 22) * u, Vector2(36, 4) * u), Color(0.9, 0.88, 0.85))
+
+func _cup(c: Vector2, u: float) -> void:
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-14, -10) * u, c + Vector2(14, -10) * u, c + Vector2(10, 14) * u, c + Vector2(-10, 14) * u]), Color(0.6, 0.78, 0.95))
+	draw_arc(c + Vector2(15, 0) * u, 6 * u, -1.6, 1.6, 8, Color(0.6, 0.78, 0.95), 3 * u)
+	draw_rect(Rect2(c + Vector2(-20, 14) * u, Vector2(40, 4) * u), Color(1, 1, 1))
+	draw_rect(Rect2(c + Vector2(-20, 14) * u, Vector2(40, 4) * u), Color(0.5, 0.5, 0.55), false, 1.5 * u)
+	draw_line(c + Vector2(-26, 26) * u, c + Vector2(-34, 34) * u, Color(0.3, 0.3, 0.4), 3 * u)
+	draw_line(c + Vector2(26, 26) * u, c + Vector2(34, 34) * u, Color(0.3, 0.3, 0.4), 3 * u)
+	for k in 3:
+		draw_arc(c + Vector2(-6 + k * 6, -18) * u, 4 * u, PI * 0.6, PI * 1.4, 6, Color(0.7, 0.7, 0.75), 2 * u)
+
+func _shopbell(c: Vector2, u: float) -> void:
+	draw_line(c + Vector2(-26, -28) * u, c + Vector2(4, -28) * u, Color(0.5, 0.4, 0.35), 4 * u)
+	draw_line(c + Vector2(0, -28) * u, c + Vector2(0, -18) * u, Color(0.5, 0.4, 0.35), 2 * u)
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-6, -18) * u, c + Vector2(6, -18) * u, c + Vector2(12, 4) * u, c + Vector2(-12, 4) * u]), Color(1.0, 0.8, 0.35))
+	draw_circle(c + Vector2(0, 8) * u, 4 * u, Color(0.8, 0.6, 0.25))
+	draw_rect(Rect2(c + Vector2(-16, 18) * u, Vector2(26, 14) * u), Color(0.8, 0.62, 0.42))
+	draw_arc(c + Vector2(20, -8) * u, 7 * u, -1.0, 1.0, 8, Color(0.3, 0.3, 0.4), 2.5 * u)
+	draw_arc(c + Vector2(-20, -8) * u, 7 * u, PI - 1.0, PI + 1.0, 8, Color(0.3, 0.3, 0.4), 2.5 * u)

@@ -94,6 +94,7 @@ Run the autotest (see README) before pushing; it must end with `won=true`.
 - **Smarter grown-ups** (2026-12-14): every place bakes a walkable map from its solid things (walls, stalls, tables, sofas, the hill) when it loads (about 10 ms). Grown-ups chasing the cat, carrying things home or walking back to work now follow a path round furniture instead of bumping into it, and only walk the last straight bit directly (so the old unsticking sidestep still helps at counters). The house autotest checks that a path past the kitchen table bends round it.
 - **The harbour** (2026-12-14, sixth place): a stone quay with pastel sheds, bollards and lamp posts, a long wooden jetty over calm water, a little moored fishing boat with a wheelhouse, a lighthouse out on a rock, and a flock of seagulls (a gull version of the pigeon flock). Cat-only walls along the water's edge keep the cat out of the sea, while things can still be pushed in (the float bobs on the water). Seven picture tasks: tip the bait bucket, ring the boat's bell, scatter the gulls, sneak the fisher's spare cap, topple the lobster pots, push the float into the sea, nap on the coiled rope. Icons, notepad lines, treasures shelf, LAN effects, its own `--area=harbour --autotest` (also in CI).
 - **Area picker for more places** (2026-12-14): the "Where to?" book shows four places a page, with soft purple arrows to turn the page (faint when there's no page that way), and opens on the page with the current place. The treasures page pages its shelves the same way.
+- **The bakery and café** (2026-12-14, seventh place): a bakery with the roof left off (oven, bread shelves, a long counter with a glass cake case and hanging lamps) and a café terrace out front with tables, chairs, planters and a striped umbrella. Seven picture tasks: bat the flour sack and walk through the spill for floury paw prints, topple the tower of loaves, sneak the croissant (the baker wants it back), spin the café umbrella, push a cup off a table, hop on the crate and ring the shop's door bell, nap in the window display. Icons, notepad lines, treasures shelf, LAN effects, its own `--area=bakery --autotest` (also in CI).
 
 ## Next
 Work roughly top to bottom; nightly runs do items back to back until time runs out.
@@ -102,10 +103,6 @@ Work roughly top to bottom; nightly runs do items back to back until time runs o
 2. **LAN play on the real computers** (needs Ben): try the Ubuntu desktop + Windows laptop
    (and the Mac) together and fix whatever turns up; then maybe a little colour tag over
    friends' cats.
-3. **New area: the bakery and café**: counters, a flour sack, cake stand and a café
-   terrace. Seven tasks (e.g. paw prints in spilled flour, topple the bread tower, sneak a
-   croissant from the baker, spin the café umbrella, push a cup off a table, ring the shop
-   bell, nap in the window display).
 - Ongoing: tune fish seller sight range/speed and camera from the kids' play.
 
 ## Ideas
