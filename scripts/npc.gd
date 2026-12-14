@@ -50,6 +50,10 @@ var faces := {}
 var face := "normal"
 var _face_t := 0.0
 var _steam_cd := 0.0
+var _path := PackedVector3Array()
+var _path_i := 0
+var _path_goal := Vector3.INF
+var _path_t := 0.0
 
 func setup() -> void:
 	collision_layer = 4
@@ -247,7 +251,7 @@ func _physics_process(delta: float) -> void:
 				_set_state(S.WORK if _flat_dist(home_pos) < 0.5 else S.RETURN)
 	var dir := Vector3.ZERO
 	if goal != Vector3.INF:
-		dir = goal - global_position
+		dir = _nav_step(goal, delta) - global_position
 		dir.y = 0
 		if dir.length() > 0.05:
 			dir = dir.normalized()
@@ -274,6 +278,24 @@ func _physics_process(delta: float) -> void:
 		velocity.y = 0.0
 	move_and_slide()
 	_animate(delta, Vector2(velocity.x, velocity.z).length())
+
+## The next point to walk toward on the way to goal: a corner of a path round the
+## furniture when the place has a walkable map, otherwise the goal itself.
+func _nav_step(goal: Vector3, delta: float) -> Vector3:
+	var map := get_world_3d().navigation_map
+	if NavigationServer3D.map_get_iteration_id(map) == 0:
+		return goal
+	_path_t -= delta
+	if _path_t <= 0.0 or _path_goal.distance_to(goal) > 0.6:
+		_path = NavigationServer3D.map_get_path(map, global_position, goal, true)
+		_path_i = 0
+		_path_goal = goal
+		_path_t = 0.5
+	while _path_i < _path.size() and _flat_dist(_path[_path_i]) < 0.35:
+		_path_i += 1
+	if _path_i >= _path.size():
+		return goal  # at the end of the map's path: the last bit is a straight line
+	return _path[_path_i]
 
 ## Picks the face from what we're doing; a timed face (happy, surprised) wins for a moment.
 func _update_face(delta: float) -> void:

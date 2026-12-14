@@ -191,7 +191,7 @@ xvfb-run -a godot --path . --rendering-driver opengl3 -- --shots=/tmp/shots
 ## Code map
 
 - `scripts/main.gd` builds the town square, props and tasks
-- `scripts/cat.gd` player cat; `scripts/npc.gd` townspeople; `scripts/pigeons.gd` the flock
+- `scripts/cat.gd` player cat; `scripts/npc.gd` townspeople (they follow a walkable map baked in `main.gd` `_bake_nav`); `scripts/pigeons.gd` the flock
 - `scripts/hud.gd` + `scripts/icon.gd` picture-only UI drawn in code
 - `scripts/fx.gd` comic pop-up words, dust puffs, confetti
 - `scripts/paws.gd` hint paw-print trails and painty footprints

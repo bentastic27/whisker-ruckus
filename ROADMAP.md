@@ -91,6 +91,7 @@ Run the autotest (see README) before pushing; it must end with `won=true`.
 - **LAN play, part 3** (2026-12-13): grown-ups on the host watch every cat, including friends'. Run off with a guarded thing on a friend's computer and the grown-up chases that cat, the friend's cat does the shoo hop, and the item goes back. Tasks done on another computer now also play their one-off effect here: balloons, sprinkler, butterflies, leaf pile, pigeons, bell and the painter's surprise. The two-copy nettest covers the chase and the pigeons.
 - **Next-task pointer** (2026-12-14): a soft cream badge with a paw print and a little arrow tip sits at the screen edge, pointing toward the nearest unfinished task's gem (the nap spot once it shows). It slides along the edge as the cat turns and fades away when that gem is on screen. Hidden on menus, in photo mode and after the win. The town autotest checks it with a test gem in view and behind the camera.
 - **The park** (2026-12-14, fifth place): a hedged green park with paths, a flower bed, benches and lamp posts. A duck pond (mum and two ducklings paddling in a line; they flap and quack when the cat splashes in), a slide with easy hop steps, a swing that goes higher with each push, a grassy hill with a gentle ramp and a big striped ball, an open bandstand with bunting and pastel chimes, and a picnic blanket with a watchful picnicker. Seven picture tasks: slide, swing, chime, sandwich, ducks, ball, nap. New icons, notepad lines, treasures shelf (the page is a bit more compact to fit five shelves), LAN effects, its own `--area=park --autotest`, and CI runs it too.
+- **Smarter grown-ups** (2026-12-14): every place bakes a walkable map from its solid things (walls, stalls, tables, sofas, the hill) when it loads (about 10 ms). Grown-ups chasing the cat, carrying things home or walking back to work now follow a path round furniture instead of bumping into it, and only walk the last straight bit directly (so the old unsticking sidestep still helps at counters). The house autotest checks that a path past the kitchen table bends round it.
 
 ## Next
 Work roughly top to bottom; nightly runs do items back to back until time runs out.
@@ -99,16 +100,14 @@ Work roughly top to bottom; nightly runs do items back to back until time runs o
 2. **LAN play on the real computers** (needs Ben): try the Ubuntu desktop + Windows laptop
    (and the Mac) together and fix whatever turns up; then maybe a little colour tag over
    friends' cats.
-3. **Smarter grown-ups** (polish): NavigationRegion3D per area so chasers walk around
-   stalls, tables and sofas instead of bumping into them.
-4. **New area: the harbour**: boardwalk, fishing boats, gulls and nets. Seven tasks (e.g.
+3. **New area: the harbour**: boardwalk, fishing boats, gulls and nets. Seven tasks (e.g.
    tip a bucket of fish, ring the boat bell, untie a balloon buoy, steal a fisher's hat,
    scatter the gulls, splash off the jetty step, nap on the warm coiled rope).
-5. **New area: the bakery and café**: counters, a flour sack, cake stand and a café
+4. **New area: the bakery and café**: counters, a flour sack, cake stand and a café
    terrace. Seven tasks (e.g. paw prints in spilled flour, topple the bread tower, sneak a
    croissant from the baker, spin the café umbrella, push a cup off a table, ring the shop
    bell, nap in the window display).
-6. **Area picker for more places** (polish): once there are more than four places, let the
+5. **Area picker for more places** (polish): once there are more than four places, let the
    "Where to?" page show two pages of places (turning like the storybook).
 - Ongoing: tune fish seller sight range/speed and camera from the kids' play.
 

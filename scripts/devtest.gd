@@ -609,6 +609,15 @@ func _house_run() -> void:
 	if not autotest:
 		return
 	Save.wipe()
+	# 0. Walkable map: a path past the kitchen table should bend round it.
+	var map: RID = main.world.get_world_3d().navigation_map
+	var from := Vector3(-1.0, 0, -6.5)
+	var to := Vector3(-10.0, 0, -6.5)
+	var path := NavigationServer3D.map_get_path(map, from, to, true)
+	var plen := 0.0
+	for i in range(1, path.size()):
+		plen += path[i - 1].distance_to(path[i])
+	print("[autotest] house nav points=", path.size(), " bends_round_table=", path.size() > 2 and plen > from.distance_to(to) + 0.3)
 	# 1. Milk: grab it off the counter and run.
 	cat.global_position = h.milk.global_position + Vector3(0, -0.9, 0.8)
 	cat.rotation.y = 0.0

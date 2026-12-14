@@ -92,6 +92,7 @@ func _ready() -> void:
 		place.build()
 	else:
 		_build_town()
+	_bake_nav()
 	# Same build code on every computer, so these lists line up for LAN play.
 	for n in world.find_children("*", "RigidBody3D", true, false):
 		n.set_meta("net_idx", net_props.size())
@@ -1037,6 +1038,26 @@ func _basket(p: Vector3) -> void:
 		if b.is_in_group("fish"):
 			b.set_meta("delivered", true)
 			complete("fish"))
+
+## Bakes a walkable map from every solid thing (walls, stalls, tables, sofas), so the
+## grown-ups can walk round furniture instead of bumping into it.
+func _bake_nav() -> void:
+	var nm := NavigationMesh.new()
+	nm.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
+	nm.geometry_collision_mask = 1
+	nm.agent_radius = 0.5
+	nm.agent_height = 1.75
+	nm.agent_max_climb = 0.25
+	nm.cell_size = 0.25
+	nm.cell_height = 0.25
+	nm.filter_baking_aabb = AABB(Vector3(-24, -1, -24), Vector3(48, 6, 48))
+	var src := NavigationMeshSourceGeometryData3D.new()
+	NavigationServer3D.parse_source_geometry_data(nm, src, world)
+	NavigationServer3D.bake_from_source_geometry_data(nm, src)
+	var region := NavigationRegion3D.new()
+	region.name = "Nav"
+	region.navigation_mesh = nm
+	world.add_child(region)
 
 func _nap_spot(p: Vector3) -> void:
 	nap_spot = Node3D.new()
