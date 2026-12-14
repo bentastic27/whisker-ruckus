@@ -111,6 +111,7 @@ func _ground_and_hedge() -> void:
 		B.box(h, seg[0] + Vector3(0.1, -0.7, 0.1), HEDGE.darkened(0.08), Vector3(0, 0.1, 0))
 	for w in [[Vector3(31, 4, 1), Vector3(0, 2, 15.2)], [Vector3(31, 4, 1), Vector3(0, 2, -15.2)], [Vector3(1, 4, 31), Vector3(-15.2, 2, 0)], [Vector3(1, 4, 31), Vector3(15.2, 2, 0)]]:
 		var sb := StaticBody3D.new()
+		sb.add_to_group("bounds")  # the camera ignores invisible walls
 		world.add_child(sb)
 		B.add_box_shape(sb, w[0], w[1])
 	# Big old trees beyond the hedge.

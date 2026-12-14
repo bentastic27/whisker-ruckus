@@ -131,6 +131,8 @@ func _ready() -> void:
 	cam.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(cam)
 	cam.target = cat
+	for w in get_tree().get_nodes_in_group("bounds"):
+		cam.arm.add_excluded_object(w.get_rid())
 	cat.cam = cam
 	cam.global_position = cat.global_position
 	cam.yaw = 0.0

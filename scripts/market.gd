@@ -119,6 +119,7 @@ func _ground_and_walls() -> void:
 			var off := Vector3(o, -0.6, 0.52) if along_x else Vector3(0.52 * (-1 if w[1].x > 0 else 1), -0.6, o)
 			B.box(sb, Vector3(2.2 if along_x else 0.05, 2.6, 0.05 if along_x else 2.2), Color(0.95, 0.55, 0.3), off)
 	var sb2 := StaticBody3D.new()
+	sb2.add_to_group("bounds")  # the camera ignores invisible walls
 	world.add_child(sb2)
 	B.add_box_shape(sb2, Vector3(26, 5, 1), Vector3(0, 2.5, 13.2))
 	# Low planters across the open side.

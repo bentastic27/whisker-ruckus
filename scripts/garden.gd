@@ -136,6 +136,7 @@ func _ground_and_fence() -> void:
 			B.prism(world, Vector3(0.22, 0.18, 0.08), FENCE, p + Vector3(0, 1.19, 0), Vector3(0, 90 if side >= 2 else 0, 0))
 	for w in [[Vector3(26, 4, 1), Vector3(0, 2, 13.2)], [Vector3(26, 4, 1), Vector3(0, 2, -13.2)], [Vector3(1, 4, 26), Vector3(-13.2, 2, 0)], [Vector3(1, 4, 26), Vector3(13.2, 2, 0)]]:
 		var sb := StaticBody3D.new()
+		sb.add_to_group("bounds")  # the camera ignores invisible walls
 		world.add_child(sb)
 		B.add_box_shape(sb, w[0], w[1])
 	for z in [-12.5, 12.5]:

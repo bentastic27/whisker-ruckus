@@ -117,6 +117,7 @@ func _room() -> void:
 			B.cyl(hw, 0.22, 0.17, 0.35, Color(0.9, 0.5, 0.35), Vector3(px, 0.67, 0))
 			B.sphere(hw, 0.28, Color(0.35, 0.75, 0.35), Vector3(px, 1.0, 0), Vector3(1, 0.9, 1))
 	var sb2 := StaticBody3D.new()  # invisible fence over the doorway gap
+	sb2.add_to_group("bounds")
 	world.add_child(sb2)
 	B.add_box_shape(sb2, Vector3(4, 3, 0.5), Vector3(0, 1.5, 11.6))
 	B.box(world, Vector3(1.8, 0.03, 1.0), Color(0.85, 0.35, 0.4), Vector3(0, 0.05, 10.4))  # door mat

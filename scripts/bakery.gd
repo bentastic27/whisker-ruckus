@@ -314,6 +314,7 @@ func _terrace() -> void:
 			B.sphere(pl, 0.1, [Color(1.0, 0.6, 0.65), Color(1, 1, 1), Color(1.0, 0.85, 0.5)][k], Vector3(-0.4 + k * 0.4, 0.75, 0.1))
 	for w in [[Vector3(31, 4, 1), Vector3(0, 2, 14.0)], [Vector3(1, 4, 31), Vector3(-12.2, 2, 0)], [Vector3(1, 4, 31), Vector3(12.2, 2, 0)]]:
 		var sb := StaticBody3D.new()
+		sb.add_to_group("bounds")  # the camera ignores invisible walls
 		world.add_child(sb)
 		B.add_box_shape(sb, w[0], w[1])
 	# Lamp posts along the street side.
