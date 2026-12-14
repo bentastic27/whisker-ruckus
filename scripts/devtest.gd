@@ -93,6 +93,14 @@ func _run() -> void:
 		print("[autotest] resumed done=", main.done.keys(), " birds_marker_gone=", not is_instance_valid(main.markers.get("birds")) or main.markers["birds"].is_queued_for_deletion())
 	await _wait(1.0)
 	await _shot("01_play")
+	if shots_dir != "":
+		# Turn the camera away from the gems so the next-task paw arrow shows.
+		var yaw0: float = main.cam.yaw
+		main.cam.yaw += PI
+		main.cam._manual_t = 10.0
+		await _wait(1.2)
+		await _shot("01_play_pointer")
+		main.cam.yaw = yaw0
 	main.hud.toggle_notepad()
 	await _wait(0.3)
 	await _shot("01b_notepad")
@@ -234,6 +242,11 @@ func _run() -> void:
 func _report(label: String) -> void:
 	print("[autotest] ", label, " done=", main.done.keys())
 
+func _cam_fwd() -> Vector3:
+	var f: Vector3 = -main.cam.camera.global_basis.z
+	f.y = 0.0
+	return f.normalized()
+
 func _autotest() -> void:
 	var cat: CharacterBody3D = main.cat
 	# Button remapping: bind meow to K, check, then put the defaults back.
@@ -252,6 +265,24 @@ func _autotest() -> void:
 	main.photo.leave()
 	await _wait(0.2)
 	print("[autotest] photo frozen=", frozen, " saved=", saved, " back=", (not get_tree().paused) and main.cam.camera.current)
+	# Next-task pointer: points at a real gem, hides when a gem is in view and
+	# shows when the gem is behind the camera (checked with a test gem by the cat).
+	var ptr: Control = main.hud.pointer
+	await _wait(0.5)
+	var real_target: bool = ptr.target != null
+	var probe := Node3D.new()
+	main.world.add_child(probe)
+	var real_markers: Dictionary = main.markers
+	main.markers = {"_probe": probe}
+	probe.global_position = cat.global_position + _cam_fwd() * 1.5 + Vector3(0, 0.6, 0)
+	await _wait(0.4)
+	var near_ok: bool = ptr.target == probe and not ptr.shown
+	probe.global_position = main.cam.camera.global_position - _cam_fwd() * 4.0
+	await _wait(0.4)
+	var far_ok: bool = ptr.target == probe and ptr.shown
+	main.markers = real_markers
+	probe.queue_free()
+	print("[autotest] pointer target=", real_target, " hidden_near=", near_ok, " shown_far=", far_ok)
 	# 0. Smart camera: run forward-right for a while; the camera should swing round behind.
 	cat.global_position = Vector3(-6, 0.1, 12)
 	main.cam.yaw = 0.0

@@ -4,6 +4,7 @@ extends CanvasLayer
 const Icon := preload("res://scripts/icon.gd")
 const Save := preload("res://scripts/save.gd")
 const Controls := preload("res://scripts/controls.gd")
+const PointerScript := preload("res://scripts/pointer.gd")
 
 var main: Node
 var icons := {}
@@ -19,6 +20,7 @@ var _listen_chip: Button
 var win_panel: Control
 var help: Label
 var notepad_panel: Control
+var pointer: Control
 var done_ids := {}
 var nap_unlocked := false
 var _voice := ""
@@ -61,6 +63,10 @@ var task_order: Array = []
 func build(tasks: Array) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 5  # above the tilt-shift blur layer
+	pointer = PointerScript.new()
+	pointer.main = main
+	pointer.name = "Pointer"
+	add_child(pointer)
 	var top := MarginContainer.new()
 	top.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	for side in ["left", "top", "right"]:

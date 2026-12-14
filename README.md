@@ -32,7 +32,7 @@ user folder (`~/.local/share/godot/app_userdata/Whisker Ruckus/save.cfg` on Linu
 `%APPDATA%\Godot\app_userdata\Whisker Ruckus\save.cfg` on Windows); delete it to reset.
 
 Stuck? After a minute without finishing a task, glowing orange paw prints show the way.
-Anything with a soft glowing edge can be grabbed or poked. Pale gold gems float over anything still to do. Chickens potter about by the east houses just for fun.
+Anything with a soft glowing edge can be grabbed or poked. Pale gold gems float over anything still to do, and when none is in view a paw arrow at the screen edge points to the nearest one. Chickens potter about by the east houses just for fun.
 
 **Notepad:** press Tab (or N, or Back on a gamepad), or click the notepad icon at the top
 left, to open a handwritten list of the tasks. Finished ones are crossed off. The speaker

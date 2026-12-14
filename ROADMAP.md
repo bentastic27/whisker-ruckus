@@ -89,6 +89,7 @@ Run the autotest (see README) before pushing; it must end with `won=true`.
 - **LAN play, part 1**: "Play together" page (two-cats button on "Where to?"). Host with one button; other computers find hosts by UDP broadcast and join by tapping a picture. Friends follow the host's place, see each other's cats (puppets, about 15 updates a second), hear each other's meows, and share one task list. Tested with two copies of the game over localhost (`--nettest=host` / `--nettest=client`), including following the host into the garden. Firewall notes are in the README.
 - **LAN play, part 2**: the host's physics is the real one. It sends moved props and every grown-up 10 times a second (with a full refresh every 2 s), and friends' computers show them (props frozen and eased toward the host's positions, grown-ups as puppets with matching faces). A friend's cat sends sideways bumps, grabs and drops to the host. The host carries friend-held items in that friend's cat's mouth, and drops them if the friend leaves. Standing on a prop no longer shoves it.
 - **LAN play, part 3** (2026-12-13): grown-ups on the host watch every cat, including friends'. Run off with a guarded thing on a friend's computer and the grown-up chases that cat, the friend's cat does the shoo hop, and the item goes back. Tasks done on another computer now also play their one-off effect here: balloons, sprinkler, butterflies, leaf pile, pigeons, bell and the painter's surprise. The two-copy nettest covers the chase and the pigeons.
+- **Next-task pointer** (2026-12-14): a soft cream badge with a paw print and a little arrow tip sits at the screen edge, pointing toward the nearest unfinished task's gem (the nap spot once it shows). It slides along the edge as the cat turns and fades away when that gem is on screen. Hidden on menus, in photo mode and after the win. The town autotest checks it with a test gem in view and behind the camera.
 
 ## Next
 Work roughly top to bottom; one item (or a coherent slice of a big one) per nightly run.
@@ -98,23 +99,21 @@ Work roughly top to bottom; one item (or a coherent slice of a big one) per nigh
 2. **LAN play on the real computers** (needs Ben): try the Ubuntu desktop + Windows laptop
    (and the Mac) together and fix whatever turns up; then maybe a little colour tag over
    friends' cats.
-3. **Next-task pointer** (polish): a soft paw arrow at the screen edge pointing toward the
-   nearest unfinished task's gem, fading when the gem is on screen.
-4. **New area: the park** (Ben asked for more levels): a pond with ducks, a playground and a
+3. **New area: the park** (Ben asked for more levels): a pond with ducks, a playground and a
    bandstand. Seven picture tasks (e.g. ride the slide, set the swing going, ring the
    bandstand chime, nab a picnic sandwich from a watchful picnicker, splash the ducks,
    roll a ball down the hill, then nap). Built like `scripts/house.gd`, with its own
    `--area=park --autotest`, icons, treasures shelf and LAN effects.
-5. **Smarter grown-ups** (polish): NavigationRegion3D per area so chasers walk around
+4. **Smarter grown-ups** (polish): NavigationRegion3D per area so chasers walk around
    stalls, tables and sofas instead of bumping into them.
-6. **New area: the harbour**: boardwalk, fishing boats, gulls and nets. Seven tasks (e.g.
+5. **New area: the harbour**: boardwalk, fishing boats, gulls and nets. Seven tasks (e.g.
    tip a bucket of fish, ring the boat bell, untie a balloon buoy, steal a fisher's hat,
    scatter the gulls, splash off the jetty step, nap on the warm coiled rope).
-7. **New area: the bakery and café**: counters, a flour sack, cake stand and a café
+6. **New area: the bakery and café**: counters, a flour sack, cake stand and a café
    terrace. Seven tasks (e.g. paw prints in spilled flour, topple the bread tower, sneak a
    croissant from the baker, spin the café umbrella, push a cup off a table, ring the shop
    bell, nap in the window display).
-8. **Area picker for more places** (polish): once there are more than four places, let the
+7. **Area picker for more places** (polish): once there are more than four places, let the
    "Where to?" page show two pages of places (turning like the storybook).
 - Ongoing: tune fish seller sight range/speed and camera from the kids' play.
 
