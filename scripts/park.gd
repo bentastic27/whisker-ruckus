@@ -141,11 +141,7 @@ func _paths() -> void:
 func _pond() -> void:
 	# A shallow pond: the cat can paddle in (wet paws), the ducks paddle round.
 	B.cyl(world, POND_R + 0.25, POND_R + 0.25, 0.05, Color(0.62, 0.6, 0.55), POND + Vector3(0, 0.025, 0), Vector3.ZERO, 32)
-	var water := B.cyl(world, POND_R, POND_R, 0.05, Color(0.45, 0.68, 0.85), POND + Vector3(0, 0.04, 0), Vector3.ZERO, 32)
-	var wm := StandardMaterial3D.new()
-	wm.albedo_color = B.soften(Color(0.4, 0.68, 0.92))
-	wm.roughness = 0.2
-	water.material_override = wm
+	B.cyl(world, POND_R, POND_R, 0.05, Color(0.4, 0.62, 0.78), POND + Vector3(0, 0.04, 0), Vector3.ZERO, 32)
 	for k in 4:
 		var a := 0.6 + k * 1.4
 		var lp := POND + Vector3(cos(a) * 2.2, 0.075, sin(a) * 2.2)

@@ -57,6 +57,12 @@ const LINES := {
 	"sandwich": "Sneak the sandwich off the picnic blanket",
 	"ducks": "Splash into the pond by the ducks",
 	"ball": "Roll the big ball off the hill",
+	"bucket": "Tip over the bucket of fish on the jetty",
+	"boatbell": "Hop on the boat and ring its bell",
+	"gulls": "Make the seagulls fly away",
+	"cap": "Sneak the fisher's spare cap off the barrel",
+	"pots": "Knock over the stack of lobster pots",
+	"buoy": "Push the red float into the sea",
 }
 const AREA_TASKS := {
 	"town": ["cans", "fish", "birds", "bell", "pot", "paint", "nap"],
@@ -64,8 +70,12 @@ const AREA_TASKS := {
 	"market": ["yarn", "balloons", "melon", "hats", "drum", "box", "nap"],
 	"house": ["milk", "vase", "sofa", "blocks", "piano", "mouse", "nap"],
 	"park": ["slide", "swing", "chime", "sandwich", "ducks", "ball", "nap"],
+	"harbour": ["bucket", "boatbell", "gulls", "cap", "pots", "buoy", "nap"],
 }
 var task_order: Array = []
+const PER_PAGE := 4  # places per page of the "Where to?" book (and treasure shelves)
+var _area_page := -1
+var _treasure_page := 0
 
 func build(tasks: Array) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -333,7 +343,15 @@ func pick_cat(idx: int, quiet := false) -> void:
 	row.add_theme_constant_override("separation", 30)
 	v.add_child(row)
 	var first_btn: Button = null
-	for area in Save.AREAS:
+	var pages := ceili(Save.AREAS.size() / float(PER_PAGE))
+	if _area_page < 0:
+		_area_page = maxi(0, Save.AREAS.find(main.area)) / PER_PAGE
+	_area_page = clampi(_area_page, 0, pages - 1)
+	if pages > 1:
+		row.add_child(_page_arrow("prev", _area_page > 0, func():
+			_area_page -= 1
+			_turn_page(area_panel, func(): pick_cat(idx, true))))
+	for area in Save.AREAS.slice(_area_page * PER_PAGE, (_area_page + 1) * PER_PAGE):
 		var col := VBoxContainer.new()
 		col.add_theme_constant_override("separation", 10)
 		col.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -379,7 +397,26 @@ func pick_cat(idx: int, quiet := false) -> void:
 	brow.add_child(bed)
 	brow.add_child(friends)
 	v.add_child(brow)
-	first_btn.call_deferred("grab_focus")
+	if pages > 1:
+		row.add_child(_page_arrow("next", _area_page < pages - 1, func():
+			_area_page += 1
+			_turn_page(area_panel, func(): pick_cat(idx, true))))
+	if first_btn:
+		first_btn.call_deferred("grab_focus")
+
+## A page-turn arrow for books with more than one page. Faint (and silent) when there
+## is no page that way.
+func _page_arrow(kind: String, enabled: bool, go: Callable) -> Control:
+	var b := _icon_button(kind, 84)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.tooltip_text = "More places" if kind == "next" else "Back a page"
+	if enabled:
+		b.pressed.connect(go)
+	else:
+		b.modulate = Color(1, 1, 1, 0.2)
+		b.focus_mode = Control.FOCUS_NONE
+		b.disabled = true
+	return b
 
 ## Play-together page: be the host (others join you), or pick a friend's computer from
 ## the list of hosts found on the home network. Connected friends follow the host.
@@ -490,7 +527,10 @@ func _show_treasures(idx: int) -> void:
 		if total == 0:
 			stars.draw_arc(Vector2(100, 36), 20, 0, TAU, 24, Color(0.75, 0.7, 0.65), 3, true))
 	top.add_child(stars)
-	for a in AREA_TASKS:
+	var areas: Array = AREA_TASKS.keys()
+	var pages := ceili(areas.size() / float(PER_PAGE))
+	_treasure_page = clampi(_treasure_page, 0, pages - 1)
+	for a in areas.slice(_treasure_page * PER_PAGE, (_treasure_page + 1) * PER_PAGE):
 		var shelf := HBoxContainer.new()
 		shelf.add_theme_constant_override("separation", 10)
 		shelf.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -517,8 +557,18 @@ func _show_treasures(idx: int) -> void:
 	var back := _icon_button("play", 70)
 	back.tooltip_text = "Back"
 	back.pressed.connect(func(): _turn_page(area_panel, func(): pick_cat(idx, true)))
-	var cc := CenterContainer.new()
+	var cc := HBoxContainer.new()
+	cc.alignment = BoxContainer.ALIGNMENT_CENTER
+	cc.add_theme_constant_override("separation", 40)
+	if pages > 1:
+		cc.add_child(_page_arrow("prev", _treasure_page > 0, func():
+			_treasure_page -= 1
+			_turn_page(area_panel, func(): _show_treasures(idx))))
 	cc.add_child(back)
+	if pages > 1:
+		cc.add_child(_page_arrow("next", _treasure_page < pages - 1, func():
+			_treasure_page += 1
+			_turn_page(area_panel, func(): _show_treasures(idx))))
 	v.add_child(cc)
 	back.call_deferred("grab_focus")
 

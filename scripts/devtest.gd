@@ -49,6 +49,10 @@ func _run() -> void:
 	# Never touch the kids' real save file from dev runs.
 	Save.path = "user://dev_save.cfg"
 	Photo.dir_override = ProjectSettings.globalize_path("user://dev_photos")
+	if main.area == "harbour":
+		await _harbour_run()
+		get_tree().quit()
+		return
 	if main.area == "park":
 		await _park_run()
 		get_tree().quit()
@@ -79,6 +83,17 @@ func _run() -> void:
 		main.hud._turn_page(main.hud.area_panel, func(): main.hud._show_treasures(0))
 		await _wait(0.8)
 		await _shot("00c_treasures")
+		main.hud._treasure_page = 1
+		main.hud._turn_page(main.hud.area_panel, func(): main.hud._show_treasures(0))
+		await _wait(0.8)
+		await _shot("00c2_treasures_page2")
+		main.hud._treasure_page = 0
+		main.hud.area_panel.queue_free()
+		main.hud._area_page = 1
+		main.hud.pick_cat(0)
+		await _wait(0.4)
+		await _shot("00b2_areas_page2")
+		main.hud._area_page = 0
 		main.hud.area_panel.queue_free()
 		main.hud.pick_cat(0)
 		await _wait(0.4)
@@ -755,6 +770,98 @@ func _park_run() -> void:
 	print("[autotest] park done=", main.done.keys())
 	Save.wipe()
 	print("[autotest] park won=", main.won)
+
+# ---------------------------------------------------------------- harbour
+
+func _harbour_run() -> void:
+	var h: Node = main.place
+	var cam: Node3D = main.cam
+	var cat: CharacterBody3D = main.cat
+	await _wait(1.0)
+	await _shot("b00_start")
+	if shots_dir != "":
+		var views := [["b01_jetty", Vector3(0, 0, -6), 0.0], ["b02_boat", Vector3(0.5, 0, -7.5), -0.9], ["b03_quay", Vector3(-5, 0, 6.5), 0.0], ["b04_fisher", Vector3(4.5, 0, 6.0), 0.3], ["b05_jetty_end", Vector3(0, 0, -9.5), 0.0]]
+		for v in views:
+			cat.global_position = v[1]
+			cam.global_position = v[1]
+			cam.yaw = v[2]
+			await _wait(0.7)
+			await _shot(v[0])
+		cat.global_position = Vector3(0, 0.1, 4)
+		cam.global_position = cat.global_position
+		cam.yaw = 0.0
+		cam.snap_zoom(22.0)
+		cam.pitch = -0.85
+		await _wait(0.8)
+		await _shot("b06_overview")
+		cam.snap_zoom(7.5)
+		cam.pitch = -0.68
+	if not autotest:
+		return
+	Save.wipe()
+	# 0. The cat can't wander off the quay into the sea.
+	cat.global_position = Vector3(-6, 0.1, 0.0)
+	cam.yaw = 0.0
+	cam._manual_t = 10.0
+	await _wait(0.3)
+	Input.action_press("move_fwd")
+	await _wait(1.5)
+	Input.action_release("move_fwd")
+	print("[autotest] harbour kept on quay=", cat.global_position.z > -2.3 and cat.global_position.y > -0.2)
+	# 1. Bucket: run into it.
+	cat.global_position = h.bucket.global_position + Vector3(0, -0.15, 1.6)
+	cat.velocity = Vector3.ZERO
+	await _wait(0.2)
+	Input.action_press("move_fwd")
+	await _wait(0.7)
+	Input.action_release("move_fwd")
+	await _wait(1.5)
+	print("[autotest] harbour bucket done=", main.done.has("bucket"))
+	# 2. Boat bell: hop aboard and bat it.
+	cat.global_position = h.bell_post.global_position + Vector3(0, 0.1, 0.9)
+	cat.rotation.y = 0.0
+	cat.velocity = Vector3.ZERO
+	await _wait(0.4)
+	cat.try_grab()
+	await _wait(0.3)
+	print("[autotest] harbour boatbell done=", main.done.has("boatbell"), " on_deck_y=", snappedf(cat.global_position.y, 0.01))
+	# 3. Gulls: walk up to them.
+	cat.global_position = h.gulls.global_position + Vector3(0, 0.1, 1.5)
+	await _wait(0.5)
+	print("[autotest] harbour gulls done=", main.done.has("gulls"))
+	# 4. Cap: grab it off the barrel and run.
+	cat.global_position = h.cap.global_position + Vector3(0, -0.5, 0.7)
+	cat.rotation.y = 0.0
+	await _wait(0.3)
+	cat.try_grab()
+	print("[autotest] harbour cap carrying=", cat.carrying == h.cap)
+	cat.global_position = Vector3(0, 0.1, 6)
+	await _wait(0.3)
+	print("[autotest] harbour cap done=", main.done.has("cap"))
+	cat.drop()
+	await _wait(0.3)
+	# 5. Lobster pots: run into the stack.
+	cat.global_position = h.pots[0].global_position + Vector3(0, -0.15, 2.0)
+	cat.velocity = Vector3.ZERO
+	await _wait(0.2)
+	Input.action_press("move_fwd")
+	await _wait(0.8)
+	Input.action_release("move_fwd")
+	await _wait(2.0)
+	print("[autotest] harbour pots done=", main.done.has("pots"))
+	# 6. Float: nudge it off the end of the jetty.
+	h.buoy.sleeping = false
+	h.buoy.apply_central_impulse(Vector3(0.4, 0.4, -2.0) * h.buoy.mass)
+	await _wait(2.5)
+	print("[autotest] harbour buoy done=", main.done.has("buoy"), " y=", snappedf(h.buoy.global_position.y, 0.01))
+	await _shot("b07_after_tasks")
+	# 7. Nap.
+	await _wait(0.5)
+	cat.global_position = main.nap_spot.global_position + Vector3(0, 0.3, 0)
+	await _wait(3.5)
+	print("[autotest] harbour done=", main.done.keys())
+	Save.wipe()
+	print("[autotest] harbour won=", main.won)
 
 # ---------------------------------------------------------------- LAN play (two instances)
 

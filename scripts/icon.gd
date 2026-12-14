@@ -93,6 +93,15 @@ func _draw() -> void:
 		"sandwich": _sandwich(c, u)
 		"ducks": _ducks(c, u)
 		"ball": _ball(c, u)
+		"harbour": _harbour(c, u)
+		"next": _arrow(c, u, 1.0)
+		"prev": _arrow(c, u, -1.0)
+		"bucket": _bucket(c, u)
+		"boatbell": _boatbell(c, u)
+		"gulls": _gulls(c, u)
+		"cap": _cap(c, u)
+		"pots": _pots(c, u)
+		"buoy": _buoy(c, u)
 	if done:
 		var pts := PackedVector2Array([c + Vector2(4, 22) * u, c + Vector2(16, 34) * u, c + Vector2(40, 8) * u])
 		draw_polyline(pts, Color(0.1, 0.55, 0.15), 9 * u, true)
@@ -666,3 +675,90 @@ func _ball(c: Vector2, u: float) -> void:
 	draw_line(b + Vector2(-13, 4) * u, b + Vector2(4, -13) * u, Color(0.5, 0.7, 1.0), 4 * u)
 	for k in 2:
 		draw_arc(b, (20 + k * 6) * u, -2.6, -1.6, 6, Color(0.3, 0.3, 0.4, 0.6), 2 * u)
+
+func _boat_shape(p: Vector2, u: float, s: float) -> void:
+	draw_colored_polygon(PackedVector2Array([p + Vector2(-26, 0) * s * u, p + Vector2(26, 0) * s * u, p + Vector2(18, 14) * s * u, p + Vector2(-20, 14) * s * u]), Color(0.4, 0.55, 0.8))
+	draw_rect(Rect2(p + Vector2(-26, -3) * s * u, Vector2(52, 4) * s * u), Color(1, 1, 1))
+	draw_rect(Rect2(p + Vector2(2, -16) * s * u, Vector2(14, 13) * s * u), Color(1.0, 0.95, 0.88))
+	draw_rect(Rect2(p + Vector2(0, -19) * s * u, Vector2(18, 4) * s * u), Color(0.95, 0.5, 0.45))
+
+func _harbour(c: Vector2, u: float) -> void:
+	# Sky, sea, a little boat, a lighthouse and a wave.
+	draw_rect(Rect2(c + Vector2(-33, -30) * u, Vector2(66, 40) * u), Color(0.85, 0.93, 1.0))
+	draw_rect(Rect2(c + Vector2(-36, 10) * u, Vector2(72, 20) * u), Color(0.45, 0.7, 0.88))
+	_boat_shape(c + Vector2(-8, 8) * u, u, 0.8)
+	draw_colored_polygon(PackedVector2Array([c + Vector2(20, 10) * u, c + Vector2(32, 10) * u, c + Vector2(29, -24) * u, c + Vector2(23, -24) * u]), Color(0.97, 0.97, 0.95))
+	draw_rect(Rect2(c + Vector2(21, 0) * u, Vector2(10, 6) * u), Color(0.95, 0.5, 0.45))
+	draw_rect(Rect2(c + Vector2(21.5, -12) * u, Vector2(9, 6) * u), Color(0.95, 0.5, 0.45))
+	draw_rect(Rect2(c + Vector2(22, -30) * u, Vector2(8, 6) * u), Color(1.0, 0.92, 0.6))
+	draw_colored_polygon(PackedVector2Array([c + Vector2(21, -30) * u, c + Vector2(31, -30) * u, c + Vector2(26, -36) * u]), Color(0.95, 0.5, 0.45))
+	draw_arc(c + Vector2(-20, 22) * u, 6 * u, PI, TAU, 8, Color(1, 1, 1), 2.5 * u)
+
+func _bucket(c: Vector2, u: float) -> void:
+	# A tipped bucket with fish sliding out.
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-30, -4) * u, c + Vector2(4, -16) * u, c + Vector2(10, 6) * u, c + Vector2(-24, 14) * u]), Color(0.55, 0.7, 0.9))
+	draw_line(c + Vector2(4, -16) * u, c + Vector2(10, 6) * u, Color(0.35, 0.45, 0.6), 3 * u)
+	for k in 2:
+		var f := c + Vector2(18 + k * 12, 6 + k * 8) * u
+		var body := PackedVector2Array()
+		for i in 14:
+			var a := TAU * i / 14.0
+			body.append(f + Vector2(cos(a) * 9, sin(a) * 4) * u)
+		draw_colored_polygon(body, Color(0.7, 0.78, 0.85))
+		draw_colored_polygon(PackedVector2Array([f + Vector2(8, 0) * u, f + Vector2(14, -4) * u, f + Vector2(14, 4) * u]), Color(0.6, 0.68, 0.78))
+	draw_rect(Rect2(c + Vector2(-36, 22) * u, Vector2(72, 4) * u), Color(0.72, 0.56, 0.42))
+
+func _boatbell(c: Vector2, u: float) -> void:
+	_boat_shape(c + Vector2(0, 14) * u, u, 1.1)
+	draw_line(c + Vector2(-14, 10) * u, c + Vector2(-14, -24) * u, Color(0.65, 0.5, 0.38), 3 * u)
+	draw_line(c + Vector2(-14, -24) * u, c + Vector2(-4, -24) * u, Color(0.65, 0.5, 0.38), 3 * u)
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-9, -22) * u, c + Vector2(1, -22) * u, c + Vector2(4, -10) * u, c + Vector2(-12, -10) * u]), Color(1.0, 0.8, 0.35))
+	draw_arc(c + Vector2(10, -18) * u, 7 * u, -1.0, 1.0, 8, Color(0.3, 0.3, 0.4), 2.5 * u)
+
+func _gulls(c: Vector2, u: float) -> void:
+	for g in [Vector2(-14, -8), Vector2(14, -18), Vector2(6, 12)]:
+		var p: Vector2 = c + g * u
+		draw_polyline(PackedVector2Array([p + Vector2(-15, 2) * u, p + Vector2(-7, -6) * u, p, p + Vector2(7, -6) * u, p + Vector2(15, 2) * u]), Color(0.55, 0.6, 0.68), 4 * u, true)
+		draw_circle(p + Vector2(0, 1) * u, 3 * u, Color(1, 1, 1))
+	draw_rect(Rect2(c + Vector2(-36, 26) * u, Vector2(72, 4) * u), Color(0.45, 0.7, 0.88))
+
+func _cap(c: Vector2, u: float) -> void:
+	var col := Color(0.3, 0.4, 0.65)
+	var dome := PackedVector2Array()
+	for i in 17:
+		var a := PI + PI * i / 16.0
+		dome.append(c + Vector2(cos(a) * 24, sin(a) * 20 + 8) * u)
+	draw_colored_polygon(dome, col)
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-24, 8) * u, c + Vector2(34, 8) * u, c + Vector2(30, 16) * u, c + Vector2(-24, 14) * u]), col.darkened(0.2))
+	draw_circle(c + Vector2(0, -12) * u, 3.5 * u, Color(1, 1, 1))
+	draw_rect(Rect2(c + Vector2(-20, 18) * u, Vector2(40, 12) * u), Color(0.72, 0.52, 0.36))
+
+func _pots(c: Vector2, u: float) -> void:
+	# Three lobster pots, the top one sliding off.
+	var wood := Color(0.75, 0.6, 0.45)
+	for r in [[Vector2(-26, 10), 0.0], [Vector2(-26, -8), 0.0], [Vector2(-8, -26), 0.35]]:
+		var o: Vector2 = c + r[0] * u
+		draw_set_transform(o + Vector2(16, 8) * u, r[1], Vector2.ONE)
+		draw_rect(Rect2(Vector2(-16, -8) * u, Vector2(32, 16) * u), Color(0.95, 0.92, 0.85))
+		for k in 4:
+			draw_line(Vector2(-14 + k * 9.3, -8) * u, Vector2(-14 + k * 9.3, 8) * u, wood, 3 * u)
+		draw_line(Vector2(-16, 8) * u, Vector2(16, 8) * u, wood, 3 * u)
+		draw_line(Vector2(-16, -8) * u, Vector2(16, -8) * u, Color(0.4, 0.55, 0.7), 2.5 * u)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	draw_arc(c + Vector2(26, -14) * u, 9 * u, -0.5, 1.2, 8, Color(0.3, 0.3, 0.4), 2.5 * u)
+
+func _buoy(c: Vector2, u: float) -> void:
+	draw_rect(Rect2(c + Vector2(-36, 12) * u, Vector2(72, 18) * u), Color(0.45, 0.7, 0.88))
+	draw_circle(c + Vector2(0, 4) * u, 18 * u, Color(1, 1, 1))
+	draw_rect(Rect2(c + Vector2(-18, -2) * u, Vector2(36, 10) * u), Color(0.95, 0.45, 0.4))
+	draw_line(c + Vector2(0, -14) * u, c + Vector2(0, -26) * u, Color(0.95, 0.45, 0.4), 4 * u)
+	draw_arc(c + Vector2(-26, 14) * u, 6 * u, PI, TAU, 8, Color(1, 1, 1), 2.5 * u)
+	draw_arc(c + Vector2(26, 14) * u, 6 * u, PI, TAU, 8, Color(1, 1, 1), 2.5 * u)
+
+func _arrow(c: Vector2, u: float, dir: float) -> void:
+	# A soft fat arrow for turning the book's pages.
+	var col := Color(0.55, 0.45, 0.75)
+	var pts := PackedVector2Array()
+	for p in [Vector2(-24, -8), Vector2(2, -8), Vector2(2, -22), Vector2(26, 0), Vector2(2, 22), Vector2(2, 8), Vector2(-24, 8)]:
+		pts.append(c + Vector2(p.x * dir, p.y) * u)
+	draw_colored_polygon(pts, col)

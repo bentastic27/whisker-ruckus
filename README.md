@@ -95,6 +95,24 @@ A green park with a duck pond, a little playground, a grassy hill and an open ba
 | Ball | Roll the big striped ball off the hill (up the gentle slope from the west) |
 | Moon | After everything else: nap on the cushion by the flower bed |
 
+## The harbour (sixth place)
+
+A stone quay with sheds, a long wooden jetty over calm water, a little fishing boat and
+a flock of gulls. Things can be pushed into the sea, but the cat can't fall in.
+
+| Icon | Task |
+| --- | --- |
+| Bucket | Tip over the bucket of fish on the jetty (run into it) |
+| Boat bell | Hop on the boat and ring its bell (grab button) |
+| Gulls | Make the seagulls fly away |
+| Cap | Sneak the fisher's spare cap off the barrel (hop up the crate; the fisher wants it back) |
+| Pots | Knock over the stack of lobster pots |
+| Float | Push the red float off the end of the jetty into the sea |
+| Moon | After everything else: nap on the coil of rope at the end of the jetty |
+
+With more than four places, the "Where to?" book and the treasures page turn pages with
+the purple arrows.
+
 ## Playing together (LAN)
 
 Two computers on the same home network can each have a cat in the same place.
@@ -181,6 +199,7 @@ xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=garden --autotes
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=market --autotest
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=house --autotest
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=park --autotest
+xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=harbour --autotest
 # LAN play: run a host and a client side by side (prints [nettest] lines)
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --nettest=host &
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --nettest=client
@@ -202,6 +221,7 @@ xvfb-run -a godot --path . --rendering-driver opengl3 -- --shots=/tmp/shots
 - `scripts/controls.gd` button remapping
 - `scripts/house.gd` the house area (kitchen, living room, piano mat, wind-up mouse)
 - `scripts/park.gd` the park area (pond and ducks, slide, swing, hill, bandstand, picnic)
+- `scripts/harbour.gd` the harbour area (quay, jetty, boat, fisher); `scripts/gulls.gd` its seagulls
 - `scripts/pointer.gd` the paw arrow that points to the nearest unfinished task
 - `scripts/photo.gd` photo mode; `scripts/daynight.gd` day and night cycle
 - `scripts/save.gd` save file (progress, stars, cat colour)
