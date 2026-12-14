@@ -351,12 +351,19 @@ func try_grab() -> void:
 		if d < best_d and facing:
 			best = rb
 			best_d = d
+	# A poke target (bell, swing, sofa...) wins when it's nearer than anything grabbable.
+	var poke_t: Node = null
+	var poke_d := 1.6
+	for n in get_tree().get_nodes_in_group("pokeable"):
+		var pd := (n as Node3D).global_position.distance_to(global_position)
+		if pd < poke_d:
+			poke_t = n
+			poke_d = pd
+	if poke_t and (best == null or poke_d < best_d):
+		poke_t.poke()
+		head.rotation.x = -0.3
+		return
 	if best == null:
-		for n in get_tree().get_nodes_in_group("pokeable"):
-			if (n as Node3D).global_position.distance_to(global_position) < 1.6:
-				n.poke()
-				head.rotation.x = -0.3
-				return
 		return
 	carrying = best
 	best.freeze = true

@@ -97,6 +97,7 @@ Run the autotest (see README) before pushing; it must end with `won=true`.
 - **The bakery and café** (2026-12-14, seventh place): a bakery with the roof left off (oven, bread shelves, a long counter with a glass cake case and hanging lamps) and a café terrace out front with tables, chairs, planters and a striped umbrella. Seven picture tasks: bat the flour sack and walk through the spill for floury paw prints, topple the tower of loaves, sneak the croissant (the baker wants it back), spin the café umbrella, push a cup off a table, hop on the crate and ring the shop's door bell, nap in the window display. Icons, notepad lines, treasures shelf, LAN effects, its own `--area=bakery --autotest` (also in CI).
 - **Gems bob and spin again** (2026-12-14): the floating task gems now get their little bob-and-spin script before they enter the scene, so it actually runs (it never did before, because a script attached after a node is in the tree gets no `_ready`/`_process`).
 - **Camera near walls** (2026-12-14): invisible boundary walls (garden, market, house doorway, park, harbour, bakery) are tagged `bounds`, and the camera's spring arm ignores them, so it keeps its high gentle view by the edges instead of zooming in tight. The harbour's cat-only sea walls were already on their own layer.
+- **Pokes before grabs when closer** (2026-12-14): the grab button bats the nearest poke target (bell, swing, umbrella, sofa, tap...) when it is closer than anything grabbable, instead of always grabbing first.
 
 ## Next
 Work roughly top to bottom; nightly runs do items back to back until time runs out.
@@ -109,9 +110,7 @@ Work roughly top to bottom; nightly runs do items back to back until time runs o
 3. **New area: the farm**: a barn, a duck-and-hen yard, a tractor and hay bales. Seven
    tasks (e.g. roll a hay bale, ring the barn bell, chase the hens into the coop, sneak an
    egg from the farmer, splash in the trough, bounce on the tractor seat, nap in the hay).
-4. **Pokes before grabs when closer** (polish): when a poke target (bell, swing, umbrella)
-   is nearer than something grabbable, bat the poke target instead of grabbing.
-5. **New area: the beach**: sand, a lifeguard hut, beach towels and a sandcastle. Seven
+4. **New area: the beach**: sand, a lifeguard hut, beach towels and a sandcastle. Seven
    tasks (e.g. knock the sandcastle, steal a flip-flop, pop the beach ball off a towel,
    ring the ice-cream van bell, scatter the crabs, dig a hole, nap under the parasol).
 - Ongoing: tune fish seller sight range/speed and camera from the kids' play.
