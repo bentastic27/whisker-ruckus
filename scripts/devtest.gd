@@ -49,6 +49,10 @@ func _run() -> void:
 	# Never touch the kids' real save file from dev runs.
 	Save.path = "user://dev_save.cfg"
 	Photo.dir_override = ProjectSettings.globalize_path("user://dev_photos")
+	if main.area == "station":
+		await _station_run()
+		get_tree().quit()
+		return
 	if main.area == "snow":
 		await _snow_run()
 		get_tree().quit()
@@ -1222,6 +1226,88 @@ func _snow_run() -> void:
 	print("[autotest] snow done=", main.done.keys())
 	Save.wipe()
 	print("[autotest] snow won=", main.won)
+
+# ---------------------------------------------------------------- train station
+
+func _station_run() -> void:
+	var k: Node = main.place
+	var cam: Node3D = main.cam
+	var cat: CharacterBody3D = main.cat
+	await _wait(1.0)
+	await _shot("t00_start")
+	if shots_dir != "":
+		var views := [["t01_engine", Vector3(7.0, 0, -1.0), 0.0], ["t02_wagon", Vector3(-3.0, 0, -1.0), 0.0], ["t03_kiosk", Vector3(-7.0, 0, 4.0), -0.4], ["t04_suitcases", Vector3(2.0, 0, 4.0), 0.0], ["t05_basket", Vector3(6.0, 0, 10.0), 0.0]]
+		for v in views:
+			cat.global_position = v[1]
+			cam.global_position = v[1]
+			cam.yaw = v[2]
+			await _wait(0.7)
+			await _shot(v[0])
+		cat.global_position = Vector3(0, 0.1, 4)
+		cam.global_position = cat.global_position
+		cam.yaw = 0.0
+		cam.snap_zoom(22.0)
+		cam.pitch = -0.85
+		await _wait(0.8)
+		await _shot("t06_overview")
+		cam.snap_zoom(7.5)
+		cam.pitch = -0.68
+	if not autotest:
+		return
+	Save.wipe()
+	# 1. Whistle: bat the cord by the engine's step.
+	cat.global_position = Vector3(k.cord.global_position.x, 0.1, k.cord.global_position.z + 0.9)
+	cat.rotation.y = 0.0
+	cat.velocity = Vector3.ZERO
+	await _wait(0.3)
+	cat.try_grab()
+	await _wait(0.8)
+	print("[autotest] station whistle done=", main.done.has("whistle"))
+	# 2. Tickets: bat the rack.
+	cat.global_position = Vector3(k.rack.global_position.x, 0.1, k.rack.global_position.z + 0.8)
+	cat.rotation.y = 0.0
+	cat.velocity = Vector3.ZERO
+	await _wait(0.3)
+	cat.try_grab()
+	await _wait(0.8)
+	print("[autotest] station tickets done=", main.done.has("tickets"))
+	# 3. Wagon: up the step and aboard.
+	cat.global_position = k.wagon_area.global_position + Vector3(0.5, 0.0, 0)
+	cat.velocity = Vector3.ZERO
+	await _wait(0.6)
+	print("[autotest] station wagon done=", main.done.has("wagon"))
+	cat.global_position = Vector3(0, 0.1, 3.5)
+	await _wait(0.3)
+	# 4. Suitcases: shove the top one.
+	var top: RigidBody3D = k.suitcases[k.suitcases.size() - 1]
+	top.sleeping = false
+	top.apply_central_impulse(Vector3(1.6, 0.6, 0.4) * top.mass)
+	await _wait(2.0)
+	print("[autotest] station suitcases done=", main.done.has("suitcases"))
+	# 5. Trolley: push it along.
+	k.trolley.sleeping = false
+	k.trolley.apply_central_impulse(Vector3(-4.0, 0, 0) * k.trolley.mass)
+	await _wait(2.5)
+	print("[autotest] station trolley done=", main.done.has("trolley"), " moved=", snappedf(k.trolley.global_position.distance_to(k.trolley.get_meta("home_pos")), 0.1))
+	# 6. Flag: grab it off the crate and run.
+	cat.global_position = Vector3(k.flag.global_position.x, 0.1, k.flag.global_position.z + 0.75)
+	cat.rotation.y = 0.0
+	cat.velocity = Vector3.ZERO
+	await _wait(0.3)
+	cat.try_grab()
+	print("[autotest] station flag carrying=", cat.carrying == k.flag)
+	cat.global_position = Vector3(1, 0.1, 5)
+	await _wait(0.3)
+	print("[autotest] station flag done=", main.done.has("flag"))
+	cat.drop()
+	await _shot("t07_after_tasks")
+	# 7. Nap in the station cat's basket.
+	await _wait(0.5)
+	cat.global_position = main.nap_spot.global_position + Vector3(0, 0.3, 0)
+	await _wait(3.5)
+	print("[autotest] station done=", main.done.keys())
+	Save.wipe()
+	print("[autotest] station won=", main.won)
 
 # ---------------------------------------------------------------- LAN play (two instances)
 

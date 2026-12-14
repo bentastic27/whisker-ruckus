@@ -169,6 +169,21 @@ and gently falling snow.
 | Bells | Jingle the sleigh bells on the gate post |
 | Moon | After everything else: nap on the blanket by the fire |
 
+## The train station (eleventh place)
+
+A little country platform with a parked train (a round green engine, a carriage and an
+open wagon), a ticket kiosk, lamp posts, a platform clock and the station cat's basket.
+
+| Icon | Task |
+| --- | --- |
+| Engine | Toot the whistle (grab button by the cord at the engine's step) |
+| Wagon | Hop up the step and climb aboard the open wagon |
+| Suitcases | Topple the stack of suitcases |
+| Flag | Sneak the guard's green flag off the crate (the guard wants it back) |
+| Tickets | Bat the ticket rack by the kiosk so the tickets flutter out |
+| Trolley | Push the luggage trolley along the platform |
+| Moon | After everything else: nap in the station cat's basket |
+
 With more than four places, the "Where to?" book and the treasures page turn pages with
 the purple arrows.
 
@@ -263,6 +278,7 @@ xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=bakery --autotes
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=farm --autotest
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=beach --autotest
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=snow --autotest
+xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=station --autotest
 # LAN play: run a host and a client side by side (prints [nettest] lines)
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --nettest=host &
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --nettest=client
@@ -289,6 +305,7 @@ xvfb-run -a godot --path . --rendering-driver opengl3 -- --shots=/tmp/shots
 - `scripts/farm.gd` the farm area (barn, coop, tractor, trailer, pig pen, scarecrow)
 - `scripts/beach.gd` the beach area (towels, sandcastle, ice-cream van, rock pool, crabs)
 - `scripts/snow.gd` the snowy hill (cabin, sledge ride, frozen pond, snowman, snowfall)
+- `scripts/station.gd` the train station (engine, carriage, open wagon, kiosk, trolley)
 - `scripts/pointer.gd` the paw arrow that points to the nearest unfinished task
 - `scripts/photo.gd` photo mode; `scripts/daynight.gd` day and night cycle
 - `scripts/save.gd` save file (progress, stars, cat colour)

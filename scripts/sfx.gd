@@ -41,6 +41,7 @@ func _ready() -> void:
 	_streams["cricket"] = _make(_cricket, 0.5)
 	_streams["shutter"] = _make(_shutter, 0.32)
 	_streams["whoosh"] = _make(_whoosh, 0.9)
+	_streams["toot"] = _make(_toot, 1.0)
 	for i in POOL:
 		var p := AudioStreamPlayer.new()
 		p.bus = "SFX"
@@ -178,6 +179,15 @@ func _whoosh(t: float, d: float) -> float:
 	# Noise through a gentle one-pole low-pass, swelling up and fading away.
 	_wh_last = lerpf(_wh_last, randf_range(-1, 1), 0.12)
 	return _wh_last * sin(PI * t / d) * 1.1
+
+## A little train whistle: two soft notes, toot-toot.
+func _toot(t: float, d: float) -> float:
+	var half := d / 2.0
+	var tt := fmod(t, half)
+	var f := 620.0 if t < half else 540.0
+	var breath := randf_range(-1, 1) * 0.08
+	var ph := TAU * f * tt
+	return (sin(ph) * 0.45 + sin(ph * 1.5) * 0.2 + breath) * _env(tt, half * 0.9, 0.03) * 0.8
 
 func _flap(t: float, d: float) -> float:
 	var flutter := 0.5 + 0.5 * sin(TAU * 18.0 * t)

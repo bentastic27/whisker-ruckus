@@ -117,6 +117,13 @@ func _draw() -> void:
 		"mitten": _mitten(c, u)
 		"snowballs": _snowballs(c, u)
 		"sleighbells": _sleighbells(c, u)
+		"station": _station(c, u)
+		"whistle": _whistle(c, u)
+		"wagon": _wagon(c, u)
+		"suitcases": _suitcases(c, u)
+		"flag": _flag(c, u)
+		"tickets": _tickets(c, u)
+		"trolley": _trolley(c, u)
 		"flour": _flour(c, u)
 		"bread": _bread(c, u)
 		"croissant": _croissant(c, u)
@@ -1163,3 +1170,85 @@ func _sleighbells(c: Vector2, u: float) -> void:
 		draw_line(b + Vector2(-4, 2) * u, b + Vector2(4, 2) * u, Color(0.6, 0.45, 0.2), 1.5 * u)
 	for k in 2:
 		draw_arc(c + Vector2(6, -2) * u, (8 + k * 7) * u, -0.8, 0.8, 8, Color(0.3, 0.3, 0.4), 2.5 * u)
+
+# ---------------------------------------------------------------- train station
+
+const _ENGINEC := Color(0.42, 0.6, 0.52)
+const _DARKC := Color(0.3, 0.3, 0.34)
+const _MAROONC := Color(0.68, 0.38, 0.4)
+const _WOODC := Color(0.68, 0.52, 0.4)
+
+func _engine_shape(p: Vector2, u: float, s: float) -> void:
+	draw_rect(Rect2(p + Vector2(-16, -6) * u * s, Vector2(26, 14) * u * s), _ENGINEC)
+	draw_rect(Rect2(p + Vector2(-26, -18) * u * s, Vector2(12, 26) * u * s), _ENGINEC.darkened(0.08))
+	draw_rect(Rect2(p + Vector2(-28, -20) * u * s, Vector2(16, 3) * u * s), _DARKC)
+	draw_rect(Rect2(p + Vector2(4, -16) * u * s, Vector2(5, 10) * u * s), _DARKC)
+	draw_rect(Rect2(p + Vector2(-23, -14) * u * s, Vector2(6, 6) * u * s), Color(0.75, 0.88, 0.95))
+	for x in [-18, -4, 6]:
+		draw_circle(p + Vector2(x, 10) * u * s, 5 * u * s, _DARKC)
+
+func _station(c: Vector2, u: float) -> void:
+	# Sky, a green engine on the line and a platform lamp.
+	draw_rect(Rect2(c + Vector2(-33, -30) * u, Vector2(66, 40) * u), Color(0.85, 0.93, 1.0))
+	draw_rect(Rect2(c + Vector2(-36, 10) * u, Vector2(72, 20) * u), Color(0.76, 0.72, 0.66))
+	draw_rect(Rect2(c + Vector2(-36, 8) * u, Vector2(72, 3) * u), Color(0.55, 0.55, 0.6))
+	_engine_shape(c + Vector2(4, -2) * u, u, 0.9)
+	draw_line(c + Vector2(-26, 24) * u, c + Vector2(-26, -20) * u, _DARKC, 2.5 * u)
+	draw_circle(c + Vector2(-22, -20) * u, 4 * u, Color(1.0, 0.9, 0.6))
+
+func _whistle(c: Vector2, u: float) -> void:
+	_engine_shape(c + Vector2(6, 10) * u, u, 1.0)
+	# Puffs of steam and sound.
+	draw_circle(c + Vector2(13, -14) * u, 6 * u, Color(0.92, 0.94, 0.98))
+	draw_circle(c + Vector2(20, -22) * u, 8 * u, Color(0.92, 0.94, 0.98))
+	draw_circle(c + Vector2(28, -28) * u, 5 * u, Color(0.92, 0.94, 0.98))
+	for k in 2:
+		draw_arc(c + Vector2(-20, -16) * u, (5 + k * 6) * u, PI + 0.6, TAU - 0.6, 8, Color(0.3, 0.3, 0.4), 2.5 * u)
+
+func _wagon(c: Vector2, u: float) -> void:
+	draw_rect(Rect2(c + Vector2(-30, -2) * u, Vector2(60, 16) * u), _MAROONC)
+	draw_rect(Rect2(c + Vector2(-30, 12) * u, Vector2(60, 4) * u), _WOODC)
+	for x in [-18, 18]:
+		draw_circle(c + Vector2(x, 20) * u, 6 * u, _DARKC)
+	# A cat's ears peeking over the side.
+	var cat := Color(0.95, 0.6, 0.25)
+	draw_circle(c + Vector2(0, -6) * u, 9 * u, cat)
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-9, -10) * u, c + Vector2(-6, -22) * u, c + Vector2(-1, -14) * u]), cat)
+	draw_colored_polygon(PackedVector2Array([c + Vector2(9, -10) * u, c + Vector2(6, -22) * u, c + Vector2(1, -14) * u]), cat)
+	draw_circle(c + Vector2(-3, -8) * u, 1.6 * u, Color(0.2, 0.2, 0.25))
+	draw_circle(c + Vector2(3, -8) * u, 1.6 * u, Color(0.2, 0.2, 0.25))
+	draw_rect(Rect2(c + Vector2(-30, -2) * u, Vector2(60, 5) * u), _MAROONC)
+
+func _suitcases(c: Vector2, u: float) -> void:
+	# A tumbling tower of suitcases.
+	draw_rect(Rect2(c + Vector2(-28, 12) * u, Vector2(34, 14) * u), Color(0.6, 0.45, 0.35))
+	draw_set_transform(c + Vector2(-6, 0) * u, 0.25, Vector2.ONE)
+	draw_rect(Rect2(Vector2(-14, -6) * u, Vector2(28, 12) * u), Color(0.45, 0.6, 0.75))
+	draw_set_transform(c + Vector2(14, -12) * u, 0.6, Vector2.ONE)
+	draw_rect(Rect2(Vector2(-11, -5) * u, Vector2(22, 10) * u), Color(0.85, 0.55, 0.5))
+	draw_rect(Rect2(Vector2(-3, -8) * u, Vector2(6, 3) * u), _DARKC)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	draw_arc(c + Vector2(22, 4) * u, 10 * u, -1.0, 0.6, 8, Color(0.3, 0.3, 0.4), 2.5 * u)
+
+func _flag(c: Vector2, u: float) -> void:
+	draw_line(c + Vector2(-16, 30) * u, c + Vector2(-16, -28) * u, _WOODC.darkened(0.2), 4 * u)
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-14, -28) * u, c + Vector2(26, -22) * u, c + Vector2(22, -4) * u, c + Vector2(-14, -6) * u]), Color(0.45, 0.75, 0.5))
+
+func _tickets(c: Vector2, u: float) -> void:
+	var cols := [Color(1.0, 0.85, 0.5), Color(0.6, 0.8, 1.0), Color(1.0, 0.65, 0.7)]
+	var spots := [[Vector2(-18, 10), -0.4], [Vector2(4, 16), 0.3], [Vector2(18, -6), 0.9], [Vector2(-8, -14), 0.2]]
+	for i in spots.size():
+		draw_set_transform(c + spots[i][0] * u, spots[i][1], Vector2.ONE)
+		draw_rect(Rect2(Vector2(-11, -7) * u, Vector2(22, 14) * u), cols[i % 3])
+		draw_line(Vector2(4, -7) * u, Vector2(4, 7) * u, Color(0.4, 0.35, 0.4), 1.2 * u)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+func _trolley(c: Vector2, u: float) -> void:
+	draw_rect(Rect2(c + Vector2(-24, 6) * u, Vector2(46, 5) * u), _WOODC)
+	draw_line(c + Vector2(-24, 8) * u, c + Vector2(-28, -18) * u, _DARKC, 3 * u)
+	draw_rect(Rect2(c + Vector2(-4, -10) * u, Vector2(20, 16) * u), Color(0.85, 0.75, 0.55))
+	draw_line(c + Vector2(-4, -2) * u, c + Vector2(16, -2) * u, Color(0.85, 0.4, 0.38), 2 * u)
+	for x in [-16, 14]:
+		draw_circle(c + Vector2(x, 16) * u, 5 * u, _DARKC)
+	for k in 3:
+		draw_line(c + Vector2(26, -8 + k * 8) * u, c + Vector2(34, -8 + k * 8) * u, Color(0.3, 0.3, 0.4), 2 * u)
