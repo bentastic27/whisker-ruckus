@@ -11,6 +11,7 @@ const TASKS := ["sock", "hose", "butterflies", "pumpkin", "leaves", "gnome", "na
 const SPAWN := Vector3(0, 0.2, 9)
 
 var main: Node
+var rain: Node3D
 var _tap: StaticBody3D
 var world: Node3D
 var gardener: CharacterBody3D
@@ -63,6 +64,10 @@ func net_effect(id: String) -> void:
 
 func after_cat(cat: CharacterBody3D) -> void:
 	gardener.cat = cat
+	# Now and then a gentle shower passes over.
+	rain = preload("res://scripts/rain.gd").new()
+	rain.main = main
+	world.add_child(rain)
 	cat.grabbed.connect(func(item):
 		if socks.has(item):
 			main.complete("sock"))

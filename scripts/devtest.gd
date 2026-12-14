@@ -550,6 +550,14 @@ func _garden_run() -> void:
 	Input.action_release("move_fwd")
 	await _wait(2.0)
 	print("[autotest] garden gnome done=", main.done.has("gnome"))
+	# A passing shower: start one now and check it falls, then stops on its own.
+	g.rain.start()
+	await _wait(1.5)
+	print("[autotest] garden rain=", g.rain.drops.emitting)
+	await _shot("g07b_rain")
+	g.rain._left = 0.1
+	await _wait(0.4)
+	print("[autotest] garden rain_stopped=", not g.rain.raining)
 	await _shot("g07_after_tasks")
 	# 7. Nap.
 	await _wait(0.5)

@@ -23,6 +23,7 @@ const BAND := Vector3(3, 0, 7.5)
 const BAND_H := 0.45
 
 var main: Node
+var rain: Node3D
 var world: Node3D
 var picnicker: CharacterBody3D
 var sandwich: RigidBody3D
@@ -56,6 +57,10 @@ func build() -> void:
 
 func after_cat(cat: CharacterBody3D) -> void:
 	picnicker.cat = cat
+	# Now and then a gentle shower passes over.
+	rain = preload("res://scripts/rain.gd").new()
+	rain.main = main
+	world.add_child(rain)
 
 func chasers() -> Array:
 	return [picnicker]

@@ -108,6 +108,7 @@ Run the autotest (see README) before pushing; it must end with `won=true`.
 - **The fairground** (2026-12-14, thirteenth place): a travelling fair on the grass with crossing paths, bunting on poles, a carousel that really turns (the cat rides round on it, horses bobbing), a big wheel with level-hanging cars, a strongman pole, a striped coconut shy, a bumper car rink and a candyfloss cart. Seven picture tasks: hop onto the carousel, knock a coconut off, sneak the candyfloss (the seller wants it back), bump the bumper car, ring the strongman bell (the puck flies up the pole), meow to light up the big wheel, nap by the deckchair. Icons, notepad lines, treasures shelf, LAN effects, its own `--area=fair --autotest` (also in CI).
 - **The campsite** (2026-12-14, fourteenth place): a woodland clearing by a lake (cat-only wall at the water), with a tent, a crackling campfire and log benches, a red canoe on the pebbly shore, a lantern on a post, a staked woodpile, an owl asleep on a branch and a hammock between two trees. Seven picture tasks: sneak into the tent, sneak the marshmallow stick (the camper wants it back), hop into the canoe (it rocks), bat the lantern (it swings and glows), meow to wake the owl (it opens its eyes, flaps and hoots, new "hoot" sound), topple the firewood, nap in the hammock. Icons, notepad lines, treasures shelf, LAN effects, its own `--area=camp --autotest` (also in CI).
 - **Friend tags in LAN play** (2026-12-14): each friend's cat has a little coloured drop floating over it (same colour for that friend all game), so two cats of the same colour can be told apart. The LAN test checks the tag is there.
+- **Passing showers** (2026-12-14): in the garden and the park a gentle rain shower drifts over now and then (first after a minute and a half, about half a minute long, with a soft pitter-patter), then clears up (scripts/rain.gd). The garden autotest starts one and checks it stops on its own.
 
 ## Next
 Work roughly top to bottom; nightly runs do items back to back until time runs out.
@@ -117,8 +118,8 @@ Work roughly top to bottom; nightly runs do items back to back until time runs o
 2. **LAN play on the real computers** (needs Ben): try the Ubuntu desktop + Windows laptop
    (and the Mac) together and fix whatever turns up; then maybe a little colour tag over
    friends' cats.
-3. **Polish ideas** (until Ben has tried the builds): a gentle rain shower now and then in
-   the garden and park; more places (library, aquarium, castle playground).
+3. **Polish ideas** (until Ben has tried the builds): more places (library, aquarium,
+   castle playground); puddles that splash after the rain.
 - Ongoing: tune fish seller sight range/speed and camera from the kids' play.
 
 ## Ideas
