@@ -194,3 +194,8 @@ xvfb-run -a godot --path . --rendering-driver opengl3 -- --shots=/tmp/shots
 ## Credits
 
 Handwriting font: Patrick Hand by Patrick Wagesreiter, SIL Open Font License 1.1 (`fonts/OFL.txt`).
+
+## License
+
+The game's code is released under the MIT License (`LICENSE`). The bundled font keeps
+its own SIL Open Font License (`fonts/OFL.txt`).
