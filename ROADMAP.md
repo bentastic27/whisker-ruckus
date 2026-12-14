@@ -100,6 +100,7 @@ Run the autotest (see README) before pushing; it must end with `won=true`.
 - **Pokes before grabs when closer** (2026-12-14): the grab button bats the nearest poke target (bell, swing, umbrella, sofa, tap...) when it is closer than anything grabbable, instead of always grabbing first.
 - **The farm** (2026-12-14, eighth place): a red barn with a hay loft, a hen house with pottering hens, a small round-nosed tractor, a hay trailer, a water trough, a mud pen with a sleeping pig (breathing, with "z z z"), and a vegetable patch with a scarecrow, inside a post-and-rail fence with hills beyond. Seven picture tasks: sneak an egg (the farmer wants it back), climb onto the tractor seat, splash in the trough, meow to wake the pig (the first task that uses the meow), push a hay bale off the trailer, knock the scarecrow's hat off, nap in the hay. Icons, notepad lines, treasures shelf, LAN effects, its own `--area=farm --autotest` (also in CI).
 - **The beach** (2026-12-14, ninth place): soft sand down to gently lapping waves (a cat-only wall keeps the cat out of the sea), a striped lifeguard hut on stilts, beach towels with a sunbather, a sandcastle with bucket and spade, an ice-cream van with a cone on the roof, a rock pool with three pottering crabs, dunes with grass tufts and a parasol. Seven picture tasks: squash the sandcastle, sneak a flip-flop (the sunbather wants it back), bump the beach ball off the towel, honk the van's horn, send the crabs into the rock pool, dig the sand mound three times for a shell, nap under the parasol. Icons, notepad lines, treasures shelf, LAN effects, its own `--area=beach --autotest` (also in CI).
+- **The snowy hill** (2026-12-14, tenth place): gently falling snow, a log cabin with a smoking chimney, a flat-topped hill with a long sledging slope and little flags, a frozen pond, snowy pine trees, a snowman with a scarf and top hat, a bench with a walker in a bobble hat, a pile of snowballs, a gate with sleigh bells and a crackling fire pit with a blanket. Seven picture tasks: bump the snowman so his head rolls off (a real rolling ball), ride the sledge down the hill (the cat sits in it and whooshes down), skate across the pond (a little twirl), sneak a mitten (the walker wants it back), knock over the snowballs, jingle the sleigh bells, nap by the fire. New "whoosh" sound and bobble-hat grown-up. Icons, notepad lines, treasures shelf, LAN effects, its own `--area=snow --autotest` (also in CI).
 
 ## Next
 Work roughly top to bottom; nightly runs do items back to back until time runs out.
@@ -109,6 +110,12 @@ Work roughly top to bottom; nightly runs do items back to back until time runs o
 2. **LAN play on the real computers** (needs Ben): try the Ubuntu desktop + Windows laptop
    (and the Mac) together and fix whatever turns up; then maybe a little colour tag over
    friends' cats.
+3. **Paw prints in snow and sand**: the cat leaves little fading paw prints on the beach
+   and the snowy hill (and floury prints in the bakery already).
+4. **New area: the train station**: a platform, a little steam-free train with a whistle,
+   suitcases, a ticket office bell, a luggage trolley and a station cat bed. Seven tasks.
+5. **New area: the toy shop**: shelves of toys, a wind-up robot, a tower of blocks, a
+   rocking horse, a music box. Seven tasks.
 - Ongoing: tune fish seller sight range/speed and camera from the kids' play.
 
 ## Ideas

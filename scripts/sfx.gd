@@ -40,6 +40,7 @@ func _ready() -> void:
 	_streams["chirp"] = _make(_chirp, 0.45)
 	_streams["cricket"] = _make(_cricket, 0.5)
 	_streams["shutter"] = _make(_shutter, 0.32)
+	_streams["whoosh"] = _make(_whoosh, 0.9)
 	for i in POOL:
 		var p := AudioStreamPlayer.new()
 		p.bus = "SFX"
@@ -170,6 +171,13 @@ func _splash(t: float, d: float) -> float:
 
 func _ding(t: float, d: float) -> float:
 	return (sin(TAU * 1800.0 * t) + 0.5 * sin(TAU * 2700.0 * t)) * exp(-t * 5.0) * 0.4
+
+## A soft rushing swell, for sledges and skating.
+var _wh_last := 0.0
+func _whoosh(t: float, d: float) -> float:
+	# Noise through a gentle one-pole low-pass, swelling up and fading away.
+	_wh_last = lerpf(_wh_last, randf_range(-1, 1), 0.12)
+	return _wh_last * sin(PI * t / d) * 1.1
 
 func _flap(t: float, d: float) -> float:
 	var flutter := 0.5 + 0.5 * sin(TAU * 18.0 * t)

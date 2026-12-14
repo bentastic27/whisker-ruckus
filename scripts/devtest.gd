@@ -49,6 +49,10 @@ func _run() -> void:
 	# Never touch the kids' real save file from dev runs.
 	Save.path = "user://dev_save.cfg"
 	Photo.dir_override = ProjectSettings.globalize_path("user://dev_photos")
+	if main.area == "snow":
+		await _snow_run()
+		get_tree().quit()
+		return
 	if main.area == "beach":
 		await _beach_run()
 		get_tree().quit()
@@ -1124,6 +1128,90 @@ func _beach_run() -> void:
 	print("[autotest] beach done=", main.done.keys())
 	Save.wipe()
 	print("[autotest] beach won=", main.won)
+
+# ---------------------------------------------------------------- snowy hill
+
+func _snow_run() -> void:
+	var k: Node = main.place
+	var cam: Node3D = main.cam
+	var cat: CharacterBody3D = main.cat
+	await _wait(1.0)
+	await _shot("s00_start")
+	if shots_dir != "":
+		var views := [["s01_snowman", Vector3(2.5, 0, -1.0), 0.0], ["s02_hill", Vector3(8.0, 0, 4.0), 0.3], ["s03_pond", Vector3(-5.0, 0, 0.5), 0.0], ["s04_cabin", Vector3(0.0, 0, -6.5), 0.0], ["s05_fire", Vector3(4.5, 0, 8.0), 0.0], ["s05b_gate", Vector3(-6.0, 0, 5.0), PI]]
+		for v in views:
+			cat.global_position = v[1]
+			cam.global_position = v[1]
+			cam.yaw = v[2]
+			await _wait(0.7)
+			await _shot(v[0])
+		cat.global_position = Vector3(0, 0.1, 4)
+		cam.global_position = cat.global_position
+		cam.yaw = 0.0
+		cam.snap_zoom(22.0)
+		cam.pitch = -0.85
+		await _wait(0.8)
+		await _shot("s06_overview")
+		cam.snap_zoom(7.5)
+		cam.pitch = -0.68
+	if not autotest:
+		return
+	Save.wipe()
+	# 1. Snowman: bat him so his head rolls off.
+	cat.global_position = k.snowman.global_position + Vector3(0, -0.4, 1.0)
+	cat.rotation.y = 0.0
+	cat.velocity = Vector3.ZERO
+	await _wait(0.3)
+	cat.try_grab()
+	await _wait(2.0)
+	print("[autotest] snow snowman done=", main.done.has("snowman"), " head_y=", snappedf(k.head.global_position.y, 0.01))
+	# 2. Ice: wander onto the frozen pond.
+	cat.global_position = k.POND + Vector3(1.0, 0.1, 1.0)
+	await _wait(0.8)
+	print("[autotest] snow ice done=", main.done.has("ice"))
+	# 3. Sleigh bells: bat the strap on the gate post.
+	cat.global_position = k.bells.global_position + Vector3(0, -0.75, -0.8)
+	cat.rotation.y = PI
+	cat.velocity = Vector3.ZERO
+	await _wait(0.3)
+	cat.try_grab()
+	await _wait(0.8)
+	print("[autotest] snow sleighbells done=", main.done.has("sleighbells"))
+	# 4. Snowballs: barge into the pile.
+	cat.global_position = k.snowballs[0].global_position + Vector3(-0.2, 0.0, 1.2)
+	cat.velocity = Vector3.ZERO
+	await _wait(0.2)
+	for b in k.snowballs:
+		b.sleeping = false
+		b.apply_central_impulse(Vector3(randf_range(-0.6, 0.6), 0.4, -2.0) * b.mass)
+	await _wait(2.0)
+	print("[autotest] snow snowballs done=", main.done.has("snowballs"))
+	# 5. Sledge: climb the hill and hop in.
+	cat.global_position = k.sledge.global_position + Vector3(0, 0.3, 0.6)
+	cat.velocity = Vector3.ZERO
+	await _wait(0.5)
+	print("[autotest] snow sledge done=", main.done.has("sledge"), " riding=", k._riding >= 0.0)
+	await _wait(3.0)
+	print("[autotest] snow sledge cat_z=", snappedf(cat.global_position.z, 0.1), " controls=", cat.controls_enabled)
+	# 6. Mitten: grab it and run.
+	cat.global_position = k.mitten.global_position + Vector3(0, -0.3, 0.6)
+	cat.rotation.y = 0.0
+	cat.velocity = Vector3.ZERO
+	await _wait(0.3)
+	cat.try_grab()
+	print("[autotest] snow mitten carrying=", cat.carrying == k.mitten)
+	cat.global_position = Vector3(1, 0.1, 2)
+	await _wait(0.3)
+	print("[autotest] snow mitten done=", main.done.has("mitten"))
+	cat.drop()
+	await _shot("s07_after_tasks")
+	# 7. Nap by the fire.
+	await _wait(0.5)
+	cat.global_position = main.nap_spot.global_position + Vector3(0, 0.3, 0)
+	await _wait(3.5)
+	print("[autotest] snow done=", main.done.keys())
+	Save.wipe()
+	print("[autotest] snow won=", main.won)
 
 # ---------------------------------------------------------------- LAN play (two instances)
 

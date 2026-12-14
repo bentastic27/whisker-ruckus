@@ -81,6 +81,12 @@ const LINES := {
 	"vanhorn": "Honk the ice-cream van's horn",
 	"crabs": "Send the crabs into their rock pool",
 	"dig": "Dig in the soft sand three times",
+	"snowman": "Bump the snowman's head off",
+	"sledge": "Ride the sledge down the hill",
+	"ice": "Skate across the frozen pond",
+	"mitten": "Sneak a mitten off the bench",
+	"snowballs": "Knock over the pile of snowballs",
+	"sleighbells": "Jingle the bells on the gate",
 }
 const AREA_TASKS := {
 	"town": ["cans", "fish", "birds", "bell", "pot", "paint", "nap"],
@@ -92,6 +98,7 @@ const AREA_TASKS := {
 	"bakery": ["flour", "bread", "croissant", "umbrella", "cup", "shopbell", "nap"],
 	"farm": ["egg", "tractor", "trough", "pig", "hay", "scarecrow", "nap"],
 	"beach": ["castle", "flipflop", "beachball", "vanhorn", "crabs", "dig", "nap"],
+	"snow": ["snowman", "sledge", "ice", "mitten", "snowballs", "sleighbells", "nap"],
 }
 var task_order: Array = []
 const PER_PAGE := 4  # places per page of the "Where to?" book (and treasure shelves)

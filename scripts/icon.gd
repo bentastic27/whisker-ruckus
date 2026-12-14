@@ -110,6 +110,13 @@ func _draw() -> void:
 		"vanhorn": _vanhorn(c, u)
 		"crabs": _crabs(c, u)
 		"dig": _dig(c, u)
+		"snow": _snowhill(c, u)
+		"snowman": _snowman(c, u)
+		"sledge": _sledge(c, u)
+		"ice": _ice(c, u)
+		"mitten": _mitten(c, u)
+		"snowballs": _snowballs(c, u)
+		"sleighbells": _sleighbells(c, u)
 		"flour": _flour(c, u)
 		"bread": _bread(c, u)
 		"croissant": _croissant(c, u)
@@ -1057,3 +1064,102 @@ func _dig(c: Vector2, u: float) -> void:
 		draw_line(c + Vector2(0, -2) * u, c + Vector2(cos(a) * 13, -2 + sin(a) * 13) * u, Color(0.9, 0.6, 0.65), 1.5 * u)
 	for k in 3:
 		draw_circle(c + Vector2(-26 + k * 8, -24 + k * 4) * u, 2.5 * u, Color(0.3, 0.3, 0.4))
+
+# ---------------------------------------------------------------- snowy hill
+
+const _SNOWC := Color(0.9, 0.93, 0.98)
+const _PINEC := Color(0.32, 0.5, 0.45)
+
+func _pine_icon(p: Vector2, u: float, s: float) -> void:
+	draw_rect(Rect2(p + Vector2(-2, 0) * u * s, Vector2(4, 6) * u * s), Color(0.6, 0.44, 0.34))
+	for k in 3:
+		var w := (14 - k * 4) * s
+		var y := -k * 8.0 * s
+		draw_colored_polygon(PackedVector2Array([p + Vector2(-w, y) * u, p + Vector2(w, y) * u, p + Vector2(0, y - 12 * s) * u]), _PINEC)
+
+func _snowhill(c: Vector2, u: float) -> void:
+	# A snowy hill under a pale sky, with pines and a little cabin.
+	draw_rect(Rect2(c + Vector2(-33, -30) * u, Vector2(66, 40) * u), Color(0.8, 0.88, 0.96))
+	var hill := PackedVector2Array()
+	for i in 13:
+		var x := -36.0 + i * 6.0
+		hill.append(c + Vector2(x, 4 - cos((x + 36) / 72.0 * PI * 2.0) * 6) * u)
+	hill.append(c + Vector2(36, 30) * u)
+	hill.append(c + Vector2(-36, 30) * u)
+	draw_colored_polygon(hill, _SNOWC)
+	_pine_icon(c + Vector2(-22, 8) * u, u, 1.0)
+	_pine_icon(c + Vector2(24, 10) * u, u, 0.8)
+	draw_rect(Rect2(c + Vector2(-6, 4) * u, Vector2(16, 12) * u), Color(0.6, 0.44, 0.34))
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-9, 5) * u, c + Vector2(2, -6) * u, c + Vector2(13, 5) * u]), _SNOWC.darkened(0.06))
+	for k in 5:
+		draw_circle(c + Vector2(-26 + k * 13, -22 + (k % 2) * 8) * u, 1.6 * u, Color(1, 1, 1))
+
+func _snowman(c: Vector2, u: float) -> void:
+	draw_circle(c + Vector2(-6, 16) * u, 15 * u, _SNOWC)
+	draw_circle(c + Vector2(-6, -6) * u, 10 * u, _SNOWC)
+	draw_rect(Rect2(c + Vector2(-16, 1) * u, Vector2(20, 5) * u), Color(0.85, 0.4, 0.42))
+	# The head rolling away to the right, carrot and all.
+	var h := c + Vector2(20, 20) * u
+	draw_circle(h, 9 * u, _SNOWC)
+	draw_colored_polygon(PackedVector2Array([h + Vector2(-2, -1) * u, h + Vector2(-2, 3) * u, h + Vector2(-12, 3) * u]), Color(1.0, 0.6, 0.3))
+	draw_circle(h + Vector2(2, -3) * u, 1.5 * u, Color(0.2, 0.2, 0.25))
+	draw_rect(Rect2(h + Vector2(-5, -18) * u, Vector2(10, 9) * u), Color(0.3, 0.3, 0.38))
+	draw_arc(c + Vector2(8, -6) * u, 10 * u, -0.4, 1.0, 8, Color(0.3, 0.3, 0.4), 2.5 * u)
+
+func _sledge(c: Vector2, u: float) -> void:
+	# A slope with the sledge whooshing down it.
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-36, -10) * u, c + Vector2(36, 26) * u, c + Vector2(-36, 26) * u]), _SNOWC)
+	draw_set_transform(c + Vector2(0, 4) * u, 0.46, Vector2.ONE)
+	draw_rect(Rect2(Vector2(-16, -8) * u, Vector2(32, 5) * u), Color(0.85, 0.45, 0.4))
+	draw_line(Vector2(-16, 2) * u, Vector2(18, 2) * u, Color(0.6, 0.6, 0.68), 2.5 * u)
+	draw_arc(Vector2(18, -1) * u, 3 * u, -PI / 2, PI / 2, 6, Color(0.6, 0.6, 0.68), 2.5 * u)
+	draw_line(Vector2(-10, -3) * u, Vector2(-10, 2) * u, Color(0.6, 0.6, 0.68), 2 * u)
+	draw_line(Vector2(10, -3) * u, Vector2(10, 2) * u, Color(0.6, 0.6, 0.68), 2 * u)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	for k in 3:
+		draw_line(c + Vector2(-30 + k * 4, -16 + k * 6) * u, c + Vector2(-20 + k * 4, -11 + k * 6) * u, Color(0.3, 0.3, 0.4), 2 * u)
+
+func _ice(c: Vector2, u: float) -> void:
+	var pond := PackedVector2Array()
+	for i in 24:
+		var a := TAU * i / 24.0
+		pond.append(c + Vector2(cos(a) * 32, 10 + sin(a) * 14) * u)
+	draw_colored_polygon(pond, Color(0.62, 0.78, 0.88))
+	draw_arc(c + Vector2(-4, 10) * u, 16 * u, 3.6, 5.8, 12, Color(0.95, 0.98, 1.0), 2.5 * u)
+	draw_arc(c + Vector2(6, 12) * u, 10 * u, 0.4, 2.6, 10, Color(0.95, 0.98, 1.0), 2.5 * u)
+	# A swirl over the ice.
+	draw_arc(c + Vector2(0, -14) * u, 9 * u, 0.0, 5.0, 14, Color(0.3, 0.3, 0.4), 2.5 * u)
+	draw_arc(c + Vector2(0, -14) * u, 4 * u, 0.0, 4.5, 10, Color(0.3, 0.3, 0.4), 2.5 * u)
+
+func _mitten(c: Vector2, u: float) -> void:
+	var red := Color(0.85, 0.42, 0.45)
+	var p := c + Vector2(0, -2) * u
+	var hand := PackedVector2Array()
+	for i in 20:
+		var a := TAU * i / 20.0
+		hand.append(p + Vector2(cos(a) * 14, sin(a) * 18) * u)
+	draw_colored_polygon(hand, red)
+	draw_circle(p + Vector2(-14, 2) * u, 6 * u, red)
+	draw_rect(Rect2(p + Vector2(-13, 14) * u, Vector2(26, 10) * u), Color(0.95, 0.95, 0.95))
+	draw_line(p + Vector2(-8, -6) * u, p + Vector2(8, -6) * u, Color(0.95, 0.95, 0.95), 2.5 * u)
+	draw_line(p + Vector2(-8, 2) * u, p + Vector2(8, 2) * u, Color(0.95, 0.95, 0.95), 2.5 * u)
+
+func _snowballs(c: Vector2, u: float) -> void:
+	# A toppled pile: balls rolling apart.
+	var cols := [_SNOWC, _SNOWC.darkened(0.04)]
+	var spots := [Vector2(-22, 18), Vector2(-4, 20), Vector2(14, 16), Vector2(28, 22), Vector2(-12, 2), Vector2(8, -2)]
+	for i in spots.size():
+		draw_circle(c + spots[i] * u, 9 * u, cols[i % 2])
+		draw_arc(c + spots[i] * u, 9 * u, 0.0, TAU, 16, Color(0.7, 0.76, 0.86), 1.5 * u)
+	draw_line(c + Vector2(20, -12) * u, c + Vector2(30, -18) * u, Color(0.3, 0.3, 0.4), 2.5 * u)
+	draw_line(c + Vector2(22, -4) * u, c + Vector2(32, -6) * u, Color(0.3, 0.3, 0.4), 2.5 * u)
+
+func _sleighbells(c: Vector2, u: float) -> void:
+	draw_rect(Rect2(c + Vector2(-26, -30) * u, Vector2(8, 60) * u), Color(0.6, 0.44, 0.34))
+	draw_line(c + Vector2(-14, -22) * u, c + Vector2(-14, 22) * u, Color(0.55, 0.35, 0.3), 4 * u)
+	for k in 3:
+		var b := c + Vector2(-6 + (k % 2) * 3, -14 + k * 14) * u
+		draw_circle(b, 7 * u, Color(1.0, 0.8, 0.35))
+		draw_line(b + Vector2(-4, 2) * u, b + Vector2(4, 2) * u, Color(0.6, 0.45, 0.2), 1.5 * u)
+	for k in 2:
+		draw_arc(c + Vector2(6, -2) * u, (8 + k * 7) * u, -0.8, 0.8, 8, Color(0.3, 0.3, 0.4), 2.5 * u)

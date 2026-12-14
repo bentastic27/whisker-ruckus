@@ -118,6 +118,10 @@ func _build() -> void:
 			B.cyl(head, 0.42, 0.42, 0.03, hat_color, Vector3(0, 0.17, 0), Vector3.ZERO, 16)
 			B.cyl(head, 0.2, 0.24, 0.16, hat_color, Vector3(0, 0.25, 0))
 			B.cyl(head, 0.245, 0.245, 0.04, Color(0.4, 0.7, 0.45), Vector3(0, 0.2, 0))
+		"beanie":
+			B.sphere(head, 0.265, hat_color, Vector3(0, 0.16, 0.01), Vector3(1.0, 0.72, 1.0))
+			B.cyl(head, 0.255, 0.255, 0.07, hat_color.lightened(0.35), Vector3(0, 0.12, 0.01))
+			B.sphere(head, 0.08, hat_color.lightened(0.35), Vector3(0, 0.36, 0.01))
 
 ## Swappable faces: normal, surprised (big eyes, open "O" mouth), grumpy (cross brows,
 ## frown) and happy (squinty ^ ^ eyes and a smile). Only one is visible at a time.

@@ -154,6 +154,21 @@ an ice-cream van.
 | Dig | Dig in the soft sand mound three times to find a shell |
 | Moon | After everything else: nap on the towel under the parasol |
 
+## The snowy hill (tenth place)
+
+A log cabin with a smoking chimney, a sledging hill, a frozen pond, pine trees, a snowman
+and gently falling snow.
+
+| Icon | Task |
+| --- | --- |
+| Snowman | Bump the snowman so his head rolls off (grab button by him) |
+| Sledge | Walk up the hill and hop in the sledge for a ride down |
+| Ice | Skate across the frozen pond |
+| Mitten | Sneak a mitten off the bench (the walker wants it back) |
+| Snowballs | Knock over the pile of snowballs |
+| Bells | Jingle the sleigh bells on the gate post |
+| Moon | After everything else: nap on the blanket by the fire |
+
 With more than four places, the "Where to?" book and the treasures page turn pages with
 the purple arrows.
 
@@ -247,6 +262,7 @@ xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=harbour --autote
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=bakery --autotest
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=farm --autotest
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=beach --autotest
+xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=snow --autotest
 # LAN play: run a host and a client side by side (prints [nettest] lines)
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --nettest=host &
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --nettest=client
@@ -272,6 +288,7 @@ xvfb-run -a godot --path . --rendering-driver opengl3 -- --shots=/tmp/shots
 - `scripts/bakery.gd` the bakery and café area (counter, baker, flour, terrace tables)
 - `scripts/farm.gd` the farm area (barn, coop, tractor, trailer, pig pen, scarecrow)
 - `scripts/beach.gd` the beach area (towels, sandcastle, ice-cream van, rock pool, crabs)
+- `scripts/snow.gd` the snowy hill (cabin, sledge ride, frozen pond, snowman, snowfall)
 - `scripts/pointer.gd` the paw arrow that points to the nearest unfinished task
 - `scripts/photo.gd` photo mode; `scripts/daynight.gd` day and night cycle
 - `scripts/save.gd` save file (progress, stars, cat colour)

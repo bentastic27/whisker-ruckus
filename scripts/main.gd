@@ -18,6 +18,7 @@ const HarbourScript := preload("res://scripts/harbour.gd")
 const BakeryScript := preload("res://scripts/bakery.gd")
 const FarmScript := preload("res://scripts/farm.gd")
 const BeachScript := preload("res://scripts/beach.gd")
+const SnowScript := preload("res://scripts/snow.gd")
 const DayNightScript := preload("res://scripts/daynight.gd")
 const PhotoScript := preload("res://scripts/photo.gd")
 
@@ -84,7 +85,7 @@ func _ready() -> void:
 			Save.path = "user://dev_save.cfg"  # never touch the real save from dev runs
 	var direct := next_area
 	next_area = ""
-	var places := {"garden": GardenScript, "market": MarketScript, "house": HouseScript, "park": ParkScript, "harbour": HarbourScript, "bakery": BakeryScript, "farm": FarmScript, "beach": BeachScript}
+	var places := {"garden": GardenScript, "market": MarketScript, "house": HouseScript, "park": ParkScript, "harbour": HarbourScript, "bakery": BakeryScript, "farm": FarmScript, "beach": BeachScript, "snow": SnowScript}
 	if places.has(direct):
 		# Other places are built by their own script.
 		area = direct
