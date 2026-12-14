@@ -95,14 +95,27 @@ Run the autotest (see README) before pushing; it must end with `won=true`.
 - **The harbour** (2026-12-14, sixth place): a stone quay with pastel sheds, bollards and lamp posts, a long wooden jetty over calm water, a little moored fishing boat with a wheelhouse, a lighthouse out on a rock, and a flock of seagulls (a gull version of the pigeon flock). Cat-only walls along the water's edge keep the cat out of the sea, while things can still be pushed in (the float bobs on the water). Seven picture tasks: tip the bait bucket, ring the boat's bell, scatter the gulls, sneak the fisher's spare cap, topple the lobster pots, push the float into the sea, nap on the coiled rope. Icons, notepad lines, treasures shelf, LAN effects, its own `--area=harbour --autotest` (also in CI).
 - **Area picker for more places** (2026-12-14): the "Where to?" book shows four places a page, with soft purple arrows to turn the page (faint when there's no page that way), and opens on the page with the current place. The treasures page pages its shelves the same way.
 - **The bakery and café** (2026-12-14, seventh place): a bakery with the roof left off (oven, bread shelves, a long counter with a glass cake case and hanging lamps) and a café terrace out front with tables, chairs, planters and a striped umbrella. Seven picture tasks: bat the flour sack and walk through the spill for floury paw prints, topple the tower of loaves, sneak the croissant (the baker wants it back), spin the café umbrella, push a cup off a table, hop on the crate and ring the shop's door bell, nap in the window display. Icons, notepad lines, treasures shelf, LAN effects, its own `--area=bakery --autotest` (also in CI).
+- **Gems bob and spin again** (2026-12-14): the floating task gems now get their little bob-and-spin script before they enter the scene, so it actually runs (it never did before, because a script attached after a node is in the tree gets no `_ready`/`_process`).
 
 ## Next
 Work roughly top to bottom; nightly runs do items back to back until time runs out.
+
 1. **Laptop performance check** (needs Ben's Windows laptop): check frame rate and merge
    static decor into fewer meshes if slow (the fast graphics switch already exists).
 2. **LAN play on the real computers** (needs Ben): try the Ubuntu desktop + Windows laptop
    (and the Mac) together and fix whatever turns up; then maybe a little colour tag over
    friends' cats.
+3. **Camera near walls** (polish): in the park, harbour and bakery the camera pulls in
+   tight when the cat is near an invisible boundary wall. Let the camera ignore those walls
+   (own physics layer) so it stays at its gentle height.
+4. **New area: the farm**: a barn, a duck-and-hen yard, a tractor and hay bales. Seven
+   tasks (e.g. roll a hay bale, ring the barn bell, chase the hens into the coop, sneak an
+   egg from the farmer, splash in the trough, bounce on the tractor seat, nap in the hay).
+5. **Pokes before grabs when closer** (polish): when a poke target (bell, swing, umbrella)
+   is nearer than something grabbable, bat the poke target instead of grabbing.
+6. **New area: the beach**: sand, a lifeguard hut, beach towels and a sandcastle. Seven
+   tasks (e.g. knock the sandcastle, steal a flip-flop, pop the beach ball off a towel,
+   ring the ice-cream van bell, scatter the crabs, dig a hole, nap under the parasol).
 - Ongoing: tune fish seller sight range/speed and camera from the kids' play.
 
 ## Ideas

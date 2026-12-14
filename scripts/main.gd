@@ -620,8 +620,9 @@ func _marker(parent: Node3D, offset: Vector3) -> Node3D:
 	mat.emission_energy_multiplier = 0.45
 	m.material_override = mat
 	m.position = offset
-	parent.add_child(m)
+	# Script first, then into the tree, so the gem's bob-and-spin actually runs.
 	m.set_script(preload("res://scripts/spin.gd"))
+	parent.add_child(m)
 	return m
 
 func _prop(pos: Vector3, mass: float) -> RigidBody3D:
