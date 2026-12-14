@@ -72,6 +72,11 @@ func set_colors(a: Color, b: Color) -> void:
 	fur = a
 	fur2 = b
 	if model:
+		# Take the old model out of the tree right away so the new one never shares a
+		# frame with it; queue_free still waits for anything mid-tween to let go.
+		if _squash and _squash.is_valid():
+			_squash.kill()
+		remove_child(model)
 		model.queue_free()
 	legs.clear()
 	build_model()
