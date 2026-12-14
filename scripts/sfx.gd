@@ -40,7 +40,7 @@ func _ready() -> void:
 	_streams["chirp"] = _make(_chirp, 0.45)
 	_streams["cricket"] = _make(_cricket, 0.5)
 	_streams["shutter"] = _make(_shutter, 0.32)
-	for i in 8:
+	for i in POOL:
 		var p := AudioStreamPlayer.new()
 		p.bus = "SFX"
 		add_child(p)
@@ -58,16 +58,40 @@ func _ready() -> void:
 	music_sneak.bus = "Music"
 	add_child(music_sneak)
 
+## Cues that tell the kids they did something: never dropped for a crowd of clatters.
+const IMPORTANT := ["win", "cheer", "chime", "ding"]
+const POOL := 12
+
 func play(name: String, pitch: float = 1.0, vol_db: float = 0.0) -> void:
 	if not _streams.has(name):
 		return
+	var p := _free_player(name in IMPORTANT)
+	if p == null:
+		return  # every voice is an important cue already; a small sound can wait
+	p.stop()
+	p.stream = _streams[name]
+	p.set_meta("important", name in IMPORTANT)
+	p.pitch_scale = pitch * randf_range(0.95, 1.05)
+	p.volume_db = vol_db
+	p.play()
+
+## An idle player if there is one. Otherwise steal the voice that has played longest,
+## preferring ordinary sounds; an important cue may also replace an older important one.
+func _free_player(important: bool) -> AudioStreamPlayer:
+	var oldest: AudioStreamPlayer = null
+	var oldest_important: AudioStreamPlayer = null
 	for p in _players:
 		if not p.playing:
-			p.stream = _streams[name]
-			p.pitch_scale = pitch * randf_range(0.95, 1.05)
-			p.volume_db = vol_db
-			p.play()
-			return
+			return p
+		var pos := p.get_playback_position()
+		if p.get_meta("important", false):
+			if oldest_important == null or pos > oldest_important.get_playback_position():
+				oldest_important = p
+		elif oldest == null or pos > oldest.get_playback_position():
+			oldest = p
+	if oldest:
+		return oldest
+	return oldest_important if important else null
 
 ## Volume 0..1 for "Music" or "SFX" (0 mutes).
 func set_volume(bus: String, v: float) -> void:
