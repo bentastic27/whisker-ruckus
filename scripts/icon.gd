@@ -96,6 +96,13 @@ func _draw() -> void:
 		"harbour": _harbour(c, u)
 		"next": _arrow(c, u, 1.0)
 		"bakery": _bakery(c, u)
+		"farm": _farm(c, u)
+		"egg": _egg(c, u)
+		"tractor": _tractor(c, u)
+		"trough": _trough(c, u)
+		"pig": _pig(c, u)
+		"hay": _hay(c, u)
+		"scarecrow": _scarecrow(c, u)
 		"flour": _flour(c, u)
 		"bread": _bread(c, u)
 		"croissant": _croissant(c, u)
@@ -850,3 +857,88 @@ func _shopbell(c: Vector2, u: float) -> void:
 	draw_rect(Rect2(c + Vector2(-16, 18) * u, Vector2(26, 14) * u), Color(0.8, 0.62, 0.42))
 	draw_arc(c + Vector2(20, -8) * u, 7 * u, -1.0, 1.0, 8, Color(0.3, 0.3, 0.4), 2.5 * u)
 	draw_arc(c + Vector2(-20, -8) * u, 7 * u, PI - 1.0, PI + 1.0, 8, Color(0.3, 0.3, 0.4), 2.5 * u)
+
+func _farm(c: Vector2, u: float) -> void:
+	# A red barn on a green hill under a pale sky.
+	draw_rect(Rect2(c + Vector2(-33, -30) * u, Vector2(66, 40) * u), Color(0.85, 0.93, 1.0))
+	draw_rect(Rect2(c + Vector2(-36, 8) * u, Vector2(72, 22) * u), Color(0.55, 0.78, 0.45))
+	draw_rect(Rect2(c + Vector2(-18, -10) * u, Vector2(36, 26) * u), Color(0.85, 0.45, 0.4))
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-22, -10) * u, c + Vector2(0, -28) * u, c + Vector2(22, -10) * u]), Color(0.6, 0.55, 0.55))
+	draw_rect(Rect2(c + Vector2(-7, 2) * u, Vector2(14, 14) * u), Color(0.7, 0.35, 0.32))
+	draw_line(c + Vector2(-7, 2) * u, c + Vector2(7, 16) * u, Color(1, 1, 1), 2 * u)
+	draw_line(c + Vector2(7, 2) * u, c + Vector2(-7, 16) * u, Color(1, 1, 1), 2 * u)
+
+func _egg(c: Vector2, u: float) -> void:
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-26, 6) * u, c + Vector2(26, 6) * u, c + Vector2(20, 28) * u, c + Vector2(-20, 28) * u]), Color(0.82, 0.65, 0.42))
+	draw_arc(c + Vector2(0, 6) * u, 26 * u, PI, TAU, 16, Color(0.75, 0.58, 0.38), 3 * u)
+	var e := PackedVector2Array()
+	for i in 24:
+		var a := TAU * i / 24.0
+		var r := 13.0 if sin(a) > 0 else 16.0
+		e.append(c + Vector2(cos(a) * 11, sin(a) * r - 6) * u)
+	draw_colored_polygon(e, Color(1.0, 0.95, 0.85))
+	draw_arc(c + Vector2(28, -16) * u, 8 * u, -1.0, 1.0, 8, Color(0.3, 0.3, 0.4), 2.5 * u)
+
+func _tractor(c: Vector2, u: float) -> void:
+	var green := Color(0.55, 0.78, 0.55)
+	draw_rect(Rect2(c + Vector2(-30, -6) * u, Vector2(36, 18) * u), green)
+	draw_rect(Rect2(c + Vector2(2, -24) * u, Vector2(18, 20) * u), green.darkened(0.1))
+	draw_rect(Rect2(c + Vector2(5, -20) * u, Vector2(12, 10) * u), Color(0.75, 0.88, 1.0))
+	draw_line(c + Vector2(-22, -6) * u, c + Vector2(-22, -18) * u, Color(0.4, 0.4, 0.45), 3 * u)
+	draw_circle(c + Vector2(14, 14) * u, 15 * u, Color(0.3, 0.3, 0.35))
+	draw_circle(c + Vector2(14, 14) * u, 7 * u, Color(0.95, 0.85, 0.5))
+	draw_circle(c + Vector2(-20, 20) * u, 9 * u, Color(0.3, 0.3, 0.35))
+	draw_circle(c + Vector2(-20, 20) * u, 4 * u, Color(0.95, 0.85, 0.5))
+
+func _trough(c: Vector2, u: float) -> void:
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-32, -4) * u, c + Vector2(32, -4) * u, c + Vector2(26, 20) * u, c + Vector2(-26, 20) * u]), Color(0.68, 0.7, 0.72))
+	draw_rect(Rect2(c + Vector2(-28, -4) * u, Vector2(56, 6) * u), Color(0.45, 0.66, 0.82))
+	for k in 4:
+		draw_circle(c + Vector2(-12 + k * 8, -12 - (k % 2) * 8) * u, 3.5 * u, Color(0.55, 0.8, 1.0))
+	draw_rect(Rect2(c + Vector2(-24, 20) * u, Vector2(6, 8) * u), Color(0.55, 0.55, 0.58))
+	draw_rect(Rect2(c + Vector2(18, 20) * u, Vector2(6, 8) * u), Color(0.55, 0.55, 0.58))
+
+func _pig(c: Vector2, u: float) -> void:
+	var pink := Color(0.98, 0.75, 0.75)
+	var body := PackedVector2Array()
+	for i in 24:
+		var a := TAU * i / 24.0
+		body.append(c + Vector2(cos(a) * 26 + 4, sin(a) * 16 + 6) * u)
+	draw_colored_polygon(body, pink)
+	draw_circle(c + Vector2(-18, -4) * u, 13 * u, pink)
+	draw_circle(c + Vector2(-28, -2) * u, 6 * u, pink.darkened(0.12))
+	draw_circle(c + Vector2(-30, -3) * u, 1.3 * u, Color(0.5, 0.3, 0.3))
+	draw_circle(c + Vector2(-26, -3) * u, 1.3 * u, Color(0.5, 0.3, 0.3))
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-20, -14) * u, c + Vector2(-10, -24) * u, c + Vector2(-8, -12) * u]), pink.darkened(0.08))
+	draw_circle(c + Vector2(-18, -7) * u, 2 * u, Color(0.2, 0.2, 0.25))
+	for x in [-6, 18]:
+		draw_rect(Rect2(c + Vector2(x, 18) * u, Vector2(6, 10) * u), pink.darkened(0.06))
+	# a little "!" for waking up
+	draw_line(c + Vector2(22, -30) * u, c + Vector2(22, -18) * u, Color(0.3, 0.3, 0.4), 3.5 * u)
+	draw_circle(c + Vector2(22, -13) * u, 2 * u, Color(0.3, 0.3, 0.4))
+
+func _hay(c: Vector2, u: float) -> void:
+	var hay := Color(0.95, 0.82, 0.45)
+	draw_rect(Rect2(c + Vector2(-34, 8) * u, Vector2(68, 6) * u), Color(0.72, 0.55, 0.4))
+	draw_rect(Rect2(c + Vector2(-30, -10) * u, Vector2(26, 18) * u), hay)
+	draw_line(c + Vector2(-22, -10) * u, c + Vector2(-22, 8) * u, Color(0.75, 0.55, 0.4), 2 * u)
+	draw_line(c + Vector2(-12, -10) * u, c + Vector2(-12, 8) * u, Color(0.75, 0.55, 0.4), 2 * u)
+	draw_set_transform(c + Vector2(20, 16) * u, 0.5, Vector2.ONE)
+	draw_rect(Rect2(Vector2(-13, -9) * u, Vector2(26, 18) * u), hay)
+	draw_line(Vector2(-4, -9) * u, Vector2(-4, 9) * u, Color(0.75, 0.55, 0.4), 2 * u)
+	draw_line(Vector2(5, -9) * u, Vector2(5, 9) * u, Color(0.75, 0.55, 0.4), 2 * u)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	draw_arc(c + Vector2(14, -6) * u, 9 * u, -0.6, 1.0, 8, Color(0.3, 0.3, 0.4), 2.5 * u)
+
+func _scarecrow(c: Vector2, u: float) -> void:
+	var wood := Color(0.72, 0.55, 0.4)
+	draw_line(c + Vector2(0, -8) * u, c + Vector2(0, 32) * u, wood, 4 * u)
+	draw_line(c + Vector2(-26, 2) * u, c + Vector2(26, 2) * u, wood, 4 * u)
+	draw_rect(Rect2(c + Vector2(-10, -4) * u, Vector2(20, 20) * u), Color(0.6, 0.72, 0.9))
+	draw_circle(c + Vector2(0, -12) * u, 8 * u, Color(0.95, 0.88, 0.72))
+	# The hat flying off to the side.
+	draw_set_transform(c + Vector2(18, -26) * u, -0.6, Vector2.ONE)
+	draw_rect(Rect2(Vector2(-12, 2) * u, Vector2(24, 3) * u), Color(0.95, 0.82, 0.45))
+	draw_rect(Rect2(Vector2(-6, -6) * u, Vector2(12, 9) * u), Color(0.95, 0.82, 0.45))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	draw_arc(c + Vector2(6, -26) * u, 10 * u, 3.4, 4.6, 8, Color(0.3, 0.3, 0.4), 2.5 * u)

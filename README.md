@@ -124,6 +124,21 @@ A bakery with the roof left off and a sunny café terrace out front.
 | Shop bell | Hop on the crate by the door and ring the bell over it |
 | Moon | After everything else: nap in the sunny window display |
 
+## The farm (eighth place)
+
+A red barn, a hen house, a little tractor, a hay trailer, a pig pen, a water trough and a
+vegetable patch with a scarecrow.
+
+| Icon | Task |
+| --- | --- |
+| Egg | Sneak an egg from the basket by the hen house (the farmer wants it back) |
+| Tractor | Climb up onto the tractor seat (hop up the hay step, then the big wheel) |
+| Trough | Splash in the water trough |
+| Pig | Meow near the pen to wake the sleepy pig |
+| Hay | Push a hay bale off the trailer (hop up the crate) |
+| Scarecrow | Knock the scarecrow's hat off (grab button by its pole) |
+| Moon | After everything else: nap in the hay by the barn |
+
 With more than four places, the "Where to?" book and the treasures page turn pages with
 the purple arrows.
 
@@ -215,6 +230,7 @@ xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=house --autotest
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=park --autotest
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=harbour --autotest
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=bakery --autotest
+xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=farm --autotest
 # LAN play: run a host and a client side by side (prints [nettest] lines)
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --nettest=host &
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --nettest=client
@@ -238,6 +254,7 @@ xvfb-run -a godot --path . --rendering-driver opengl3 -- --shots=/tmp/shots
 - `scripts/park.gd` the park area (pond and ducks, slide, swing, hill, bandstand, picnic)
 - `scripts/harbour.gd` the harbour area (quay, jetty, boat, fisher); `scripts/gulls.gd` its seagulls
 - `scripts/bakery.gd` the bakery and café area (counter, baker, flour, terrace tables)
+- `scripts/farm.gd` the farm area (barn, coop, tractor, trailer, pig pen, scarecrow)
 - `scripts/pointer.gd` the paw arrow that points to the nearest unfinished task
 - `scripts/photo.gd` photo mode; `scripts/daynight.gd` day and night cycle
 - `scripts/save.gd` save file (progress, stars, cat colour)

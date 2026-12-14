@@ -98,6 +98,7 @@ Run the autotest (see README) before pushing; it must end with `won=true`.
 - **Gems bob and spin again** (2026-12-14): the floating task gems now get their little bob-and-spin script before they enter the scene, so it actually runs (it never did before, because a script attached after a node is in the tree gets no `_ready`/`_process`).
 - **Camera near walls** (2026-12-14): invisible boundary walls (garden, market, house doorway, park, harbour, bakery) are tagged `bounds`, and the camera's spring arm ignores them, so it keeps its high gentle view by the edges instead of zooming in tight. The harbour's cat-only sea walls were already on their own layer.
 - **Pokes before grabs when closer** (2026-12-14): the grab button bats the nearest poke target (bell, swing, umbrella, sofa, tap...) when it is closer than anything grabbable, instead of always grabbing first.
+- **The farm** (2026-12-14, eighth place): a red barn with a hay loft, a hen house with pottering hens, a small round-nosed tractor, a hay trailer, a water trough, a mud pen with a sleeping pig (breathing, with "z z z"), and a vegetable patch with a scarecrow, inside a post-and-rail fence with hills beyond. Seven picture tasks: sneak an egg (the farmer wants it back), climb onto the tractor seat, splash in the trough, meow to wake the pig (the first task that uses the meow), push a hay bale off the trailer, knock the scarecrow's hat off, nap in the hay. Icons, notepad lines, treasures shelf, LAN effects, its own `--area=farm --autotest` (also in CI).
 
 ## Next
 Work roughly top to bottom; nightly runs do items back to back until time runs out.
@@ -107,10 +108,7 @@ Work roughly top to bottom; nightly runs do items back to back until time runs o
 2. **LAN play on the real computers** (needs Ben): try the Ubuntu desktop + Windows laptop
    (and the Mac) together and fix whatever turns up; then maybe a little colour tag over
    friends' cats.
-3. **New area: the farm**: a barn, a duck-and-hen yard, a tractor and hay bales. Seven
-   tasks (e.g. roll a hay bale, ring the barn bell, chase the hens into the coop, sneak an
-   egg from the farmer, splash in the trough, bounce on the tractor seat, nap in the hay).
-4. **New area: the beach**: sand, a lifeguard hut, beach towels and a sandcastle. Seven
+3. **New area: the beach**: sand, a lifeguard hut, beach towels and a sandcastle. Seven
    tasks (e.g. knock the sandcastle, steal a flip-flop, pop the beach ball off a towel,
    ring the ice-cream van bell, scatter the crabs, dig a hole, nap under the parasol).
 - Ongoing: tune fish seller sight range/speed and camera from the kids' play.

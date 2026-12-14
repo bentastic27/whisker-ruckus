@@ -49,6 +49,10 @@ func _run() -> void:
 	# Never touch the kids' real save file from dev runs.
 	Save.path = "user://dev_save.cfg"
 	Photo.dir_override = ProjectSettings.globalize_path("user://dev_photos")
+	if main.area == "farm":
+		await _farm_run()
+		get_tree().quit()
+		return
 	if main.area == "bakery":
 		await _bakery_run()
 		get_tree().quit()
@@ -962,6 +966,81 @@ func _bakery_run() -> void:
 	print("[autotest] bakery done=", main.done.keys())
 	Save.wipe()
 	print("[autotest] bakery won=", main.won)
+
+# ---------------------------------------------------------------- farm
+
+func _farm_run() -> void:
+	var k: Node = main.place
+	var cam: Node3D = main.cam
+	var cat: CharacterBody3D = main.cat
+	await _wait(1.0)
+	await _shot("f00_start")
+	if shots_dir != "":
+		var views := [["f01_coop", Vector3(1.5, 0, 1.5), 0.0], ["f02_tractor", Vector3(6.5, 0, 1.0), 0.0], ["f03_trailer", Vector3(-5.5, 0, -0.5), 0.0], ["f04_pig", Vector3(5.5, 0, 9.5), 0.3], ["f05_veg", Vector3(-5.0, 0, 12.0), 0.0]]
+		for v in views:
+			cat.global_position = v[1]
+			cam.global_position = v[1]
+			cam.yaw = v[2]
+			await _wait(0.7)
+			await _shot(v[0])
+		cat.global_position = Vector3(0, 0.1, 4)
+		cam.global_position = cat.global_position
+		cam.yaw = 0.0
+		cam.snap_zoom(22.0)
+		cam.pitch = -0.85
+		await _wait(0.8)
+		await _shot("f06_overview")
+		cam.snap_zoom(7.5)
+		cam.pitch = -0.68
+	if not autotest:
+		return
+	Save.wipe()
+	# 1. Pig: walk up to the pen and meow.
+	cat.global_position = k.PIG_POS + Vector3(-3.6, 0.1, 0)
+	await _wait(0.3)
+	cat.meow()
+	await _wait(0.6)
+	print("[autotest] farm pig done=", main.done.has("pig"))
+	# 2. Scarecrow: bat the pole.
+	cat.global_position = k.scarecrow.global_position + Vector3(0, -0.6, 0.8)
+	cat.rotation.y = 0.0
+	cat.velocity = Vector3.ZERO
+	await _wait(0.3)
+	cat.try_grab()
+	await _wait(1.0)
+	print("[autotest] farm scarecrow done=", main.done.has("scarecrow"))
+	# 3. Trough: hop in.
+	cat.global_position = k.trough_area.global_position + Vector3(0, 0.2, 0)
+	await _wait(0.5)
+	print("[autotest] farm trough done=", main.done.has("trough"))
+	# 4. Tractor: up onto the seat.
+	cat.global_position = k.tractor_seat.get_child(0).global_position + Vector3(0, 0.1, 0)
+	cat.velocity = Vector3.ZERO
+	await _wait(0.5)
+	print("[autotest] farm tractor done=", main.done.has("tractor"))
+	# 5. Hay: shove the end bale off the trailer.
+	k.bale.sleeping = false
+	k.bale.apply_central_impulse(Vector3(2.5, 0.5, 0) * k.bale.mass)
+	await _wait(2.0)
+	print("[autotest] farm hay done=", main.done.has("hay"), " y=", snappedf(k.bale.global_position.y, 0.01))
+	# 6. Egg: grab it and run.
+	cat.global_position = k.egg.global_position + Vector3(0, -0.4, 0.6)
+	cat.rotation.y = 0.0
+	await _wait(0.3)
+	cat.try_grab()
+	print("[autotest] farm egg carrying=", cat.carrying == k.egg)
+	cat.global_position = Vector3(0, 0.1, 6)
+	await _wait(0.3)
+	print("[autotest] farm egg done=", main.done.has("egg"))
+	cat.drop()
+	await _shot("f07_after_tasks")
+	# 7. Nap in the hay.
+	await _wait(0.5)
+	cat.global_position = main.nap_spot.global_position + Vector3(0, 0.3, 0)
+	await _wait(3.5)
+	print("[autotest] farm done=", main.done.keys())
+	Save.wipe()
+	print("[autotest] farm won=", main.won)
 
 # ---------------------------------------------------------------- LAN play (two instances)
 
