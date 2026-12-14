@@ -49,6 +49,10 @@ func _run() -> void:
 	# Never touch the kids' real save file from dev runs.
 	Save.path = "user://dev_save.cfg"
 	Photo.dir_override = ProjectSettings.globalize_path("user://dev_photos")
+	if main.area == "toyshop":
+		await _toyshop_run()
+		get_tree().quit()
+		return
 	if main.area == "station":
 		await _station_run()
 		get_tree().quit()
@@ -1308,6 +1312,88 @@ func _station_run() -> void:
 	print("[autotest] station done=", main.done.keys())
 	Save.wipe()
 	print("[autotest] station won=", main.won)
+
+# ---------------------------------------------------------------- toy shop
+
+func _toyshop_run() -> void:
+	var k: Node = main.place
+	var cam: Node3D = main.cam
+	var cat: CharacterBody3D = main.cat
+	await _wait(1.0)
+	await _shot("y00_start")
+	if shots_dir != "":
+		var views := [["y01_counter", Vector3(-1.5, 0, -3.5), 0.0], ["y02_pit", Vector3(-5.5, 0, -1.0), 0.0], ["y03_horse", Vector3(5.5, 0, -0.5), 0.0], ["y04_musicbox", Vector3(-5.5, 0, 4.5), 0.0], ["y05_corner", Vector3(6.0, 0, 10.0), 0.0]]
+		for v in views:
+			cat.global_position = v[1]
+			cam.global_position = v[1]
+			cam.yaw = v[2]
+			await _wait(0.7)
+			await _shot(v[0])
+		cat.global_position = Vector3(0, 0.1, 4)
+		cam.global_position = cat.global_position
+		cam.yaw = 0.0
+		cam.snap_zoom(22.0)
+		cam.pitch = -0.85
+		await _wait(0.8)
+		await _shot("y06_overview")
+		cam.snap_zoom(7.5)
+		cam.pitch = -0.68
+	if not autotest:
+		return
+	Save.wipe()
+	# 1. Robot: bat its key.
+	cat.global_position = Vector3(k.robot.global_position.x, 0.1, k.robot.global_position.z - 0.9)
+	cat.rotation.y = PI
+	cat.velocity = Vector3.ZERO
+	await _wait(0.3)
+	cat.try_grab()
+	await _wait(1.0)
+	print("[autotest] toyshop robot done=", main.done.has("robot"))
+	# 2. Music box.
+	cat.global_position = Vector3(k.music_box.global_position.x, 0.1, k.music_box.global_position.z + 0.9)
+	cat.rotation.y = 0.0
+	cat.velocity = Vector3.ZERO
+	await _wait(0.3)
+	cat.try_grab()
+	await _wait(1.0)
+	print("[autotest] toyshop musicbox done=", main.done.has("musicbox"))
+	# 3. Spinning top.
+	cat.global_position = Vector3(k.top.global_position.x, 0.1, k.top.global_position.z + 1.0)
+	cat.rotation.y = 0.0
+	cat.velocity = Vector3.ZERO
+	await _wait(0.3)
+	cat.try_grab()
+	await _wait(1.0)
+	print("[autotest] toyshop spintop done=", main.done.has("spintop"))
+	# 4. Rocking horse: hop on the saddle.
+	cat.global_position = k.horse.global_position + Vector3(0, 1.1, 0)
+	cat.velocity = Vector3.ZERO
+	await _wait(0.6)
+	print("[autotest] toyshop horse done=", main.done.has("horse"))
+	# 5. Ball pit: in we go.
+	cat.global_position = k.PIT + Vector3(0.3, 0.6, 0.3)
+	cat.velocity = Vector3.ZERO
+	await _wait(0.8)
+	print("[autotest] toyshop ballpit done=", main.done.has("ballpit"))
+	# 6. Teddy: grab it off the table and run.
+	cat.global_position = Vector3(k.teddy.global_position.x, 0.1, k.teddy.global_position.z + 0.75)
+	cat.rotation.y = 0.0
+	cat.velocity = Vector3.ZERO
+	await _wait(0.3)
+	cat.try_grab()
+	print("[autotest] toyshop teddy carrying=", cat.carrying == k.teddy)
+	cat.global_position = Vector3(0, 0.1, 3)
+	await _wait(0.3)
+	print("[autotest] toyshop teddy done=", main.done.has("teddy"))
+	cat.drop()
+	await _shot("y07_after_tasks")
+	# 7. Nap on the big cushion.
+	await _wait(0.5)
+	cat.global_position = main.nap_spot.global_position + Vector3(0, 0.3, 0)
+	await _wait(3.5)
+	print("[autotest] toyshop done=", main.done.keys())
+	Save.wipe()
+	print("[autotest] toyshop won=", main.won)
 
 # ---------------------------------------------------------------- LAN play (two instances)
 

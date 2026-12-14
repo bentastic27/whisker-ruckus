@@ -124,6 +124,13 @@ func _draw() -> void:
 		"flag": _flag(c, u)
 		"tickets": _tickets(c, u)
 		"trolley": _trolley(c, u)
+		"toyshop": _toyshop(c, u)
+		"robot": _robot(c, u)
+		"horse": _horse(c, u)
+		"musicbox": _musicbox(c, u)
+		"teddy": _teddy(c, u)
+		"ballpit": _ballpit(c, u)
+		"spintop": _spintop(c, u)
 		"flour": _flour(c, u)
 		"bread": _bread(c, u)
 		"croissant": _croissant(c, u)
@@ -1252,3 +1259,89 @@ func _trolley(c: Vector2, u: float) -> void:
 		draw_circle(c + Vector2(x, 16) * u, 5 * u, _DARKC)
 	for k in 3:
 		draw_line(c + Vector2(26, -8 + k * 8) * u, c + Vector2(34, -8 + k * 8) * u, Color(0.3, 0.3, 0.4), 2 * u)
+
+# ---------------------------------------------------------------- toy shop
+
+const _TOYC := [Color(0.95, 0.55, 0.55), Color(0.55, 0.75, 0.95), Color(1.0, 0.82, 0.4), Color(0.6, 0.82, 0.55), Color(0.8, 0.62, 0.92)]
+
+func _toyshop(c: Vector2, u: float) -> void:
+	# A shop front with a striped awning and toys in the window.
+	draw_rect(Rect2(c + Vector2(-30, -16) * u, Vector2(60, 44) * u), Color(0.86, 0.88, 0.96))
+	for k in 6:
+		draw_rect(Rect2(c + Vector2(-32 + k * 10.7, -26) * u, Vector2(10.7, 10) * u), _TOYC[0] if k % 2 == 0 else Color(1, 1, 1))
+	draw_rect(Rect2(c + Vector2(-24, -6) * u, Vector2(30, 22) * u), Color(0.75, 0.88, 0.95))
+	draw_rect(Rect2(c + Vector2(12, -6) * u, Vector2(12, 34) * u), Color(0.6, 0.72, 0.9))
+	draw_circle(c + Vector2(-16, 10) * u, 5 * u, _TOYC[2])
+	draw_rect(Rect2(c + Vector2(-8, 6) * u, Vector2(9, 9) * u), _TOYC[3])
+	draw_circle(c + Vector2(-3, 2) * u, 3.5 * u, _TOYC[4])
+
+func _robot(c: Vector2, u: float) -> void:
+	var tin := Color(0.72, 0.78, 0.85)
+	draw_rect(Rect2(c + Vector2(-12, -6) * u, Vector2(24, 24) * u), tin)
+	draw_rect(Rect2(c + Vector2(-9, -24) * u, Vector2(18, 16) * u), tin.lightened(0.1))
+	draw_circle(c + Vector2(-4, -17) * u, 2.5 * u, Color(1.0, 0.85, 0.4))
+	draw_circle(c + Vector2(4, -17) * u, 2.5 * u, Color(1.0, 0.85, 0.4))
+	draw_line(c + Vector2(0, -24) * u, c + Vector2(0, -30) * u, Color(0.3, 0.3, 0.34), 2 * u)
+	draw_circle(c + Vector2(0, -31) * u, 2.5 * u, _TOYC[0])
+	draw_rect(Rect2(c + Vector2(-6, 2) * u, Vector2(12, 6) * u), _TOYC[0])
+	draw_line(c + Vector2(-12, -2) * u, c + Vector2(-20, -12) * u, tin.darkened(0.15), 4 * u)
+	draw_line(c + Vector2(12, -2) * u, c + Vector2(20, 8) * u, tin.darkened(0.15), 4 * u)
+	draw_rect(Rect2(c + Vector2(-10, 18) * u, Vector2(7, 9) * u), tin.darkened(0.1))
+	draw_rect(Rect2(c + Vector2(3, 18) * u, Vector2(7, 9) * u), tin.darkened(0.1))
+	# The key, turning.
+	draw_line(c + Vector2(12, 6) * u, c + Vector2(22, 6) * u, Color(0.95, 0.8, 0.45), 2.5 * u)
+	draw_circle(c + Vector2(25, 2) * u, 4 * u, Color(0.95, 0.8, 0.45))
+	draw_circle(c + Vector2(25, 10) * u, 4 * u, Color(0.95, 0.8, 0.45))
+
+func _horse(c: Vector2, u: float) -> void:
+	var white := Color(0.97, 0.94, 0.9)
+	draw_arc(c + Vector2(0, -20) * u, 46 * u, PI * 0.33, PI * 0.67, 16, _TOYC[0], 4 * u)
+	draw_line(c + Vector2(-12, 22) * u, c + Vector2(-10, 6) * u, Color(0.74, 0.58, 0.44), 3 * u)
+	draw_line(c + Vector2(12, 22) * u, c + Vector2(10, 6) * u, Color(0.74, 0.58, 0.44), 3 * u)
+	draw_rect(Rect2(c + Vector2(-18, -4) * u, Vector2(32, 12) * u), white)
+	draw_rect(Rect2(c + Vector2(-6, -7) * u, Vector2(12, 4) * u), _TOYC[0])
+	draw_colored_polygon(PackedVector2Array([c + Vector2(8, -4) * u, c + Vector2(16, -4) * u, c + Vector2(24, -18) * u, c + Vector2(16, -22) * u]), white)
+	draw_rect(Rect2(c + Vector2(16, -24) * u, Vector2(14, 8) * u), white)
+	draw_line(c + Vector2(10, -6) * u, c + Vector2(16, -24) * u, Color(0.95, 0.8, 0.45), 3 * u)
+	draw_circle(c + Vector2(24, -21) * u, 1.5 * u, Color(0.15, 0.15, 0.2))
+	draw_line(c + Vector2(-18, -2) * u, c + Vector2(-26, 6) * u, Color(0.95, 0.8, 0.45), 3 * u)
+
+func _musicbox(c: Vector2, u: float) -> void:
+	draw_rect(Rect2(c + Vector2(-22, 2) * u, Vector2(44, 20) * u), Color(0.9, 0.6, 0.68))
+	draw_rect(Rect2(c + Vector2(-22, 18) * u, Vector2(44, 4) * u), Color(0.95, 0.8, 0.45))
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-22, 2) * u, c + Vector2(22, 2) * u, c + Vector2(26, -20) * u, c + Vector2(-18, -20) * u]), Color(0.95, 0.68, 0.75))
+	# The little dancer and a couple of notes.
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-6, 2) * u, c + Vector2(6, 2) * u, c + Vector2(0, -8) * u]), Color(1.0, 0.75, 0.8))
+	draw_circle(c + Vector2(0, -11) * u, 3 * u, Color(0.98, 0.88, 0.8))
+	for n in [Vector2(-26, -14), Vector2(28, -26)]:
+		draw_circle(c + n * u, 3 * u, Color(0.3, 0.3, 0.4))
+		draw_line(c + (n + Vector2(3, 0)) * u, c + (n + Vector2(3, -10)) * u, Color(0.3, 0.3, 0.4), 2 * u)
+
+func _teddy(c: Vector2, u: float) -> void:
+	var fur := Color(0.78, 0.58, 0.42)
+	draw_circle(c + Vector2(0, 12) * u, 16 * u, fur)
+	draw_circle(c + Vector2(0, -12) * u, 12 * u, fur)
+	draw_circle(c + Vector2(-10, -22) * u, 5 * u, fur)
+	draw_circle(c + Vector2(10, -22) * u, 5 * u, fur)
+	draw_circle(c + Vector2(0, -8) * u, 5 * u, fur.lightened(0.25))
+	draw_circle(c + Vector2(-4, -14) * u, 1.6 * u, Color(0.15, 0.12, 0.12))
+	draw_circle(c + Vector2(4, -14) * u, 1.6 * u, Color(0.15, 0.12, 0.12))
+	draw_circle(c + Vector2(-16, 8) * u, 6 * u, fur)
+	draw_circle(c + Vector2(16, 8) * u, 6 * u, fur)
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-8, -2) * u, c + Vector2(0, 1) * u, c + Vector2(-8, 4) * u]), Color(0.85, 0.45, 0.5))
+	draw_colored_polygon(PackedVector2Array([c + Vector2(8, -2) * u, c + Vector2(0, 1) * u, c + Vector2(8, 4) * u]), Color(0.85, 0.45, 0.5))
+
+func _ballpit(c: Vector2, u: float) -> void:
+	draw_rect(Rect2(c + Vector2(-32, 6) * u, Vector2(64, 20) * u), Color(0.6, 0.72, 0.9))
+	var spots := [Vector2(-22, 4), Vector2(-10, 2), Vector2(2, 4), Vector2(14, 2), Vector2(25, 4), Vector2(-16, -10), Vector2(8, -14), Vector2(20, -20), Vector2(-4, -22)]
+	for i in spots.size():
+		draw_circle(c + spots[i] * u, 6 * u, _TOYC[i % _TOYC.size()])
+	draw_rect(Rect2(c + Vector2(-34, 4) * u, Vector2(68, 4) * u), Color(1.0, 0.98, 0.94))
+
+func _spintop(c: Vector2, u: float) -> void:
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-20, -2) * u, c + Vector2(20, -2) * u, c + Vector2(0, 26) * u]), _TOYC[1])
+	draw_rect(Rect2(c + Vector2(-22, -8) * u, Vector2(44, 6) * u), _TOYC[2])
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-20, -8) * u, c + Vector2(20, -8) * u, c + Vector2(12, -18) * u, c + Vector2(-12, -18) * u]), _TOYC[0])
+	draw_line(c + Vector2(0, -18) * u, c + Vector2(0, -30) * u, Color(0.74, 0.58, 0.44), 3 * u)
+	draw_arc(c + Vector2(0, -4) * u, 30 * u, -0.5, 0.6, 10, Color(0.3, 0.3, 0.4), 2.5 * u)
+	draw_arc(c + Vector2(0, -4) * u, 30 * u, PI - 0.6, PI + 0.5, 10, Color(0.3, 0.3, 0.4), 2.5 * u)

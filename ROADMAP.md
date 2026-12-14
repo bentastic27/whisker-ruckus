@@ -103,6 +103,7 @@ Run the autotest (see README) before pushing; it must end with `won=true`.
 - **The snowy hill** (2026-12-14, tenth place): gently falling snow, a log cabin with a smoking chimney, a flat-topped hill with a long sledging slope and little flags, a frozen pond, snowy pine trees, a snowman with a scarf and top hat, a bench with a walker in a bobble hat, a pile of snowballs, a gate with sleigh bells and a crackling fire pit with a blanket. Seven picture tasks: bump the snowman so his head rolls off (a real rolling ball), ride the sledge down the hill (the cat sits in it and whooshes down), skate across the pond (a little twirl), sneak a mitten (the walker wants it back), knock over the snowballs, jingle the sleigh bells, nap by the fire. New "whoosh" sound and bobble-hat grown-up. Icons, notepad lines, treasures shelf, LAN effects, its own `--area=snow --autotest` (also in CI).
 - **Paw prints in snow and sand** (2026-12-14): on the beach and the snowy hill the cat leaves a trail of soft paw prints that fade after a while (places opt in with `paws.ground_col`). The snow autotest checks that a short walk leaves prints.
 - **The train station** (2026-12-14, eleventh place): a country platform called Whisker Junction with a parked train (a round green engine with a brass dome and chimney, a cream and maroon carriage, and an open wagon with benches), gravel and sleepers, a ticket kiosk, lamp posts, a platform clock, benches, flower tubs and the station cat's own basket. Seven picture tasks: toot the whistle (steam puffs from the chimney, new "toot" sound), climb aboard the open wagon, topple the suitcases, sneak the guard's green flag (the guard wants it back), scatter the tickets, push the luggage trolley, nap in the station cat's basket. Icons, notepad lines, treasures shelf, LAN effects, its own `--area=station --autotest` (also in CI).
+- **The toy shop** (2026-12-14, twelfth place): a big toy shop with the roof left off, pale blue walls with bunting, shelves of toys, a counter with a sweet jar, a ball pit, a rocking horse, a dolls' house, giant alphabet blocks, a little train going round its track and a reading corner with plush friends. Seven picture tasks: wind up the robot (it marches off, arms swinging), ride the rocking horse (it rocks), open the music box (lid opens, a tiny dancer spins, new music-box tune), sneak the teddy (the shopkeeper wants it back), dive into the ball pit, set the big top spinning (it wobbles and topples), nap on the big cushion. Icons, notepad lines, treasures shelf, LAN effects, its own `--area=toyshop --autotest` (also in CI).
 
 ## Next
 Work roughly top to bottom; nightly runs do items back to back until time runs out.
@@ -112,8 +113,8 @@ Work roughly top to bottom; nightly runs do items back to back until time runs o
 2. **LAN play on the real computers** (needs Ben): try the Ubuntu desktop + Windows laptop
    (and the Mac) together and fix whatever turns up; then maybe a little colour tag over
    friends' cats.
-3. **New area: the toy shop**: shelves of toys, a wind-up robot, a tower of blocks, a
-   rocking horse, a music box. Seven tasks.
+3. **Polish: the "Where to?" book with twelve places**: check the page arrows and treasure
+   shelves read well with three pages; maybe a little place name under each card.
 - Ongoing: tune fish seller sight range/speed and camera from the kids' play.
 
 ## Ideas

@@ -184,6 +184,22 @@ open wagon), a ticket kiosk, lamp posts, a platform clock and the station cat's 
 | Trolley | Push the luggage trolley along the platform |
 | Moon | After everything else: nap in the station cat's basket |
 
+## The toy shop (twelfth place)
+
+A big toy shop with the roof left off: shelves of toys, a counter, a ball pit, a rocking
+horse, a wind-up robot, a music box, a giant spinning top, a dolls' house and a little
+train going round its track.
+
+| Icon | Task |
+| --- | --- |
+| Robot | Wind up the robot so it marches off (grab button by it) |
+| Horse | Hop up onto the rocking horse's saddle |
+| Music box | Open the music box (grab button by the little table) |
+| Teddy | Sneak the teddy bear off the display table (the shopkeeper wants it back) |
+| Ball pit | Jump into the ball pit |
+| Top | Set the big spinning top whirring (grab button by it) |
+| Moon | After everything else: nap on the big cushion in the reading corner |
+
 With more than four places, the "Where to?" book and the treasures page turn pages with
 the purple arrows.
 
@@ -279,6 +295,7 @@ xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=farm --autotest
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=beach --autotest
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=snow --autotest
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=station --autotest
+xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=toyshop --autotest
 # LAN play: run a host and a client side by side (prints [nettest] lines)
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --nettest=host &
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --nettest=client
@@ -306,6 +323,7 @@ xvfb-run -a godot --path . --rendering-driver opengl3 -- --shots=/tmp/shots
 - `scripts/beach.gd` the beach area (towels, sandcastle, ice-cream van, rock pool, crabs)
 - `scripts/snow.gd` the snowy hill (cabin, sledge ride, frozen pond, snowman, snowfall)
 - `scripts/station.gd` the train station (engine, carriage, open wagon, kiosk, trolley)
+- `scripts/toyshop.gd` the toy shop (ball pit, rocking horse, robot, music box, spinning top)
 - `scripts/pointer.gd` the paw arrow that points to the nearest unfinished task
 - `scripts/photo.gd` photo mode; `scripts/daynight.gd` day and night cycle
 - `scripts/save.gd` save file (progress, stars, cat colour)

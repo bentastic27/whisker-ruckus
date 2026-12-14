@@ -42,6 +42,7 @@ func _ready() -> void:
 	_streams["shutter"] = _make(_shutter, 0.32)
 	_streams["whoosh"] = _make(_whoosh, 0.9)
 	_streams["toot"] = _make(_toot, 1.0)
+	_streams["musicbox"] = _make(_musicbox, 2.6)
 	for i in POOL:
 		var p := AudioStreamPlayer.new()
 		p.bus = "SFX"
@@ -188,6 +189,17 @@ func _toot(t: float, d: float) -> float:
 	var breath := randf_range(-1, 1) * 0.08
 	var ph := TAU * f * tt
 	return (sin(ph) * 0.45 + sin(ph * 1.5) * 0.2 + breath) * _env(tt, half * 0.9, 0.03) * 0.8
+
+## A plinky little music-box tune (our own few notes).
+func _musicbox(t: float, d: float) -> float:
+	var notes := [1047.0, 1319.0, 1568.0, 1319.0, 1397.0, 1175.0, 988.0, 1047.0, 1568.0, 2093.0]
+	var step := 0.24
+	var v := 0.0
+	for k in notes.size():
+		var tt := t - k * step
+		if tt > 0.0 and tt < 1.2:
+			v += (sin(TAU * notes[k] * tt) + 0.3 * sin(TAU * notes[k] * 2.0 * tt)) * exp(-tt * 7.0) * 0.3
+	return v * _env(t, d, 0.005)
 
 func _flap(t: float, d: float) -> float:
 	var flutter := 0.5 + 0.5 * sin(TAU * 18.0 * t)
