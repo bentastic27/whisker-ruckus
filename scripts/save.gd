@@ -8,8 +8,8 @@ extends RefCounted
 ## only then does the tmp file take the real name. If the game is closed or the power
 ## goes out mid-save, the next start finds either the new file or the .bak copy.
 
-const AREAS := ["town", "garden", "market", "house", "park", "harbour", "bakery", "farm", "beach", "snow", "station", "toyshop"]
-const PLAYABLE := ["town", "garden", "market", "house", "park", "harbour", "bakery", "farm", "beach", "snow", "station", "toyshop"]
+const AREAS := ["town", "garden", "market", "house", "park", "harbour", "bakery", "farm", "beach", "snow", "station", "toyshop", "fair"]
+const PLAYABLE := ["town", "garden", "market", "house", "park", "harbour", "bakery", "farm", "beach", "snow", "station", "toyshop", "fair"]
 
 static var path := "user://save.cfg"
 static var _cache: ConfigFile = null

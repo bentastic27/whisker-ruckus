@@ -131,6 +131,13 @@ func _draw() -> void:
 		"teddy": _teddy(c, u)
 		"ballpit": _ballpit(c, u)
 		"spintop": _spintop(c, u)
+		"fair": _fair(c, u)
+		"carousel": _carousel(c, u)
+		"coconut": _coconut(c, u)
+		"candyfloss": _candyfloss(c, u)
+		"bumper": _bumper(c, u)
+		"strongman": _strongman(c, u)
+		"wheel": _bigwheel(c, u)
 		"flour": _flour(c, u)
 		"bread": _bread(c, u)
 		"croissant": _croissant(c, u)
@@ -1345,3 +1352,73 @@ func _spintop(c: Vector2, u: float) -> void:
 	draw_line(c + Vector2(0, -18) * u, c + Vector2(0, -30) * u, Color(0.74, 0.58, 0.44), 3 * u)
 	draw_arc(c + Vector2(0, -4) * u, 30 * u, -0.5, 0.6, 10, Color(0.3, 0.3, 0.4), 2.5 * u)
 	draw_arc(c + Vector2(0, -4) * u, 30 * u, PI - 0.6, PI + 0.5, 10, Color(0.3, 0.3, 0.4), 2.5 * u)
+
+# ---------------------------------------------------------------- fairground
+
+func _carousel_shape(p: Vector2, u: float, s: float) -> void:
+	draw_colored_polygon(PackedVector2Array([p + Vector2(-26, -10) * u * s, p + Vector2(0, -28) * u * s, p + Vector2(26, -10) * u * s]), _TOYC[0])
+	for k in 5:
+		draw_rect(Rect2(p + Vector2(-26 + k * 10.4, -10) * u * s, Vector2(10.4, 5) * u * s), _TOYC[0] if k % 2 == 0 else Color(1, 0.96, 0.9))
+	draw_line(p + Vector2(0, -5) * u * s, p + Vector2(0, 18) * u * s, Color(0.95, 0.8, 0.45), 3 * u * s)
+	draw_line(p + Vector2(-16, -5) * u * s, p + Vector2(-16, 18) * u * s, Color(0.95, 0.8, 0.45), 2 * u * s)
+	draw_line(p + Vector2(16, -5) * u * s, p + Vector2(16, 18) * u * s, Color(0.95, 0.8, 0.45), 2 * u * s)
+	draw_rect(Rect2(p + Vector2(-22, 4) * u * s, Vector2(12, 6) * u * s), Color(0.98, 0.96, 0.92))
+	draw_rect(Rect2(p + Vector2(10, 8) * u * s, Vector2(12, 6) * u * s), Color(0.98, 0.96, 0.92))
+	draw_rect(Rect2(p + Vector2(-28, 18) * u * s, Vector2(56, 6) * u * s), Color(0.95, 0.88, 0.75))
+
+func _fair(c: Vector2, u: float) -> void:
+	draw_rect(Rect2(c + Vector2(-33, -30) * u, Vector2(66, 44) * u), Color(0.85, 0.93, 1.0))
+	draw_rect(Rect2(c + Vector2(-36, 14) * u, Vector2(72, 16) * u), Color(0.55, 0.74, 0.45))
+	draw_arc(c + Vector2(16, -8) * u, 16 * u, 0, TAU, 24, Color(0.62, 0.72, 0.88), 2.5 * u)
+	draw_line(c + Vector2(16, -8) * u, c + Vector2(8, 16) * u, Color(0.62, 0.72, 0.88), 2 * u)
+	draw_line(c + Vector2(16, -8) * u, c + Vector2(24, 16) * u, Color(0.62, 0.72, 0.88), 2 * u)
+	_carousel_shape(c + Vector2(-12, 2) * u, u, 0.6)
+
+func _carousel(c: Vector2, u: float) -> void:
+	_carousel_shape(c + Vector2(0, 4) * u, u, 1.0)
+	draw_arc(c + Vector2(0, 30) * u, 32 * u, PI + 0.5, TAU - 0.5, 12, Color(0.3, 0.3, 0.4), 2.5 * u)
+
+func _coconut(c: Vector2, u: float) -> void:
+	for k in 3:
+		draw_rect(Rect2(c + Vector2(-26 + k * 22, 4) * u, Vector2(5, 24) * u), Color(0.72, 0.56, 0.42))
+	draw_circle(c + Vector2(-23.5, -2) * u, 7 * u, Color(0.55, 0.4, 0.3))
+	draw_circle(c + Vector2(20.5, -2) * u, 7 * u, Color(0.55, 0.4, 0.3))
+	# The middle one flying off.
+	draw_circle(c + Vector2(8, -22) * u, 7 * u, Color(0.55, 0.4, 0.3))
+	draw_arc(c + Vector2(-2, -12) * u, 10 * u, -1.2, 0.2, 8, Color(0.3, 0.3, 0.4), 2.5 * u)
+
+func _candyfloss(c: Vector2, u: float) -> void:
+	draw_line(c + Vector2(0, 0) * u, c + Vector2(0, 30) * u, Color(0.9, 0.88, 0.82), 3 * u)
+	draw_circle(c + Vector2(0, -10) * u, 16 * u, Color(1.0, 0.75, 0.85))
+	draw_circle(c + Vector2(-10, -4) * u, 10 * u, Color(1.0, 0.75, 0.85))
+	draw_circle(c + Vector2(10, -4) * u, 10 * u, Color(1.0, 0.75, 0.85))
+	draw_circle(c + Vector2(4, -16) * u, 6 * u, Color(1.0, 0.85, 0.9))
+
+func _bumper(c: Vector2, u: float) -> void:
+	draw_rect(Rect2(c + Vector2(-22, 0) * u, Vector2(40, 14) * u), _TOYC[1])
+	draw_rect(Rect2(c + Vector2(-26, 12) * u, Vector2(48, 6) * u), Color(0.3, 0.3, 0.34))
+	draw_rect(Rect2(c + Vector2(2, -8) * u, Vector2(10, 10) * u), _TOYC[1].darkened(0.1))
+	draw_line(c + Vector2(8, -8) * u, c + Vector2(8, -28) * u, Color(0.6, 0.6, 0.65), 2 * u)
+	for k in 3:
+		draw_line(c + Vector2(-34, -2 + k * 7) * u, c + Vector2(-28, -2 + k * 7) * u, Color(0.3, 0.3, 0.4), 2 * u)
+	draw_arc(c + Vector2(28, 8) * u, 6 * u, -1.2, 1.2, 6, Color(0.3, 0.3, 0.4), 2.5 * u)
+
+func _strongman(c: Vector2, u: float) -> void:
+	draw_rect(Rect2(c + Vector2(-5, -22) * u, Vector2(10, 48) * u), Color(0.98, 0.96, 0.92))
+	for k in 5:
+		draw_rect(Rect2(c + Vector2(-5, -18 + k * 9) * u, Vector2(10, 4) * u), _TOYC[k])
+	draw_circle(c + Vector2(0, -27) * u, 7 * u, Color(1.0, 0.82, 0.4))
+	draw_rect(Rect2(c + Vector2(-12, 24) * u, Vector2(24, 5) * u), _TOYC[0])
+	draw_circle(c + Vector2(0, -14) * u, 4 * u, Color(0.95, 0.45, 0.45))
+	for k in 2:
+		draw_arc(c + Vector2(0, -27) * u, (12 + k * 6) * u, -2.6, -0.5, 8, Color(0.3, 0.3, 0.4), 2.5 * u)
+
+func _bigwheel(c: Vector2, u: float) -> void:
+	draw_line(c + Vector2(0, -4) * u, c + Vector2(-14, 28) * u, Color(0.75, 0.8, 0.9), 3 * u)
+	draw_line(c + Vector2(0, -4) * u, c + Vector2(14, 28) * u, Color(0.75, 0.8, 0.9), 3 * u)
+	draw_arc(c + Vector2(0, -4) * u, 24 * u, 0, TAU, 32, Color(0.62, 0.72, 0.88), 3 * u)
+	for k in 8:
+		var a := k * TAU / 8.0
+		var q := c + (Vector2(0, -4) + Vector2(cos(a), sin(a)) * 24) * u
+		draw_line(c + Vector2(0, -4) * u, q, Color(0.85, 0.88, 0.95), 1.5 * u)
+		draw_circle(q, 4 * u, Color(1.0, 0.85, 0.35))

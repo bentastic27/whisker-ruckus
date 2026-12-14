@@ -200,6 +200,21 @@ train going round its track.
 | Top | Set the big spinning top whirring (grab button by it) |
 | Moon | After everything else: nap on the big cushion in the reading corner |
 
+## The fairground (thirteenth place)
+
+A little travelling fair on the grass: a carousel that really turns, a big wheel, a
+strongman bell, a coconut shy, a bumper car rink and a candyfloss cart, under bunting.
+
+| Icon | Task |
+| --- | --- |
+| Carousel | Jump onto the turning carousel and ride round |
+| Coconut | Knock a coconut off its post at the coconut shy |
+| Candyfloss | Sneak the candyfloss off its stand (the seller wants it back) |
+| Bumper car | Bump the blue bumper car across the rink |
+| Strongman | Bat the strongman pad so the puck flies up and rings the bell |
+| Big wheel | Meow at the big wheel to make its lights twinkle |
+| Moon | After everything else: nap by the deckchair |
+
 With more than four places, the "Where to?" book and the treasures page turn pages with
 the purple arrows.
 
@@ -296,6 +311,7 @@ xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=beach --autotest
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=snow --autotest
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=station --autotest
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=toyshop --autotest
+xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=fair --autotest
 # LAN play: run a host and a client side by side (prints [nettest] lines)
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --nettest=host &
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --nettest=client
@@ -324,6 +340,7 @@ xvfb-run -a godot --path . --rendering-driver opengl3 -- --shots=/tmp/shots
 - `scripts/snow.gd` the snowy hill (cabin, sledge ride, frozen pond, snowman, snowfall)
 - `scripts/station.gd` the train station (engine, carriage, open wagon, kiosk, trolley)
 - `scripts/toyshop.gd` the toy shop (ball pit, rocking horse, robot, music box, spinning top)
+- `scripts/fair.gd` the fairground (turning carousel, big wheel, strongman, coconut shy, bumper cars)
 - `scripts/pointer.gd` the paw arrow that points to the nearest unfinished task
 - `scripts/photo.gd` photo mode; `scripts/daynight.gd` day and night cycle
 - `scripts/save.gd` save file (progress, stars, cat colour)

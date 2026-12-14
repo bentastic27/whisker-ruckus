@@ -49,6 +49,10 @@ func _run() -> void:
 	# Never touch the kids' real save file from dev runs.
 	Save.path = "user://dev_save.cfg"
 	Photo.dir_override = ProjectSettings.globalize_path("user://dev_photos")
+	if main.area == "fair":
+		await _fair_run()
+		get_tree().quit()
+		return
 	if main.area == "toyshop":
 		await _toyshop_run()
 		get_tree().quit()
@@ -1403,6 +1407,86 @@ func _toyshop_run() -> void:
 	print("[autotest] toyshop done=", main.done.keys())
 	Save.wipe()
 	print("[autotest] toyshop won=", main.won)
+
+# ---------------------------------------------------------------- fairground
+
+func _fair_run() -> void:
+	var k: Node = main.place
+	var cam: Node3D = main.cam
+	var cat: CharacterBody3D = main.cat
+	await _wait(1.0)
+	await _shot("r00_start")
+	if shots_dir != "":
+		var views := [["r01_carousel", Vector3(-4.0, 0, 2.0), 0.0], ["r02_wheel", Vector3(4.5, 0, -3.0), 0.0], ["r03_shy", Vector3(5.5, 0, 2.0), 0.0], ["r04_rink", Vector3(4.5, 0, 9.5), 0.0], ["r05_cart", Vector3(-5.0, 0, 9.5), 0.0]]
+		for v in views:
+			cat.global_position = v[1]
+			cam.global_position = v[1]
+			cam.yaw = v[2]
+			await _wait(0.7)
+			await _shot(v[0])
+		cat.global_position = Vector3(0, 0.1, 4)
+		cam.global_position = cat.global_position
+		cam.yaw = 0.0
+		cam.snap_zoom(22.0)
+		cam.pitch = -0.85
+		await _wait(0.8)
+		await _shot("r06_overview")
+		cam.snap_zoom(7.5)
+		cam.pitch = -0.68
+	if not autotest:
+		return
+	Save.wipe()
+	# 1. Strongman: bat the pad.
+	cat.global_position = Vector3(k.pad.global_position.x, 0.1, k.pad.global_position.z + 0.8)
+	cat.rotation.y = 0.0
+	cat.velocity = Vector3.ZERO
+	await _wait(0.3)
+	cat.try_grab()
+	await _wait(1.2)
+	print("[autotest] fair strongman done=", main.done.has("strongman"))
+	# 2. Big wheel: meow at it.
+	cat.global_position = k.WHEEL + Vector3(0, 0.1, 3.0)
+	await _wait(0.3)
+	cat.meow()
+	await _wait(0.5)
+	print("[autotest] fair wheel done=", main.done.has("wheel"), " lit=", k._lit)
+	# 3. Carousel: jump on (and ride round a little).
+	cat.global_position = k.CAROUSEL + Vector3(1.5, 0.6, 1.5)
+	cat.velocity = Vector3.ZERO
+	await _wait(1.5)
+	print("[autotest] fair carousel done=", main.done.has("carousel"), " still_on=", Vector2(cat.global_position.x - k.CAROUSEL.x, cat.global_position.z - k.CAROUSEL.z).length() < 3.0)
+	cat.global_position = Vector3(0, 0.1, 3)
+	await _wait(0.3)
+	# 4. Coconut: knock one off.
+	var cn: RigidBody3D = k.coconuts[1]
+	cn.sleeping = false
+	cn.apply_central_impulse(Vector3(0.3, 0.4, -1.5) * cn.mass)
+	await _wait(1.5)
+	print("[autotest] fair coconut done=", main.done.has("coconut"))
+	# 5. Bumper car: give it a shove.
+	k.bumper.sleeping = false
+	k.bumper.apply_central_impulse(Vector3(3.5, 0, 2.0) * k.bumper.mass)
+	await _wait(2.5)
+	print("[autotest] fair bumper done=", main.done.has("bumper"))
+	# 6. Candyfloss: grab it off the stand and run.
+	cat.global_position = Vector3(k.candyfloss.global_position.x, 0.1, k.candyfloss.global_position.z + 0.75)
+	cat.rotation.y = 0.0
+	cat.velocity = Vector3.ZERO
+	await _wait(0.3)
+	cat.try_grab()
+	print("[autotest] fair candyfloss carrying=", cat.carrying == k.candyfloss)
+	cat.global_position = Vector3(0, 0.1, 3)
+	await _wait(0.3)
+	print("[autotest] fair candyfloss done=", main.done.has("candyfloss"))
+	cat.drop()
+	await _shot("r07_after_tasks")
+	# 7. Nap by the deckchair.
+	await _wait(0.5)
+	cat.global_position = main.nap_spot.global_position + Vector3(0, 0.3, 0)
+	await _wait(3.5)
+	print("[autotest] fair done=", main.done.keys())
+	Save.wipe()
+	print("[autotest] fair won=", main.won)
 
 # ---------------------------------------------------------------- LAN play (two instances)
 
