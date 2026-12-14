@@ -1,0 +1,84 @@
+# Builds the game for Linux, Windows and macOS and publishes a GitHub release.
+# Manual only: it never runs on push, PR or schedule. Start it with
+#   gh workflow run release.yml --repo bentastic27/whisker-ruckus --ref <branch>
+name: Release builds
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  GODOT_VERSION: "4.8"
+  GODOT_URL: https://github.com/godotengine/godot/releases/download/4.8-stable
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Godot and export templates
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/godot"
+          cd "$RUNNER_TEMP/godot"
+          curl -fsSL -o godot.zip "$GODOT_URL/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q godot.zip
+          mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" godot
+          chmod +x godot
+          echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
+          curl -fsSL -o templates.tpz "$GODOT_URL/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          unzip -q templates.tpz
+          dest="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$dest"
+          mv templates/* "$dest/"
+          rm -rf templates templates.tpz godot.zip
+
+      - name: Import project
+        run: godot --headless --path . --import
+
+      - name: Export Linux, Windows and macOS
+        run: |
+          set -euo pipefail
+          mkdir -p builds/linux builds/windows builds/macos dist
+          godot --headless --path . --export-release "Linux" builds/linux/WhiskerRuckus.x86_64
+          godot --headless --path . --export-release "Windows" builds/windows/WhiskerRuckus.exe
+          godot --headless --path . --export-release "macOS" builds/macos/WhiskerRuckus.zip
+          test -s builds/linux/WhiskerRuckus.x86_64
+          test -s builds/windows/WhiskerRuckus.exe
+          test -s builds/macos/WhiskerRuckus.zip
+          (cd builds/linux && zip -q -9 "$GITHUB_WORKSPACE/dist/WhiskerRuckus-linux-x86_64.zip" WhiskerRuckus.x86_64)
+          (cd builds/windows && zip -q -9 "$GITHUB_WORKSPACE/dist/WhiskerRuckus-windows.zip" WhiskerRuckus.exe)
+          cp builds/macos/WhiskerRuckus.zip dist/WhiskerRuckus-mac-arm64.zip
+          ls -lh dist
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Title is today's date (Ben's time zone). Same-day reruns get -2, -3, ...
+          base=$(TZ=America/Detroit date +%Y-%m-%d)
+          tag="$base"
+          n=1
+          while gh release view "$tag" >/dev/null 2>&1 || git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null 2>&1; do
+            n=$((n + 1))
+            tag="$base-$n"
+          done
+          notes="Built from \`${GITHUB_REF_NAME}\` at ${GITHUB_SHA::7}.
+
+          - **Ubuntu / Linux:** unzip, \`chmod +x WhiskerRuckus.x86_64\`, run it.
+          - **Windows:** unzip and double-click \`WhiskerRuckus.exe\` (SmartScreen: More info > Run anyway).
+          - **Mac (Apple Silicon):** unzip and open \`Whisker Ruckus.app\` (if blocked: System Settings > Privacy & Security > Open Anyway)."
+          gh release create "$tag" dist/*.zip \
+            --target "$GITHUB_SHA" \
+            --title "$tag" \
+            --notes "$(printf '%s\n' "$notes" | sed 's/^          //')"
+          echo "Released $tag" >> "$GITHUB_STEP_SUMMARY"
