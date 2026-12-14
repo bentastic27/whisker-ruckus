@@ -46,7 +46,7 @@ jobs:
         run: |
           set -uo pipefail
           fail=0
-          for area in town garden market house park harbour bakery farm; do
+          for area in town garden market house park harbour bakery farm beach; do
             if [ "$area" = town ]; then args="--autotest"; want="[autotest] won=true"
             else args="--area=$area --autotest"; want="[autotest] $area won=true"; fi
             log="$RUNNER_TEMP/$area.log"

@@ -75,6 +75,12 @@ const LINES := {
 	"pig": "Meow to wake up the sleepy pig",
 	"hay": "Push a hay bale off the trailer",
 	"scarecrow": "Knock the scarecrow's hat off",
+	"castle": "Squash the sandcastle",
+	"flipflop": "Sneak a flip-flop off the towel",
+	"beachball": "Bump the beach ball off the towel",
+	"vanhorn": "Honk the ice-cream van's horn",
+	"crabs": "Send the crabs into their rock pool",
+	"dig": "Dig in the soft sand three times",
 }
 const AREA_TASKS := {
 	"town": ["cans", "fish", "birds", "bell", "pot", "paint", "nap"],
@@ -85,6 +91,7 @@ const AREA_TASKS := {
 	"harbour": ["bucket", "boatbell", "gulls", "cap", "pots", "buoy", "nap"],
 	"bakery": ["flour", "bread", "croissant", "umbrella", "cup", "shopbell", "nap"],
 	"farm": ["egg", "tractor", "trough", "pig", "hay", "scarecrow", "nap"],
+	"beach": ["castle", "flipflop", "beachball", "vanhorn", "crabs", "dig", "nap"],
 }
 var task_order: Array = []
 const PER_PAGE := 4  # places per page of the "Where to?" book (and treasure shelves)

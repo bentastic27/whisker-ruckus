@@ -139,6 +139,21 @@ vegetable patch with a scarecrow.
 | Scarecrow | Knock the scarecrow's hat off (grab button by its pole) |
 | Moon | After everything else: nap in the hay by the barn |
 
+## The beach (ninth place)
+
+Soft sand, gentle waves, a striped lifeguard hut, beach towels, a rock pool with crabs and
+an ice-cream van.
+
+| Icon | Task |
+| --- | --- |
+| Sandcastle | Squash the sandcastle (just walk into it) |
+| Flip-flop | Sneak a flip-flop off the towel (the sunbather wants it back) |
+| Beach ball | Bump the beach ball off the towel |
+| Van | Honk the ice-cream van's horn (grab button by the front bumper) |
+| Crabs | Send the crabs scuttling into their rock pool (go near or meow) |
+| Dig | Dig in the soft sand mound three times to find a shell |
+| Moon | After everything else: nap on the towel under the parasol |
+
 With more than four places, the "Where to?" book and the treasures page turn pages with
 the purple arrows.
 
@@ -231,6 +246,7 @@ xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=park --autotest
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=harbour --autotest
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=bakery --autotest
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=farm --autotest
+xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=beach --autotest
 # LAN play: run a host and a client side by side (prints [nettest] lines)
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --nettest=host &
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --nettest=client
@@ -255,6 +271,7 @@ xvfb-run -a godot --path . --rendering-driver opengl3 -- --shots=/tmp/shots
 - `scripts/harbour.gd` the harbour area (quay, jetty, boat, fisher); `scripts/gulls.gd` its seagulls
 - `scripts/bakery.gd` the bakery and café area (counter, baker, flour, terrace tables)
 - `scripts/farm.gd` the farm area (barn, coop, tractor, trailer, pig pen, scarecrow)
+- `scripts/beach.gd` the beach area (towels, sandcastle, ice-cream van, rock pool, crabs)
 - `scripts/pointer.gd` the paw arrow that points to the nearest unfinished task
 - `scripts/photo.gd` photo mode; `scripts/daynight.gd` day and night cycle
 - `scripts/save.gd` save file (progress, stars, cat colour)

@@ -49,6 +49,10 @@ func _run() -> void:
 	# Never touch the kids' real save file from dev runs.
 	Save.path = "user://dev_save.cfg"
 	Photo.dir_override = ProjectSettings.globalize_path("user://dev_photos")
+	if main.area == "beach":
+		await _beach_run()
+		get_tree().quit()
+		return
 	if main.area == "farm":
 		await _farm_run()
 		get_tree().quit()
@@ -1041,6 +1045,85 @@ func _farm_run() -> void:
 	print("[autotest] farm done=", main.done.keys())
 	Save.wipe()
 	print("[autotest] farm won=", main.won)
+
+# ---------------------------------------------------------------- beach
+
+func _beach_run() -> void:
+	var k: Node = main.place
+	var cam: Node3D = main.cam
+	var cat: CharacterBody3D = main.cat
+	await _wait(1.0)
+	await _shot("b00_start")
+	if shots_dir != "":
+		var views := [["b01_towels", Vector3(-3.5, 0, 4.5), 0.0], ["b02_castle", Vector3(2.0, 0, -0.5), 0.0], ["b03_van", Vector3(7.0, 0, 0.5), 0.3], ["b04_pool", Vector3(-6.0, 0, -1.0), 0.0], ["b05_parasol", Vector3(-5.5, 0, 11.0), 0.0]]
+		for v in views:
+			cat.global_position = v[1]
+			cam.global_position = v[1]
+			cam.yaw = v[2]
+			await _wait(0.7)
+			await _shot(v[0])
+		cat.global_position = Vector3(0, 0.1, 4)
+		cam.global_position = cat.global_position
+		cam.yaw = 0.0
+		cam.snap_zoom(22.0)
+		cam.pitch = -0.85
+		await _wait(0.8)
+		await _shot("b06_overview")
+		cam.snap_zoom(7.5)
+		cam.pitch = -0.68
+	if not autotest:
+		return
+	Save.wipe()
+	# 1. Crabs: wander up to the rock pool.
+	cat.global_position = k.POOL + Vector3(2.8, 0.1, 1.2)
+	await _wait(0.5)
+	print("[autotest] beach crabs done=", main.done.has("crabs"))
+	# 2. Dig: three paws at the soft mound.
+	cat.global_position = k.mound.global_position + Vector3(0, 0.1, 0.9)
+	cat.rotation.y = 0.0
+	cat.velocity = Vector3.ZERO
+	for i in 3:
+		await _wait(0.7)
+		cat.try_grab()
+	await _wait(0.5)
+	print("[autotest] beach dig done=", main.done.has("dig"))
+	# 3. Van horn: bat the front bumper.
+	cat.global_position = k.horn.global_position + Vector3(0, -0.35, -0.9)
+	cat.rotation.y = PI
+	cat.velocity = Vector3.ZERO
+	await _wait(0.3)
+	cat.try_grab()
+	await _wait(0.8)
+	print("[autotest] beach vanhorn done=", main.done.has("vanhorn"))
+	# 4. Sandcastle: walk right into it.
+	cat.global_position = k.castle.global_position + Vector3(0, 0.3, 0)
+	await _wait(0.6)
+	print("[autotest] beach castle done=", main.done.has("castle"))
+	# 5. Beach ball: give it a shove.
+	k.beachball.sleeping = false
+	k.beachball.apply_central_impulse(Vector3(-3.0, 1.0, 1.5) * k.beachball.mass * 2.0)
+	await _wait(3.0)
+	print("[autotest] beach beachball done=", main.done.has("beachball"))
+	# 6. Flip-flop: grab it and run off.
+	await _wait(1.5)
+	cat.global_position = k.flipflop.global_position + Vector3(0, 0.05, 0.6)
+	cat.rotation.y = 0.0
+	cat.velocity = Vector3.ZERO
+	await _wait(0.3)
+	cat.try_grab()
+	print("[autotest] beach flipflop carrying=", cat.carrying == k.flipflop)
+	cat.global_position = Vector3(3, 0.1, 6)
+	await _wait(0.3)
+	print("[autotest] beach flipflop done=", main.done.has("flipflop"))
+	cat.drop()
+	await _shot("b07_after_tasks")
+	# 7. Nap under the parasol.
+	await _wait(0.5)
+	cat.global_position = main.nap_spot.global_position + Vector3(0, 0.3, 0)
+	await _wait(3.5)
+	print("[autotest] beach done=", main.done.keys())
+	Save.wipe()
+	print("[autotest] beach won=", main.won)
 
 # ---------------------------------------------------------------- LAN play (two instances)
 

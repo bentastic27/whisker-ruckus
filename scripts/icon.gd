@@ -103,6 +103,13 @@ func _draw() -> void:
 		"pig": _pig(c, u)
 		"hay": _hay(c, u)
 		"scarecrow": _scarecrow(c, u)
+		"beach": _beach(c, u)
+		"castle": _castle(c, u)
+		"flipflop": _flipflop(c, u)
+		"beachball": _beachball(c, u)
+		"vanhorn": _vanhorn(c, u)
+		"crabs": _crabs(c, u)
+		"dig": _dig(c, u)
 		"flour": _flour(c, u)
 		"bread": _bread(c, u)
 		"croissant": _croissant(c, u)
@@ -942,3 +949,111 @@ func _scarecrow(c: Vector2, u: float) -> void:
 	draw_rect(Rect2(Vector2(-6, -6) * u, Vector2(12, 9) * u), Color(0.95, 0.82, 0.45))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	draw_arc(c + Vector2(6, -26) * u, 10 * u, 3.4, 4.6, 8, Color(0.3, 0.3, 0.4), 2.5 * u)
+
+# ---------------------------------------------------------------- beach
+
+const _SAND := Color(0.95, 0.86, 0.66)
+const _CORAL := Color(1.0, 0.58, 0.52)
+
+func _beach(c: Vector2, u: float) -> void:
+	# Sky, sea and sand with a striped parasol and the sun.
+	draw_rect(Rect2(c + Vector2(-33, -30) * u, Vector2(66, 36) * u), Color(0.85, 0.93, 1.0))
+	draw_circle(c + Vector2(20, -18) * u, 7 * u, Color(1.0, 0.88, 0.5))
+	draw_rect(Rect2(c + Vector2(-36, 2) * u, Vector2(72, 10) * u), Color(0.45, 0.7, 0.88))
+	draw_rect(Rect2(c + Vector2(-36, 12) * u, Vector2(72, 18) * u), _SAND)
+	draw_line(c + Vector2(-10, -14) * u, c + Vector2(-10, 22) * u, Color(0.95, 0.95, 0.95), 2.5 * u)
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-28, -10) * u, c + Vector2(-10, -22) * u, c + Vector2(8, -10) * u]), _CORAL)
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-16, -10) * u, c + Vector2(-10, -22) * u, c + Vector2(-4, -10) * u]), Color(1, 1, 1))
+
+func _castle(c: Vector2, u: float) -> void:
+	var s := _SAND.darkened(0.12)
+	# A squashed castle: towers leaning and a flag falling.
+	draw_rect(Rect2(c + Vector2(-30, 12) * u, Vector2(60, 14) * u), s)
+	draw_set_transform(c + Vector2(-16, 6) * u, -0.35, Vector2.ONE)
+	draw_rect(Rect2(Vector2(-7, -12) * u, Vector2(14, 18) * u), s)
+	draw_set_transform(c + Vector2(14, 8) * u, 0.4, Vector2.ONE)
+	draw_rect(Rect2(Vector2(-7, -10) * u, Vector2(14, 16) * u), s)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	draw_line(c + Vector2(0, 4) * u, c + Vector2(8, -22) * u, Color(0.6, 0.5, 0.4), 2 * u)
+	draw_colored_polygon(PackedVector2Array([c + Vector2(8, -22) * u, c + Vector2(20, -18) * u, c + Vector2(7, -14) * u]), _CORAL)
+	for x in [-24, 24]:
+		draw_circle(c + Vector2(x, 0) * u, 2.5 * u, s)
+
+func _flipflop(c: Vector2, u: float) -> void:
+	draw_set_transform(c, 0.5, Vector2.ONE)
+	var sole := PackedVector2Array()
+	for i in 24:
+		var a := TAU * i / 24.0
+		var w := 10.0 if sin(a) < 0 else 12.0
+		sole.append(Vector2(cos(a) * w, sin(a) * 28) * u)
+	draw_colored_polygon(sole, _CORAL)
+	draw_line(Vector2(0, -14) * u, Vector2(-10, 0) * u, Color(1, 1, 1), 3 * u)
+	draw_line(Vector2(0, -14) * u, Vector2(10, 0) * u, Color(1, 1, 1), 3 * u)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+func _beachball(c: Vector2, u: float) -> void:
+	var p := c + Vector2(4, -4) * u
+	draw_circle(p, 22 * u, Color(1, 1, 1))
+	var cols := [_CORAL, Color(0.5, 0.75, 1.0), Color(1.0, 0.85, 0.4)]
+	for k in 3:
+		var pts := PackedVector2Array([p])
+		for i in 7:
+			var a := k * TAU / 3.0 + i * (TAU / 6.0) / 6.0
+			pts.append(p + Vector2(cos(a), sin(a)) * 22 * u)
+		draw_colored_polygon(pts, cols[k])
+	draw_rect(Rect2(c + Vector2(-34, 22) * u, Vector2(40, 5) * u), Color(0.55, 0.75, 0.95))
+	draw_arc(c + Vector2(-20, 0) * u, 10 * u, 2.0, 3.6, 8, Color(0.3, 0.3, 0.4), 2.5 * u)
+
+func _vanhorn(c: Vector2, u: float) -> void:
+	# The van from the side with a big cone on top, and sound lines from the front.
+	draw_rect(Rect2(c + Vector2(-24, -8) * u, Vector2(46, 26) * u), Color(1.0, 0.94, 0.88))
+	draw_rect(Rect2(c + Vector2(-24, 10) * u, Vector2(46, 8) * u), Color(0.95, 0.65, 0.72))
+	draw_rect(Rect2(c + Vector2(10, -4) * u, Vector2(10, 9) * u), Color(0.6, 0.82, 0.95))
+	for x in [-14, 12]:
+		draw_circle(c + Vector2(x, 20) * u, 5 * u, Color(0.3, 0.3, 0.35))
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-10, -8) * u, c + Vector2(-2, -8) * u, c + Vector2(-6, -18) * u]), Color(0.9, 0.7, 0.45))
+	draw_circle(c + Vector2(-6, -20) * u, 5 * u, Color(1.0, 0.8, 0.85))
+	for k in 2:
+		draw_arc(c + Vector2(24, 6) * u, (7 + k * 6) * u, -0.7, 0.7, 8, Color(0.3, 0.3, 0.4), 2.5 * u)
+
+func _crabs(c: Vector2, u: float) -> void:
+	# A rock pool with two crabs scuttling towards it.
+	var pool := PackedVector2Array()
+	for i in 20:
+		var a := TAU * i / 20.0
+		pool.append(c + Vector2(-12 + cos(a) * 20, 16 + sin(a) * 9) * u)
+	draw_colored_polygon(pool, Color(0.45, 0.66, 0.8))
+	for k in 2:
+		var p := c + Vector2(14 + k * 4, -14 + k * 18) * u
+		var red := Color(0.95, 0.5, 0.42)
+		for s in [-1.0, 1.0]:
+			draw_line(p + Vector2(6 * s, 2) * u, p + Vector2(12 * s, 7) * u, red, 2 * u)
+			draw_circle(p + Vector2(10 * s, -6) * u, 3 * u, red)
+		var body := PackedVector2Array()
+		for i in 16:
+			var a := TAU * i / 16.0
+			body.append(p + Vector2(cos(a) * 9, sin(a) * 5) * u)
+		draw_colored_polygon(body, red)
+		draw_circle(p + Vector2(-2, -6) * u, 1.5 * u, Color(0.15, 0.15, 0.2))
+		draw_circle(p + Vector2(2, -6) * u, 1.5 * u, Color(0.15, 0.15, 0.2))
+	draw_line(c + Vector2(30, -14) * u, c + Vector2(34, -14) * u, Color(0.3, 0.3, 0.4), 2 * u)
+
+func _dig(c: Vector2, u: float) -> void:
+	# A sand hole with a pink shell popping out and three paw marks.
+	var hole := PackedVector2Array()
+	for i in 20:
+		var a := TAU * i / 20.0
+		hole.append(c + Vector2(cos(a) * 24, 14 + sin(a) * 9) * u)
+	draw_colored_polygon(hole, _SAND.darkened(0.25))
+	draw_circle(c + Vector2(28, 18) * u, 7 * u, _SAND.darkened(0.08))
+	draw_circle(c + Vector2(-28, 20) * u, 6 * u, _SAND.darkened(0.08))
+	var shell := PackedVector2Array([c + Vector2(0, -2) * u])
+	for i in 9:
+		var a := PI + i * PI / 8.0
+		shell.append(c + Vector2(cos(a) * 14, -2 + sin(a) * 14) * u)
+	draw_colored_polygon(shell, Color(1.0, 0.78, 0.82))
+	for k in 3:
+		var a := PI + (k + 1) * PI / 4.0
+		draw_line(c + Vector2(0, -2) * u, c + Vector2(cos(a) * 13, -2 + sin(a) * 13) * u, Color(0.9, 0.6, 0.65), 1.5 * u)
+	for k in 3:
+		draw_circle(c + Vector2(-26 + k * 8, -24 + k * 4) * u, 2.5 * u, Color(0.3, 0.3, 0.4))
