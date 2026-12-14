@@ -43,6 +43,7 @@ func _ready() -> void:
 	_streams["whoosh"] = _make(_whoosh, 0.9)
 	_streams["toot"] = _make(_toot, 1.0)
 	_streams["musicbox"] = _make(_musicbox, 2.6)
+	_streams["hoot"] = _make(_hoot, 1.1)
 	for i in POOL:
 		var p := AudioStreamPlayer.new()
 		p.bus = "SFX"
@@ -200,6 +201,17 @@ func _musicbox(t: float, d: float) -> float:
 		if tt > 0.0 and tt < 1.2:
 			v += (sin(TAU * notes[k] * tt) + 0.3 * sin(TAU * notes[k] * 2.0 * tt)) * exp(-tt * 7.0) * 0.3
 	return v * _env(t, d, 0.005)
+
+## A soft owl call: hoo... hoo-oo.
+func _hoot(t: float, d: float) -> float:
+	var parts := [[0.0, 0.35, 420.0], [0.5, 0.55, 400.0]]
+	var v := 0.0
+	for pt in parts:
+		var tt: float = t - pt[0]
+		if tt > 0.0 and tt < pt[1]:
+			var f: float = pt[2] * (1.0 - 0.08 * tt / pt[1])
+			v += sin(TAU * f * tt) * sin(PI * tt / pt[1]) * 0.5
+	return v
 
 func _flap(t: float, d: float) -> float:
 	var flutter := 0.5 + 0.5 * sin(TAU * 18.0 * t)

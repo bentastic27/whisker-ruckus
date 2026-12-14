@@ -49,6 +49,10 @@ func _run() -> void:
 	# Never touch the kids' real save file from dev runs.
 	Save.path = "user://dev_save.cfg"
 	Photo.dir_override = ProjectSettings.globalize_path("user://dev_photos")
+	if main.area == "camp":
+		await _camp_run()
+		get_tree().quit()
+		return
 	if main.area == "fair":
 		await _fair_run()
 		get_tree().quit()
@@ -1487,6 +1491,86 @@ func _fair_run() -> void:
 	print("[autotest] fair done=", main.done.keys())
 	Save.wipe()
 	print("[autotest] fair won=", main.won)
+
+# ---------------------------------------------------------------- campsite
+
+func _camp_run() -> void:
+	var k: Node = main.place
+	var cam: Node3D = main.cam
+	var cat: CharacterBody3D = main.cat
+	await _wait(1.0)
+	await _shot("k00_start")
+	if shots_dir != "":
+		var views := [["k01_fire", Vector3(0.0, 0, 3.0), 0.0], ["k02_tent", Vector3(-5.0, 0, 2.5), 0.0], ["k03_canoe", Vector3(3.5, 0, -1.5), 0.0], ["k04_owl", Vector3(7.0, 0, 2.0), 0.0], ["k05_hammock", Vector3(7.0, 0, 11.0), 0.0]]
+		for v in views:
+			cat.global_position = v[1]
+			cam.global_position = v[1]
+			cam.yaw = v[2]
+			await _wait(0.7)
+			await _shot(v[0])
+		cat.global_position = Vector3(0, 0.1, 4)
+		cam.global_position = cat.global_position
+		cam.yaw = 0.0
+		cam.snap_zoom(22.0)
+		cam.pitch = -0.85
+		await _wait(0.8)
+		await _shot("k06_overview")
+		cam.snap_zoom(7.5)
+		cam.pitch = -0.68
+	if not autotest:
+		return
+	Save.wipe()
+	# 1. Owl: meow under the tree.
+	cat.global_position = k.OWL_TREE + Vector3(-1.5, 0.1, 2.0)
+	await _wait(0.3)
+	cat.meow()
+	await _wait(0.5)
+	print("[autotest] camp owl done=", main.done.has("owl"))
+	# 2. Lantern: bat it.
+	cat.global_position = Vector3(k.lantern.global_position.x, 0.1, k.lantern.global_position.z + 0.9)
+	cat.rotation.y = 0.0
+	cat.velocity = Vector3.ZERO
+	await _wait(0.3)
+	cat.try_grab()
+	await _wait(0.8)
+	print("[autotest] camp lantern done=", main.done.has("lantern"))
+	# 3. Tent: walk inside.
+	cat.global_position = k.tent_area.global_position + Vector3(0, 0.1, -0.2)
+	cat.velocity = Vector3.ZERO
+	await _wait(0.6)
+	print("[autotest] camp tent done=", main.done.has("tent"))
+	# 4. Canoe: hop in.
+	cat.global_position = k.canoe_area.global_position + Vector3(0, 0.4, 0)
+	cat.velocity = Vector3.ZERO
+	await _wait(0.6)
+	print("[autotest] camp canoe done=", main.done.has("canoe"))
+	cat.global_position = Vector3(0, 0.1, 5)
+	await _wait(0.3)
+	# 5. Firewood: knock the pile over.
+	for l in k.logs:
+		l.sleeping = false
+		l.apply_central_impulse(Vector3(randf_range(-0.8, 0.8), 0.6, 3.5) * l.mass)
+	await _wait(2.0)
+	print("[autotest] camp firewood done=", main.done.has("firewood"))
+	# 6. Marshmallow: grab it off the bench and run.
+	cat.global_position = Vector3(k.marshmallow.global_position.x, 0.1, k.marshmallow.global_position.z + 0.75)
+	cat.rotation.y = 0.0
+	cat.velocity = Vector3.ZERO
+	await _wait(0.3)
+	cat.try_grab()
+	print("[autotest] camp marshmallow carrying=", cat.carrying == k.marshmallow)
+	cat.global_position = Vector3(0, 0.1, 5)
+	await _wait(0.3)
+	print("[autotest] camp marshmallow done=", main.done.has("marshmallow"))
+	cat.drop()
+	await _shot("k07_after_tasks")
+	# 7. Nap in the hammock.
+	await _wait(0.5)
+	cat.global_position = main.nap_spot.global_position + Vector3(0, 0.3, 0)
+	await _wait(3.5)
+	print("[autotest] camp done=", main.done.keys())
+	Save.wipe()
+	print("[autotest] camp won=", main.won)
 
 # ---------------------------------------------------------------- LAN play (two instances)
 

@@ -106,6 +106,7 @@ Run the autotest (see README) before pushing; it must end with `won=true`.
 - **The toy shop** (2026-12-14, twelfth place): a big toy shop with the roof left off, pale blue walls with bunting, shelves of toys, a counter with a sweet jar, a ball pit, a rocking horse, a dolls' house, giant alphabet blocks, a little train going round its track and a reading corner with plush friends. Seven picture tasks: wind up the robot (it marches off, arms swinging), ride the rocking horse (it rocks), open the music box (lid opens, a tiny dancer spins, new music-box tune), sneak the teddy (the shopkeeper wants it back), dive into the ball pit, set the big top spinning (it wobbles and topples), nap on the big cushion. Icons, notepad lines, treasures shelf, LAN effects, its own `--area=toyshop --autotest` (also in CI).
 - **Page dots in the "Where to?" book** (2026-12-14): with twelve places the book has three pages, so a row of little dots under the cards shows which page you're on. Checked the treasures page with three pages too (screenshots `00b3_areas_page3`, `00c3_treasures_page3`).
 - **The fairground** (2026-12-14, thirteenth place): a travelling fair on the grass with crossing paths, bunting on poles, a carousel that really turns (the cat rides round on it, horses bobbing), a big wheel with level-hanging cars, a strongman pole, a striped coconut shy, a bumper car rink and a candyfloss cart. Seven picture tasks: hop onto the carousel, knock a coconut off, sneak the candyfloss (the seller wants it back), bump the bumper car, ring the strongman bell (the puck flies up the pole), meow to light up the big wheel, nap by the deckchair. Icons, notepad lines, treasures shelf, LAN effects, its own `--area=fair --autotest` (also in CI).
+- **The campsite** (2026-12-14, fourteenth place): a woodland clearing by a lake (cat-only wall at the water), with a tent, a crackling campfire and log benches, a red canoe on the pebbly shore, a lantern on a post, a staked woodpile, an owl asleep on a branch and a hammock between two trees. Seven picture tasks: sneak into the tent, sneak the marshmallow stick (the camper wants it back), hop into the canoe (it rocks), bat the lantern (it swings and glows), meow to wake the owl (it opens its eyes, flaps and hoots, new "hoot" sound), topple the firewood, nap in the hammock. Icons, notepad lines, treasures shelf, LAN effects, its own `--area=camp --autotest` (also in CI).
 
 ## Next
 Work roughly top to bottom; nightly runs do items back to back until time runs out.
@@ -115,8 +116,9 @@ Work roughly top to bottom; nightly runs do items back to back until time runs o
 2. **LAN play on the real computers** (needs Ben): try the Ubuntu desktop + Windows laptop
    (and the Mac) together and fix whatever turns up; then maybe a little colour tag over
    friends' cats.
-3. **New area: the campsite**: tents, a campfire with marshmallows, a canoe on a lake, a
-   lantern, an owl in a tree. Seven tasks.
+3. **Polish ideas** (until Ben has tried the builds): a gentle rain shower now and then in
+   the garden and park; friends' cats get a little colour tag in LAN play; more places
+   (library, aquarium, castle playground).
 - Ongoing: tune fish seller sight range/speed and camera from the kids' play.
 
 ## Ideas

@@ -215,6 +215,21 @@ strongman bell, a coconut shy, a bumper car rink and a candyfloss cart, under bu
 | Big wheel | Meow at the big wheel to make its lights twinkle |
 | Moon | After everything else: nap by the deckchair |
 
+## The campsite (fourteenth place)
+
+A clearing in the woods by a lake: a tent, a campfire with log benches, a canoe pulled up
+on the shore, a lantern on a post, a woodpile, an owl up a tree and a hammock.
+
+| Icon | Task |
+| --- | --- |
+| Tent | Sneak into the tent |
+| Marshmallow | Sneak the marshmallow stick off the log bench (the camper wants it back) |
+| Canoe | Hop into the canoe on the shore |
+| Lantern | Bat the hanging lantern so it swings and glows |
+| Owl | Meow under the tree so the owl wakes up and hoots |
+| Firewood | Topple the pile of firewood |
+| Moon | After everything else: nap in the hammock |
+
 With more than four places, the "Where to?" book and the treasures page turn pages with
 the purple arrows.
 
@@ -312,6 +327,7 @@ xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=snow --autotest
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=station --autotest
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=toyshop --autotest
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=fair --autotest
+xvfb-run -a godot --path . --rendering-driver opengl3 -- --area=camp --autotest
 # LAN play: run a host and a client side by side (prints [nettest] lines)
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --nettest=host &
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --nettest=client
@@ -341,6 +357,7 @@ xvfb-run -a godot --path . --rendering-driver opengl3 -- --shots=/tmp/shots
 - `scripts/station.gd` the train station (engine, carriage, open wagon, kiosk, trolley)
 - `scripts/toyshop.gd` the toy shop (ball pit, rocking horse, robot, music box, spinning top)
 - `scripts/fair.gd` the fairground (turning carousel, big wheel, strongman, coconut shy, bumper cars)
+- `scripts/camp.gd` the campsite (tent, campfire, canoe, lantern, owl, woodpile, hammock)
 - `scripts/pointer.gd` the paw arrow that points to the nearest unfinished task
 - `scripts/photo.gd` photo mode; `scripts/daynight.gd` day and night cycle
 - `scripts/save.gd` save file (progress, stars, cat colour)

@@ -105,6 +105,12 @@ const LINES := {
 	"bumper": "Bump the bumper car",
 	"strongman": "Ring the strongman bell",
 	"wheel": "Meow at the big wheel",
+	"tent": "Sneak into the tent",
+	"marshmallow": "Sneak the marshmallow stick",
+	"canoe": "Hop into the canoe",
+	"lantern": "Bat the lantern so it glows",
+	"owl": "Meow at the owl in the tree",
+	"firewood": "Topple the pile of firewood",
 }
 const AREA_TASKS := {
 	"town": ["cans", "fish", "birds", "bell", "pot", "paint", "nap"],
@@ -120,6 +126,7 @@ const AREA_TASKS := {
 	"station": ["whistle", "wagon", "suitcases", "flag", "tickets", "trolley", "nap"],
 	"toyshop": ["robot", "horse", "musicbox", "teddy", "ballpit", "spintop", "nap"],
 	"fair": ["carousel", "coconut", "candyfloss", "bumper", "strongman", "wheel", "nap"],
+	"camp": ["tent", "marshmallow", "canoe", "lantern", "owl", "firewood", "nap"],
 }
 var task_order: Array = []
 const PER_PAGE := 4  # places per page of the "Where to?" book (and treasure shelves)

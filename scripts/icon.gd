@@ -138,6 +138,13 @@ func _draw() -> void:
 		"bumper": _bumper(c, u)
 		"strongman": _strongman(c, u)
 		"wheel": _bigwheel(c, u)
+		"camp": _camp(c, u)
+		"tent": _tent(c, u)
+		"marshmallow": _marshmallow(c, u)
+		"canoe": _canoe(c, u)
+		"lantern": _lantern(c, u)
+		"owl": _owl(c, u)
+		"firewood": _firewood(c, u)
 		"flour": _flour(c, u)
 		"bread": _bread(c, u)
 		"croissant": _croissant(c, u)
@@ -1422,3 +1429,74 @@ func _bigwheel(c: Vector2, u: float) -> void:
 		var q := c + (Vector2(0, -4) + Vector2(cos(a), sin(a)) * 24) * u
 		draw_line(c + Vector2(0, -4) * u, q, Color(0.85, 0.88, 0.95), 1.5 * u)
 		draw_circle(q, 4 * u, Color(1.0, 0.85, 0.35))
+
+# ---------------------------------------------------------------- campsite
+
+const _TENTC := Color(0.95, 0.68, 0.45)
+const _BARKC := Color(0.52, 0.4, 0.32)
+
+func _tent_shape(p: Vector2, u: float, s: float) -> void:
+	draw_colored_polygon(PackedVector2Array([p + Vector2(-22, 14) * u * s, p + Vector2(0, -18) * u * s, p + Vector2(22, 14) * u * s]), _TENTC)
+	draw_colored_polygon(PackedVector2Array([p + Vector2(-8, 14) * u * s, p + Vector2(0, -2) * u * s, p + Vector2(8, 14) * u * s]), _TENTC.darkened(0.45))
+
+func _camp(c: Vector2, u: float) -> void:
+	draw_rect(Rect2(c + Vector2(-33, -30) * u, Vector2(66, 30) * u), Color(0.85, 0.93, 1.0))
+	draw_rect(Rect2(c + Vector2(-36, -6) * u, Vector2(72, 10) * u), Color(0.42, 0.6, 0.72))
+	draw_rect(Rect2(c + Vector2(-36, 4) * u, Vector2(72, 26) * u), Color(0.5, 0.68, 0.44))
+	_tent_shape(c + Vector2(-8, 10) * u, u, 0.8)
+	draw_rect(Rect2(c + Vector2(20, -8) * u, Vector2(4, 22) * u), _BARKC)
+	draw_circle(c + Vector2(22, -14) * u, 10 * u, Color(0.38, 0.58, 0.42))
+	draw_colored_polygon(PackedVector2Array([c + Vector2(10, 20) * u, c + Vector2(14, 10) * u, c + Vector2(18, 20) * u]), Color(1.0, 0.7, 0.35))
+
+func _tent(c: Vector2, u: float) -> void:
+	_tent_shape(c + Vector2(0, 6) * u, u, 1.3)
+	# Two little ears peeking out of the doorway.
+	var cat := Color(0.95, 0.6, 0.25)
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-6, 24) * u, c + Vector2(-4, 16) * u, c + Vector2(-1, 24) * u]), cat)
+	draw_colored_polygon(PackedVector2Array([c + Vector2(1, 24) * u, c + Vector2(4, 16) * u, c + Vector2(6, 24) * u]), cat)
+
+func _marshmallow(c: Vector2, u: float) -> void:
+	draw_line(c + Vector2(-28, 24) * u, c + Vector2(18, -18) * u, _BARKC, 3 * u)
+	draw_set_transform(c + Vector2(14, -14) * u, -0.74, Vector2.ONE)
+	draw_rect(Rect2(Vector2(-8, -7) * u, Vector2(12, 14) * u), Color(1.0, 0.97, 0.92))
+	draw_rect(Rect2(Vector2(5, -7) * u, Vector2(12, 14) * u), Color(0.98, 0.85, 0.65))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+func _canoe(c: Vector2, u: float) -> void:
+	draw_rect(Rect2(c + Vector2(-36, 14) * u, Vector2(72, 14) * u), Color(0.42, 0.6, 0.72))
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-32, 4) * u, c + Vector2(32, 4) * u, c + Vector2(22, 16) * u, c + Vector2(-22, 16) * u]), Color(0.85, 0.48, 0.42))
+	draw_line(c + Vector2(4, -20) * u, c + Vector2(16, 22) * u, Color(0.75, 0.6, 0.45), 3 * u)
+	var cat := Color(0.95, 0.6, 0.25)
+	draw_circle(c + Vector2(-6, -2) * u, 8 * u, cat)
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-13, -6) * u, c + Vector2(-11, -16) * u, c + Vector2(-6, -9) * u]), cat)
+	draw_colored_polygon(PackedVector2Array([c + Vector2(1, -6) * u, c + Vector2(-1, -16) * u, c + Vector2(-6, -9) * u]), cat)
+
+func _lantern(c: Vector2, u: float) -> void:
+	draw_circle(c + Vector2(0, 6) * u, 22 * u, Color(1.0, 0.92, 0.6, 0.35))
+	draw_line(c + Vector2(0, -30) * u, c + Vector2(0, -12) * u, Color(0.3, 0.3, 0.34), 2 * u)
+	draw_rect(Rect2(c + Vector2(-10, -12) * u, Vector2(20, 4) * u), Color(0.3, 0.3, 0.34))
+	draw_rect(Rect2(c + Vector2(-8, -8) * u, Vector2(16, 22) * u), Color(1.0, 0.92, 0.7))
+	draw_rect(Rect2(c + Vector2(-10, 14) * u, Vector2(20, 4) * u), Color(0.3, 0.3, 0.34))
+	draw_arc(c + Vector2(0, -30) * u, 26 * u, 1.9, 2.4, 6, Color(0.3, 0.3, 0.4), 2.5 * u)
+	draw_arc(c + Vector2(0, -30) * u, 26 * u, 0.75, 1.25, 6, Color(0.3, 0.3, 0.4), 2.5 * u)
+
+func _owl(c: Vector2, u: float) -> void:
+	var brown := Color(0.62, 0.5, 0.4)
+	draw_line(c + Vector2(-30, 22) * u, c + Vector2(30, 18) * u, _BARKC, 5 * u)
+	draw_circle(c + Vector2(0, 4) * u, 16 * u, brown)
+	draw_circle(c + Vector2(0, -12) * u, 13 * u, brown)
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-12, -18) * u, c + Vector2(-10, -30) * u, c + Vector2(-4, -22) * u]), brown)
+	draw_colored_polygon(PackedVector2Array([c + Vector2(12, -18) * u, c + Vector2(10, -30) * u, c + Vector2(4, -22) * u]), brown)
+	for s in [-1.0, 1.0]:
+		draw_circle(c + Vector2(5 * s, -12) * u, 5 * u, Color(1.0, 0.95, 0.85))
+		draw_circle(c + Vector2(5 * s, -12) * u, 2 * u, Color(0.12, 0.1, 0.1))
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-2, -7) * u, c + Vector2(2, -7) * u, c + Vector2(0, -3) * u]), Color(0.95, 0.75, 0.35))
+	draw_circle(c + Vector2(0, 8) * u, 9 * u, brown.lightened(0.25))
+
+func _firewood(c: Vector2, u: float) -> void:
+	var spots := [Vector2(-18, 18), Vector2(-2, 22), Vector2(16, 16), Vector2(28, 24), Vector2(-8, 4), Vector2(14, -8)]
+	for i in spots.size():
+		draw_circle(c + spots[i] * u, 8 * u, _BARKC.lightened(0.08))
+		draw_circle(c + spots[i] * u, 5.5 * u, Color(0.85, 0.72, 0.55))
+	draw_line(c + Vector2(22, -18) * u, c + Vector2(30, -24) * u, Color(0.3, 0.3, 0.4), 2.5 * u)
+	draw_line(c + Vector2(26, -8) * u, c + Vector2(34, -10) * u, Color(0.3, 0.3, 0.4), 2.5 * u)
