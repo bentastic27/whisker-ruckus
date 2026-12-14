@@ -155,6 +155,10 @@ then pick the branch.
 
 ## Developer checks
 
+The **Autotest** workflow (`.github/workflows/autotest.yml`) runs the four area
+playthroughs below on every push and pull request and fails if any does not end with
+`won=true`. The town run also checks that the save file survives an interrupted save.
+
 ```
 # scripted playthrough of every task; prints [autotest] lines and should end with won=true
 xvfb-run -a godot --path . --rendering-driver opengl3 -- --autotest

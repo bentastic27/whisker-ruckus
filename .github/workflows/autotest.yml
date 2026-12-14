@@ -1,0 +1,63 @@
+# Plays through every area by script (the same checks as README "Developer checks")
+# on each push and pull request, and fails if any area does not end with won=true.
+# Builds nothing and publishes nothing; release builds stay in release.yml (manual).
+name: Autotest
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: autotest-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: "4.8"
+  GODOT_URL: https://github.com/godotengine/godot/releases/download/4.8-stable
+
+jobs:
+  autotest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Godot, Xvfb and Mesa
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglu1-mesa >/dev/null
+          mkdir -p "$RUNNER_TEMP/godot"
+          cd "$RUNNER_TEMP/godot"
+          curl -fsSL -o godot.zip "$GODOT_URL/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q godot.zip
+          mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" godot
+          chmod +x godot
+          echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
+
+      - name: Import project
+        run: godot --headless --path . --import
+
+      - name: Play every area
+        run: |
+          set -uo pipefail
+          fail=0
+          for area in town garden market house; do
+            if [ "$area" = town ]; then args="--autotest"; want="[autotest] won=true"
+            else args="--area=$area --autotest"; want="[autotest] $area won=true"; fi
+            log="$RUNNER_TEMP/$area.log"
+            timeout 300 xvfb-run -a godot --path . --rendering-driver opengl3 -- $args > "$log" 2>&1
+            grep '^\[autotest\]' "$log" || true
+            if grep -qF "$want" "$log" && ! grep -q "SCRIPT ERROR" "$log"; then
+              echo "::notice::$area passed"
+            else
+              echo "::error::$area did not end with '$want' (or hit a script error)"
+              tail -40 "$log"
+              fail=1
+            fi
+          done
+          exit $fail
