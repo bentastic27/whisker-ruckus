@@ -1601,7 +1601,7 @@ func _net_run() -> void:
 				grabbed_ok = true
 		await _wait(3.0)
 		print("[nettest] host friend_push_moved=", main.net_props[pi].global_position.distance_to(home1) > 0.2, " still_low=", main.net_props[pi].global_position.y < 2.0, " friend_grab_seen=", grabbed_ok, " dropped_back=", main.net_props[2].get_parent() == main.world)
-		print("[nettest] host puppets=", main.puppets.size(), " puppet_moved=", p != null and p.global_position.distance_to(p0) > 1.0)
+		print("[nettest] host puppets=", main.puppets.size(), " puppet_moved=", p != null and p.global_position.distance_to(p0) > 1.0, " tagged=", p != null and p.has_node("FriendTag"))
 		print("[nettest] host done=", main.done.keys())
 		if main.area != "town":
 			await _wait(8.0)

@@ -500,6 +500,27 @@ func dress_puppet(id: int) -> void:
 	var c: Array = CAT_COLORS[clampi(info.color, 0, CAT_COLORS.size() - 1)]
 	p.outfit = info.outfit
 	p.set_colors(c[0], c[1])
+	_friend_tag(p, id)
+
+## A little coloured drop floating over a friend's cat, so two cats of the same colour
+## can still be told apart. Each friend keeps the same tag colour.
+const TAG_COLORS := [Color(1.0, 0.55, 0.65), Color(0.5, 0.75, 1.0), Color(0.55, 0.85, 0.55), Color(0.8, 0.6, 1.0), Color(1.0, 0.8, 0.35)]
+func _friend_tag(p: CharacterBody3D, id: int) -> void:
+	if p.has_node("FriendTag"):
+		return
+	var tag := Node3D.new()
+	tag.name = "FriendTag"
+	tag.position = Vector3(0, 1.15, 0)
+	p.add_child(tag)
+	var m := StandardMaterial3D.new()
+	m.albedo_color = TAG_COLORS[absi(id) % TAG_COLORS.size()]
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var drop := B.cyl(tag, 0.13, 0.0, 0.22, Color.WHITE, Vector3.ZERO, Vector3.ZERO, 12)
+	drop.material_override = m
+	drop.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var top := B.sphere(tag, 0.13, Color.WHITE, Vector3(0, 0.11, 0), Vector3(1, 0.6, 1))
+	top.material_override = m
+	top.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func remove_puppet(id: int) -> void:
 	if puppets.has(id) and is_instance_valid(puppets[id]):

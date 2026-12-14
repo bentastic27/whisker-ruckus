@@ -107,6 +107,7 @@ Run the autotest (see README) before pushing; it must end with `won=true`.
 - **Page dots in the "Where to?" book** (2026-12-14): with twelve places the book has three pages, so a row of little dots under the cards shows which page you're on. Checked the treasures page with three pages too (screenshots `00b3_areas_page3`, `00c3_treasures_page3`).
 - **The fairground** (2026-12-14, thirteenth place): a travelling fair on the grass with crossing paths, bunting on poles, a carousel that really turns (the cat rides round on it, horses bobbing), a big wheel with level-hanging cars, a strongman pole, a striped coconut shy, a bumper car rink and a candyfloss cart. Seven picture tasks: hop onto the carousel, knock a coconut off, sneak the candyfloss (the seller wants it back), bump the bumper car, ring the strongman bell (the puck flies up the pole), meow to light up the big wheel, nap by the deckchair. Icons, notepad lines, treasures shelf, LAN effects, its own `--area=fair --autotest` (also in CI).
 - **The campsite** (2026-12-14, fourteenth place): a woodland clearing by a lake (cat-only wall at the water), with a tent, a crackling campfire and log benches, a red canoe on the pebbly shore, a lantern on a post, a staked woodpile, an owl asleep on a branch and a hammock between two trees. Seven picture tasks: sneak into the tent, sneak the marshmallow stick (the camper wants it back), hop into the canoe (it rocks), bat the lantern (it swings and glows), meow to wake the owl (it opens its eyes, flaps and hoots, new "hoot" sound), topple the firewood, nap in the hammock. Icons, notepad lines, treasures shelf, LAN effects, its own `--area=camp --autotest` (also in CI).
+- **Friend tags in LAN play** (2026-12-14): each friend's cat has a little coloured drop floating over it (same colour for that friend all game), so two cats of the same colour can be told apart. The LAN test checks the tag is there.
 
 ## Next
 Work roughly top to bottom; nightly runs do items back to back until time runs out.
@@ -117,8 +118,7 @@ Work roughly top to bottom; nightly runs do items back to back until time runs o
    (and the Mac) together and fix whatever turns up; then maybe a little colour tag over
    friends' cats.
 3. **Polish ideas** (until Ben has tried the builds): a gentle rain shower now and then in
-   the garden and park; friends' cats get a little colour tag in LAN play; more places
-   (library, aquarium, castle playground).
+   the garden and park; more places (library, aquarium, castle playground).
 - Ongoing: tune fish seller sight range/speed and camera from the kids' play.
 
 ## Ideas
